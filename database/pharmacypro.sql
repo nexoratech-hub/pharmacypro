@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 11, 2026 at 03:41 PM
+-- Generation Time: Dec 07, 2026 at 05:40 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -749,7 +749,7 @@ CREATE TABLE `subscription_plans` (
 --
 
 INSERT INTO `subscription_plans` (`id`, `plan_name`, `plan_code`, `billing_cycle`, `price`, `trial_days`, `grace_days`, `max_employees`, `max_products`, `max_branches`, `features`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Starter Monthly', 'STARTER-M', 'monthly', 20000.00, 14, 7, 5, 500, 1, '{\"desc\":\"Single branch, core modules\",\"support\":\"email\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
+(1, 'Starter Monthly', 'STARTER-M', 'monthly', 30000.00, 14, 7, 5, 500, 1, '{\"desc\":\"Single branch, core modules\",\"support\":\"email\"}', 1, '2026-11-11 14:41:10', '2026-12-07 16:10:23'),
 (2, 'Starter Annual', 'STARTER-A', 'annual', 180000.00, 14, 7, 5, 500, 1, '{\"desc\":\"Single branch, core modules\",\"support\":\"email\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
 (3, 'Business Monthly', 'BUSINESS-M', 'monthly', 45000.00, 14, 7, 20, 5000, 3, '{\"desc\":\"Up to 3 branches, advanced reports\",\"support\":\"priority\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
 (4, 'Business Annual', 'BUSINESS-A', 'annual', 450000.00, 14, 7, 20, 5000, 3, '{\"desc\":\"Up to 3 branches, advanced reports\",\"support\":\"priority\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
@@ -846,8 +846,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `pharmacy_id`, `branch_id`, `role_id`, `full_name`, `username`, `email`, `phone`, `password_hash`, `profile_pic`, `status`, `must_change_password`, `is_online`, `last_online`, `last_login_at`, `last_login_ip`, `failed_attempts`, `locked_until`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, NULL, NULL, 1, 'BismartTech Admin', 'BismartTech Admin', 'admin@bismarttech.co.tz', '+255700000000', '$2y$10$PLACEHOLDER_SUPER_ADMIN_HASH', NULL, 'active', 0, 0, NULL, NULL, NULL, 0, NULL, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(2, 1, NULL, 2, 'Admin1 Owner', 'Admin1', 'admin1@pharmacypro.co.tz', '+255712345678', '$2y$10$PLACEHOLDER_ADMIN1_HASH', NULL, 'active', 1, 0, NULL, NULL, NULL, 0, NULL, 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10');
+(1, NULL, NULL, 1, 'BismartTech Admin', 'BismartTech Admin', 'admin@bismarttech.co.tz', '+255700000000', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 0, 0, '2026-12-07 19:28:45', '2026-12-07 19:28:45', '::1', 0, NULL, NULL, '2026-11-11 14:41:10', '2026-12-07 16:29:15'),
+(2, 1, NULL, 2, 'Admin1 Owner', 'Admin1', 'admin1@pharmacypro.co.tz', '+255712345678', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 1, 0, NULL, NULL, NULL, 0, NULL, 1, '2026-11-11 14:41:10', '2026-11-11 14:45:01');
 
 --
 -- Indexes for dumped tables
@@ -1069,13 +1069,13 @@ ALTER TABLE `pharmacies`
 -- AUTO_INCREMENT for table `pharmacy_modules`
 --
 ALTER TABLE `pharmacy_modules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_settings`
 --
 ALTER TABLE `pharmacy_settings`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `roles`
