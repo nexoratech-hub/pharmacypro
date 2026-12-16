@@ -2,6 +2,9 @@
 // ================================================================
 // FILE: super-admin/settings.php
 // System Settings — General, Regional, Security, Subscription
+// ✅ CSS yake mwenyewe (self-contained, haitegemei super-admin.css)
+// ✅ Content haigongi sidebar, haiko nyuma yake
+// ✅ Shared sidebar/header/footer
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -109,14 +112,226 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- SHARED CSS -->
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/super-admin.css">
-
     <style>
         /* ============================================================
-           SETTINGS PAGE — Page-specific CSS
+           SELF-CONTAINED CSS — Super Admin Settings
            ============================================================ */
+        :root {
+            --primary:    #007EFF;
+            --primary-dk: #0066CC;
 
+            --blue-50:    #EFF6FF;
+            --blue-100:   #DBEAFE;
+            --blue-200:   #BFDBFE;
+            --blue-300:   #93C5FD;
+            --blue-700:   #1D4ED8;
+
+            --green-50:   #ECFDF5;
+            --green-200:  #A7F3D0;
+            --green-500:  #10B981;
+            --green-600:  #059669;
+            --green-700:  #047857;
+
+            --red-50:     #FEF2F2;
+            --red-200:    #FECACA;
+            --red-500:    #EF4444;
+            --red-600:    #DC2626;
+            --red-700:    #B91C1C;
+
+            --amber-50:   #FFFBEB;
+            --amber-500:  #F59E0B;
+            --amber-600:  #D97706;
+            --amber-700:  #B45309;
+
+            --purple-50:  #F5F3FF;
+            --purple-600: #7C3AED;
+            --purple-700: #6D28D9;
+
+            --slate-50:   #F8FAFC;
+            --slate-100:  #F1F5F9;
+            --slate-200:  #E2E8F0;
+            --slate-300:  #CBD5E1;
+            --slate-400:  #94A3B8;
+            --slate-500:  #64748B;
+            --slate-600:  #475569;
+            --slate-700:  #334155;
+            --slate-800:  #1E293B;
+            --slate-900:  #0F172A;
+
+            --sidebar-w: 270px;
+            --header-h:  70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--slate-50);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-700);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================================
+           🔒 SIDEBAR + HEADER (force fixed, juu)
+           ============================================================ */
+        aside.sa-sidebar,
+        .sa-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 270px !important;
+            height: 100vh !important;
+            z-index: 1000 !important;
+        }
+
+        header.sa-header,
+        .sa-header {
+            position: fixed !important;
+            top: 0 !important;
+            left: 270px !important;
+            right: 0 !important;
+            height: 70px !important;
+            z-index: 999 !important;
+        }
+
+        body.sidebar-collapsed aside.sa-sidebar,
+        body.sidebar-collapsed .sa-sidebar {
+            width: 80px !important;
+        }
+        body.sidebar-collapsed header.sa-header,
+        body.sidebar-collapsed .sa-header {
+            left: 80px !important;
+        }
+
+        @media (max-width: 991.98px) {
+            aside.sa-sidebar,
+            .sa-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            body.sidebar-open aside.sa-sidebar,
+            body.sidebar-open .sa-sidebar {
+                transform: translateX(0);
+            }
+            header.sa-header,
+            .sa-header {
+                left: 0 !important;
+            }
+        }
+
+        /* ============================================================
+           MAIN — haigongi sidebar
+           ============================================================ */
+        .sa-main {
+            margin-left: 270px;
+            padding-top: 70px;
+            min-height: 100vh;
+            width: calc(100% - 270px);
+            max-width: calc(100% - 270px);
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+            overflow-x: hidden;
+        }
+
+        body.sidebar-collapsed .sa-main {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+            max-width: calc(100% - 80px);
+        }
+
+        @media (max-width: 991.98px) {
+            .sa-main {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+
+        .sa-content {
+            padding: 1.75rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ---- PAGE HEADER ---- */
+        .sa-page-header {
+            margin-bottom: 1.5rem;
+        }
+        .sa-page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.3rem;
+        }
+        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header p {
+            color: var(--slate-500);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            line-height: 1.5;
+        }
+        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
+        .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
+        .sa-alert i { flex-shrink: 0; }
+
+        /* ---- BUTTONS ---- */
+        .sa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.15rem;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .sa-btn-primary {
+            background: #007EFF;
+            color: #fff;
+            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+        }
+        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+        .sa-btn-ghost {
+            background: #fff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+
+        /* ---- TABS ---- */
         .settings-tabs {
             display: flex;
             gap: 0.5rem;
@@ -162,6 +377,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             to   { opacity: 1; transform: translateY(0); }
         }
 
+        /* ---- FORM CARD ---- */
         .sa-form-card {
             background: #fff;
             border-radius: 18px;
@@ -169,6 +385,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
             margin-bottom: 1.5rem;
+            width: 100%;
+            max-width: 100%;
         }
 
         .sa-form-header {
@@ -189,6 +407,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             justify-content: center;
             font-size: 1rem;
+            flex-shrink: 0;
         }
 
         .sa-form-header h3 { font-size: 1rem; font-weight: 700; color: #fff; margin: 0; }
@@ -196,6 +415,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .sa-form-body { padding: 1.5rem 1.4rem; }
 
+        /* ---- FORM ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -241,6 +461,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-color: var(--primary);
             box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.12);
         }
+        .form-input[readonly] {
+            background: var(--slate-100);
+            color: var(--slate-500);
+            cursor: not-allowed;
+        }
 
         .form-actions {
             display: flex;
@@ -252,11 +477,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             background: var(--slate-50);
         }
 
-        .sa-alert { padding: 0.9rem 1.1rem; border-radius: 14px; margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 0.7rem; }
-        .sa-alert.success { background: #ECFDF5; color: #047857; border-left: 4px solid #10B981; }
-        .sa-alert.error { background: #FEF2F2; color: #DC2626; border-left: 4px solid #EF4444; }
-
-        /* Info card */
+        /* ---- INFO CARD ---- */
         .info-card {
             background: var(--blue-50);
             border: 1px solid var(--blue-200);
@@ -270,7 +491,37 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .info-card-text { font-size: 0.82rem; color: var(--slate-700); line-height: 1.5; }
         .info-card-text strong { color: var(--slate-800); }
 
+        /* ---- FOOTER (fallback) ---- */
+        .sa-footer {
+            margin-top: 2rem;
+            padding: 1.15rem 1.5rem;
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--slate-500);
+            background: #fff;
+            border-radius: 18px;
+        }
+        .sa-footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--slate-800);
+        }
+        .sa-footer-brand i { color: #007EFF; }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 991.98px) {
+            .sa-content { padding: 1.25rem; }
+        }
         @media (max-width: 767.98px) {
+            .sa-content { padding: 1rem; }
+            .sa-page-header h1 { font-size: 1.35rem; }
             .form-grid { grid-template-columns: 1fr; }
             .form-actions { flex-direction: column-reverse; }
             .form-actions .sa-btn { width: 100%; justify-content: center; }

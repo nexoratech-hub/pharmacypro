@@ -1,7 +1,7 @@
 <?php
 // ================================================================
 // FILE: super-admin/pharmacy-add.php
-// Add Pharmacy + Owner Account + Header + 4-column plans
+// Self-contained CSS — hakuna dependency ya super-admin.css
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -208,14 +208,171 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- SHARED CSS -->
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/super-admin.css">
-
     <style>
         /* ============================================================
-           FORM PAGE — Page-specific CSS
+           SELF-CONTAINED CSS — Blue #007EFF
            ============================================================ */
 
+        :root {
+            --primary:    #007EFF;
+            --primary-dk: #0066CC;
+
+            --blue-50:    #EFF6FF;
+            --blue-100:   #DBEAFE;
+            --blue-200:   #BFDBFE;
+            --blue-300:   #93C5FD;
+            --blue-400:   #60A5FA;
+            --blue-500:   #3B82F6;
+            --blue-600:   #2563EB;
+            --blue-700:   #1D4ED8;
+            --blue-800:   #1E40AF;
+            --blue-900:   #1E3A8A;
+            --blue-950:   #172554;
+
+            --green-50:   #ECFDF5;
+            --green-200:  #A7F3D0;
+            --green-500:  #10B981;
+            --green-600:  #059669;
+            --green-700:  #047857;
+
+            --red-50:     #FEF2F2;
+            --red-200:    #FECACA;
+            --red-500:    #EF4444;
+            --red-600:    #DC2626;
+            --red-700:    #B91C1C;
+
+            --amber-50:   #FFFBEB;
+            --amber-500:  #F59E0B;
+            --amber-600:  #D97706;
+            --amber-700:  #B45309;
+
+            --slate-50:   #F8FAFC;
+            --slate-100:  #F1F5F9;
+            --slate-200:  #E2E8F0;
+            --slate-300:  #CBD5E1;
+            --slate-400:  #94A3B8;
+            --slate-500:  #64748B;
+            --slate-600:  #475569;
+            --slate-700:  #334155;
+            --slate-800:  #1E293B;
+            --slate-900:  #0F172A;
+
+            --sidebar-w: 270px;
+            --sidebar-w-collapsed: 80px;
+            --header-h:  70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--slate-50);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-700);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { text-decoration: none; }
+        button { font-family: inherit; }
+
+        /* ---- MAIN ---- */
+        .sa-main {
+            margin-left: var(--sidebar-w);
+            padding-top: var(--header-h);
+            min-height: 100vh;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
+
+        @media (max-width: 991.98px) {
+            .sa-main { margin-left: 0; }
+        }
+
+        .sa-content {
+            padding: 1.75rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ---- PAGE HEADER ---- */
+        .sa-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .sa-page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; }
+
+        /* ---- BUTTONS ---- */
+        .sa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.15rem;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .sa-btn-primary {
+            background: #007EFF;
+            color: #fff;
+            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+        }
+        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+
+        .sa-btn-ghost {
+            background: #fff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            line-height: 1.5;
+        }
+        .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
+        .sa-alert ul { margin: 0; padding-left: 1.2rem; }
+        .sa-alert li { margin-bottom: 0.25rem; }
+        .sa-alert i { flex-shrink: 0; margin-top: 2px; }
+
+        /* ---- FORM CARD ---- */
         .sa-form-card {
             background: #fff;
             border-radius: 18px;
@@ -247,6 +404,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             justify-content: center;
             font-size: 1.1rem;
+            flex-shrink: 0;
         }
 
         .sa-form-header h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0; }
@@ -254,6 +412,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .sa-form-body { padding: 1.5rem 1.4rem; }
 
+        /* ---- FORM FIELDS ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -423,14 +582,25 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-radius: 0 0 18px 18px;
         }
 
-        /* ---- ALERTS ---- */
-        .sa-alert { padding: 0.9rem 1.1rem; border-radius: 14px; margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 500; display: flex; align-items: flex-start; gap: 0.7rem; line-height: 1.5; }
-        .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
-        .sa-alert ul { margin: 0; padding-left: 1.2rem; }
-        .sa-alert li { margin-bottom: 0.25rem; }
-        .sa-alert i { flex-shrink: 0; margin-top: 2px; }
+        /* ---- FOOTER (fallback) ---- */
+        .sa-footer {
+            margin-top: 2rem;
+            padding: 1.15rem 1.5rem;
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--slate-500);
+            background: #fff;
+            border-radius: 18px;
+        }
+        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
+        .sa-footer-brand i { color: #007EFF; }
 
-        /* Responsive */
+        /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
             .plan-grid { grid-template-columns: repeat(2, 1fr); }
         }
@@ -438,6 +608,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             .form-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 575.98px) {
+            .sa-content { padding: 1rem; }
+            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header { flex-direction: column; align-items: flex-start; }
             .form-actions { flex-direction: column-reverse; }
             .form-actions .sa-btn { width: 100%; justify-content: center; }
             .plan-grid { grid-template-columns: repeat(2, 1fr); }

@@ -1,7 +1,7 @@
 <?php
 // ================================================================
 // FILE: super-admin/pharmacies.php
-// Uses shared sidebar + header + footer
+// Search right + scroll buttons + delete modal
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -46,17 +46,173 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           PHARMACIES PAGE — Page-specific CSS
-           (Shared CSS ipo assets/css/super-admin.css)
+           SELF-CONTAINED CSS — Blue #007EFF
            ============================================================ */
 
-        /* ---- MINI STATS ---- */
+        :root {
+            --primary:    #007EFF;
+            --primary-dk: #0066CC;
+
+            --blue-50:    #EFF6FF;
+            --blue-100:   #DBEAFE;
+            --blue-200:   #BFDBFE;
+            --blue-300:   #93C5FD;
+            --blue-400:   #60A5FA;
+            --blue-500:   #3B82F6;
+            --blue-600:   #2563EB;
+            --blue-700:   #1D4ED8;
+            --blue-800:   #1E40AF;
+            --blue-900:   #1E3A8A;
+            --blue-950:   #172554;
+
+            --green-50:   #ECFDF5;
+            --green-200:  #A7F3D0;
+            --green-500:  #10B981;
+            --green-600:  #059669;
+            --green-700:  #047857;
+
+            --red-50:     #FEF2F2;
+            --red-200:    #FECACA;
+            --red-500:    #EF4444;
+            --red-600:    #DC2626;
+            --red-700:    #B91C1C;
+
+            --amber-50:   #FFFBEB;
+            --amber-500:  #F59E0B;
+            --amber-600:  #D97706;
+            --amber-700:  #B45309;
+
+            --slate-50:   #F8FAFC;
+            --slate-100:  #F1F5F9;
+            --slate-200:  #E2E8F0;
+            --slate-300:  #CBD5E1;
+            --slate-400:  #94A3B8;
+            --slate-500:  #64748B;
+            --slate-600:  #475569;
+            --slate-700:  #334155;
+            --slate-800:  #1E293B;
+            --slate-900:  #0F172A;
+
+            --sidebar-w: 270px;
+            --sidebar-w-collapsed: 80px;
+            --header-h:  70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--slate-50);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-700);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { text-decoration: none; }
+        button { font-family: inherit; }
+
+        /* ---- MAIN ---- */
+        .sa-main {
+            margin-left: var(--sidebar-w);
+            padding-top: var(--header-h);
+            min-height: 100vh;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
+
+        @media (max-width: 991.98px) {
+            .sa-main { margin-left: 0; }
+        }
+
+        .sa-content {
+            padding: 1.75rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ---- PAGE HEADER ---- */
+        .sa-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .sa-page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; }
+
+        /* ---- BUTTONS ---- */
+        .sa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.15rem;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .sa-btn-primary {
+            background: #007EFF;
+            color: #fff;
+            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+        }
+        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+
+        .sa-btn-ghost {
+            background: #fff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
+        .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
+
+        /* ---- STATS MINI ---- */
         .sa-stats-mini {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
+
         .sa-mini-card {
             background: #fff;
             border-radius: 14px;
@@ -66,8 +222,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.85rem;
             transition: all 0.25s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
         .sa-mini-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+
         .sa-mini-icon {
             width: 44px; height: 44px;
             border-radius: 11px;
@@ -75,13 +233,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             justify-content: center;
             font-size: 1.05rem;
+            flex-shrink: 0;
         }
-        .sa-mini-icon.blue  { background: rgba(0, 126, 255, 0.1);  color: #007EFF; }
-        .sa-mini-icon.green { background: #ECFDF5; color: #059669; }
-        .sa-mini-icon.amber { background: #FFFBEB; color: #D97706; }
-        .sa-mini-icon.red   { background: #FEF2F2; color: #DC2626; }
+        .sa-mini-icon.blue  { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
+        .sa-mini-icon.green { background: var(--green-50); color: var(--green-600); }
+        .sa-mini-icon.amber { background: var(--amber-50); color: var(--amber-600); }
+        .sa-mini-icon.red   { background: var(--red-50);   color: var(--red-600); }
+
         .sa-mini-value { font-size: 1.35rem; font-weight: 800; color: var(--slate-800); line-height: 1.1; }
-        .sa-mini-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; }
+        .sa-mini-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; margin-top: 2px; }
 
         /* ---- CARD ---- */
         .sa-card {
@@ -104,7 +264,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             background: #007EFF;
             color: #fff;
         }
+
         .sa-table-title { display: flex; align-items: center; gap: 0.85rem; }
+
         .sa-table-title-icon {
             width: 44px; height: 44px;
             border-radius: 12px;
@@ -114,12 +276,22 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             justify-content: center;
             font-size: 1.1rem;
+            flex-shrink: 0;
         }
-        .sa-table-title h3 { font-size: 1.05rem; font-weight: 700; color: #fff; }
-        .sa-table-title p { font-size: 0.78rem; color: rgba(255, 255, 255, 0.9); margin-top: 2px; }
 
-        /* Search */
+        .sa-table-title h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0; }
+        .sa-table-title p { font-size: 0.78rem; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0; }
+
+        /* Search — RIGHT SIDE */
+        .sa-table-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
         .sa-search { position: relative; width: 320px; max-width: 100%; }
+
         .sa-search-input {
             width: 100%;
             height: 44px;
@@ -131,6 +303,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             color: #fff;
             font-size: 0.875rem;
             outline: none;
+            font-family: inherit;
+            transition: all 0.2s ease;
         }
         .sa-search-input::placeholder { color: rgba(255, 255, 255, 0.85); }
         .sa-search-input:focus {
@@ -138,6 +312,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-color: #fff;
             box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
         }
+
         .sa-search-icon {
             position: absolute;
             left: 14px;
@@ -147,6 +322,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.95rem;
             pointer-events: none;
         }
+
         .sa-search-clear {
             position: absolute;
             right: 8px;
@@ -164,8 +340,53 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.8rem;
         }
 
+        /* ---- SCROLL BUTTONS ---- */
+        .sa-scroll-buttons {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .sa-scroll-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .sa-scroll-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .sa-scroll-btn:active {
+            transform: scale(0.95);
+        }
+
+        .sa-scroll-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
         /* ---- TABLE ---- */
-        .sa-table-wrap { overflow-x: auto; }
+        .sa-table-wrap {
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        .sa-table-wrap::-webkit-scrollbar { height: 8px; }
+        .sa-table-wrap::-webkit-scrollbar-track { background: var(--slate-100); border-radius: 4px; }
+        .sa-table-wrap::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 4px; }
+        .sa-table-wrap::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
+
         .sa-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
         .sa-table thead { background: var(--slate-50); }
         .sa-table th {
@@ -177,6 +398,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             letter-spacing: 0.06em;
             color: var(--slate-500);
             border-bottom: 1px solid var(--slate-200);
+            white-space: nowrap;
         }
         .sa-table td { padding: 1rem; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
         .sa-table tbody tr { transition: all 0.2s ease; }
@@ -184,6 +406,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         /* Cells */
         .sa-pharmacy-cell { display: flex; align-items: center; gap: 0.75rem; }
+
         .sa-pharmacy-avatar {
             width: 42px; height: 42px;
             border-radius: 12px;
@@ -195,7 +418,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-weight: 800;
             font-size: 1rem;
             box-shadow: 0 4px 12px rgba(0, 126, 255, 0.35);
+            flex-shrink: 0;
         }
+
         .sa-pharmacy-info strong { display: block; color: var(--slate-800); font-weight: 700; font-size: 0.9rem; }
         .sa-pharmacy-info small { color: var(--slate-500); font-size: 0.73rem; font-weight: 600; font-family: 'Courier New', monospace; }
 
@@ -212,19 +437,21 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.75rem;
             font-weight: 600;
             border: 1px solid transparent;
+            white-space: nowrap;
         }
         .sa-status-dot { width: 6px; height: 6px; border-radius: 50%; }
-        .sa-status-badge.green { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
-        .sa-status-badge.green .sa-status-dot { background: #10B981; }
-        .sa-status-badge.amber { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
-        .sa-status-badge.amber .sa-status-dot { background: #F59E0B; }
-        .sa-status-badge.red { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
-        .sa-status-badge.red .sa-status-dot { background: #EF4444; }
-        .sa-status-badge.gray { background: #F1F5F9; color: #475569; border-color: #E2E8F0; }
-        .sa-status-badge.gray .sa-status-dot { background: #94A3B8; }
+        .sa-status-badge.green { background: var(--green-50); color: var(--green-700); border-color: var(--green-200); }
+        .sa-status-badge.green .sa-status-dot { background: var(--green-500); }
+        .sa-status-badge.amber { background: var(--amber-50); color: var(--amber-700); border-color: #FDE68A; }
+        .sa-status-badge.amber .sa-status-dot { background: var(--amber-500); }
+        .sa-status-badge.red { background: var(--red-50); color: var(--red-700); border-color: var(--red-200); }
+        .sa-status-badge.red .sa-status-dot { background: var(--red-500); }
+        .sa-status-badge.gray { background: var(--slate-100); color: var(--slate-600); border-color: var(--slate-200); }
+        .sa-status-badge.gray .sa-status-dot { background: var(--slate-400); }
 
         /* ---- ACTION BUTTONS ---- */
         .sa-actions { display: flex; gap: 0.4rem; align-items: center; justify-content: flex-end; }
+
         .sa-action-btn {
             position: relative;
             width: 36px; height: 36px;
@@ -237,8 +464,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border: none;
             cursor: pointer;
             transition: all 0.22s ease;
+            flex-shrink: 0;
         }
         .sa-action-btn i { transition: transform 0.22s ease; }
+
         .sa-action-btn::after {
             content: attr(title);
             position: absolute;
@@ -303,10 +532,174 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-empty h4, .sa-no-results h4 { font-size: 1.05rem; font-weight: 700; color: var(--slate-800); margin-bottom: 0.35rem; }
         .sa-empty p, .sa-no-results p { font-size: 0.875rem; color: var(--slate-500); margin-bottom: 1.25rem; }
 
-        /* ---- ALERTS ---- */
-        .sa-alert { padding: 0.9rem 1.1rem; border-radius: 14px; margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 0.7rem; }
-        .sa-alert.success { background: #ECFDF5; color: #047857; border-left: 4px solid #10B981; }
-        .sa-alert.error { background: #FEF2F2; color: #DC2626; border-left: 4px solid #EF4444; }
+        /* ============================================================
+           DELETE MODAL POPUP
+           ============================================================ */
+        .sa-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: backdropIn 0.2s ease;
+        }
+
+        .sa-modal-backdrop.active { display: flex; }
+
+        @keyframes backdropIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .sa-modal {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.92) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .sa-modal-icon {
+            width: 72px;
+            height: 72px;
+            margin: 2rem auto 1.25rem;
+            border-radius: 50%;
+            background: #FEF2F2;
+            color: #EF4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: iconPulse 1.5s ease infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
+            50%      { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+        }
+
+        .sa-modal-body {
+            padding: 0 1.75rem 1.5rem;
+            text-align: center;
+        }
+
+        .sa-modal-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            margin: 0 0 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .sa-modal-message {
+            font-size: 0.9rem;
+            color: var(--slate-500);
+            line-height: 1.6;
+            margin: 0 0 1.25rem;
+        }
+
+        .sa-modal-message strong {
+            color: var(--slate-800);
+            font-weight: 700;
+            display: block;
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.85rem;
+            background: var(--slate-50);
+            border-radius: 10px;
+            border-left: 3px solid var(--red-500);
+            text-align: left;
+            word-break: break-word;
+        }
+
+        .sa-modal-warning {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--red-700);
+            background: var(--red-50);
+            border: 1px solid var(--red-200);
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .sa-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1.25rem 1.75rem;
+            background: var(--slate-50);
+            border-top: 1px solid var(--slate-200);
+        }
+
+        .sa-modal-btn {
+            flex: 1;
+            padding: 0.85rem 1.25rem;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .sa-modal-btn.cancel {
+            background: #fff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+        .sa-modal-btn.cancel:hover {
+            background: var(--slate-100);
+            border-color: var(--slate-300);
+        }
+
+        .sa-modal-btn.delete {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: #fff;
+            box-shadow: 0 4px 14px -2px rgba(239, 68, 68, 0.55);
+        }
+        .sa-modal-btn.delete:hover {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px -4px rgba(239, 68, 68, 0.6);
+        }
+
+        /* ---- FOOTER (fallback) ---- */
+        .sa-footer {
+            margin-top: 2rem;
+            padding: 1.15rem 1.5rem;
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--slate-500);
+            background: #fff;
+            border-radius: 18px;
+        }
+        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
+        .sa-footer-brand i { color: #007EFF; }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
@@ -315,16 +708,17 @@ $current_page = basename($_SERVER['PHP_SELF']);
         @media (max-width: 767.98px) {
             .sa-action-btn { width: 34px; height: 34px; font-size: 0.78rem; }
             .sa-action-btn::after { display: none; }
+            .sa-table-header { flex-direction: column; align-items: stretch; }
+            .sa-table-header-right { width: 100%; justify-content: space-between; }
+            .sa-search { flex: 1; width: auto; }
         }
         @media (max-width: 575.98px) {
-            .sa-search { width: 100%; }
-            .sa-table-header-right { width: 100%; }
+            .sa-content { padding: 1rem; }
+            .sa-page-header h1 { font-size: 1.35rem; }
             .sa-stats-mini { grid-template-columns: 1fr; }
+            .sa-modal-actions { flex-direction: column-reverse; }
         }
     </style>
-
-    <!-- SHARED CSS -->
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/super-admin.css">
 </head>
 <body>
 
@@ -416,6 +810,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
+                        <div class="sa-scroll-buttons">
+                            <button type="button" class="sa-scroll-btn" id="scrollLeftBtn" title="Scroll left">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button type="button" class="sa-scroll-btn" id="scrollRightBtn" title="Scroll right">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -429,7 +831,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         </a>
                     </div>
                 <?php else: ?>
-                    <div class="sa-table-wrap">
+                    <div class="sa-table-wrap" id="tableWrap">
                         <table class="sa-table" id="pharmaciesTable">
                             <thead>
                                 <tr>
@@ -445,7 +847,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 </tr>
                             </thead>
                             <tbody id="pharmaciesBody">
-                                <?php foreach ($pharmacies as $i => $p): 
+                                <?php foreach ($pharmacies as $i => $p):
                                     $status = $p['status'] ?? 'trial';
                                     $status_class = [
                                         'active'    => 'green',
@@ -453,7 +855,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         'expired'   => 'red',
                                         'suspended' => 'gray',
                                     ][$status] ?? 'gray';
-                                    
+
                                     $search_text = strtolower(
                                         $p['pharmacy_name'] . ' ' .
                                         $p['pharmacy_code'] . ' ' .
@@ -511,7 +913,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                 <button type="button"
                                                         class="sa-action-btn delete"
                                                         title="Delete"
-                                                        onclick="confirmDelete(<?= (int)$p['id'] ?>, '<?= e(addslashes($p['pharmacy_name'])) ?>')">
+                                                        onclick="openDeleteModal(<?= (int)$p['id'] ?>, '<?= e(addslashes($p['pharmacy_name'])) ?>', '<?= e(addslashes($p['pharmacy_code'])) ?>')">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </div>
@@ -535,6 +937,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         </div>
     </main>
+
+    <!-- ============================================================
+         DELETE MODAL POPUP
+         ============================================================ -->
+    <div class="sa-modal-backdrop" id="deleteModal">
+        <div class="sa-modal">
+            <div class="sa-modal-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <div class="sa-modal-body">
+                <h3 class="sa-modal-title">Delete Pharmacy?</h3>
+                <p class="sa-modal-message">
+                    You are about to permanently delete:
+                    <strong id="deleteModalName">Pharmacy Name</strong>
+                </p>
+                <div class="sa-modal-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>This action cannot be undone. All data associated with this pharmacy will be lost.</span>
+                </div>
+            </div>
+            <div class="sa-modal-actions">
+                <button type="button" class="sa-modal-btn cancel" onclick="closeDeleteModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="sa-modal-btn delete" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Hidden delete form -->
     <form id="deleteForm" method="post" action="<?= APP_URL ?>/super-admin/pharmacy-delete.php" style="display:none;">
@@ -567,6 +999,37 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 document.body.classList.remove('sidebar-open');
             }
         });
+
+        // ============================================================
+        // TABLE SCROLL BUTTONS
+        // ============================================================
+        (function () {
+            const tableWrap = document.getElementById('tableWrap');
+            const leftBtn   = document.getElementById('scrollLeftBtn');
+            const rightBtn  = document.getElementById('scrollRightBtn');
+
+            if (!tableWrap || !leftBtn || !rightBtn) return;
+
+            const scrollAmount = 300;
+
+            leftBtn.addEventListener('click', () => {
+                tableWrap.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            });
+
+            rightBtn.addEventListener('click', () => {
+                tableWrap.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            });
+
+            function updateScrollButtons() {
+                const maxScroll = tableWrap.scrollWidth - tableWrap.clientWidth;
+                leftBtn.disabled = tableWrap.scrollLeft <= 1;
+                rightBtn.disabled = tableWrap.scrollLeft >= maxScroll - 1;
+            }
+
+            tableWrap.addEventListener('scroll', updateScrollButtons);
+            window.addEventListener('resize', updateScrollButtons);
+            setTimeout(updateScrollButtons, 100);
+        })();
 
         // ============================================================
         // LIVE SEARCH WITH HIGHLIGHT
@@ -639,14 +1102,39 @@ $current_page = basename($_SERVER['PHP_SELF']);
         })();
 
         // ============================================================
-        // DELETE CONFIRM
+        // DELETE MODAL
         // ============================================================
-        function confirmDelete(id, name) {
-            if (confirm('Are you sure you want to delete "' + name + '"?\n\nThis action cannot be undone.')) {
-                document.getElementById('deleteId').value = id;
+        let pendingDeleteId = null;
+
+        function openDeleteModal(id, name, code) {
+            pendingDeleteId = id;
+            document.getElementById('deleteId').value = id;
+            document.getElementById('deleteModalName').textContent = name + ' (' + code + ')';
+            document.getElementById('deleteModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            document.body.style.overflow = '';
+            pendingDeleteId = null;
+        }
+
+        function confirmDelete() {
+            if (pendingDeleteId) {
                 document.getElementById('deleteForm').submit();
             }
         }
+
+        // Close on backdrop click
+        document.getElementById('deleteModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDeleteModal();
+        });
+
+        // Close on ESC
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeDeleteModal();
+        });
     </script>
 </body>
 </html>

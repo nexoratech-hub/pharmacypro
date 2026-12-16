@@ -1,14 +1,17 @@
 <?php
 // ================================================================
 // FILE: includes/super-admin-header.php
-// Modern header with global search
-// Inahitaji: $page_title, $super_admin_name
+// Super Admin Header — Blue Search Bar + Profile Picture
+// Inahitaji: $page_title, $super_admin_name, $current_user
 // ================================================================
+
+if (!isset($profile_pic)) {
+    $profile_pic = $current_user['profile_pic'] ?? null;
+}
+$super_admin_name = $super_admin_name ?? ($current_user['full_name'] ?? 'Super Admin');
+$user_initial = strtoupper(substr($super_admin_name, 0, 1));
 ?>
 
-<!-- ============================================================
-     HEADER CSS (self-contained)
-     ============================================================ -->
 <style>
     .sa-header {
         position: fixed;
@@ -26,8 +29,10 @@
         z-index: 999;
         transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 20px rgba(15, 23, 42, 0.04);
-        border-bottom: 1px solid var(--slate-200, #E2E8F0);
+        border-bottom: 1px solid #E2E8F0;
     }
+
+    body.sidebar-collapsed .sa-header { left: 80px; }
 
     .sa-header-left {
         display: flex;
@@ -38,12 +43,11 @@
     }
 
     .sa-toggle-btn {
-        background: var(--slate-100, #F1F5F9);
-        border: 1px solid var(--slate-200, #E2E8F0);
-        width: 40px;
-        height: 40px;
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        width: 40px; height: 40px;
         border-radius: 11px;
-        color: var(--slate-700, #334155);
+        color: #334155;
         font-size: 1.05rem;
         cursor: pointer;
         display: flex;
@@ -61,7 +65,7 @@
     .sa-page-title {
         font-size: 1.12rem;
         font-weight: 700;
-        color: var(--slate-800, #1E293B);
+        color: #1E293B;
         margin: 0;
         white-space: nowrap;
         overflow: hidden;
@@ -70,12 +74,14 @@
     .sa-page-title small {
         display: block;
         font-size: 0.74rem;
-        font-weight: 500;
-        color: var(--slate-500, #64748B);
+        color: #64748B;
         margin-top: 2px;
+        font-weight: 500;
     }
 
-    /* ---- Global Search ---- */
+    /* ============================================================
+       GLOBAL SEARCH — BLUE (kama sidebar #007EFF)
+       ============================================================ */
     .sa-global-search {
         position: relative;
         flex: 1;
@@ -86,38 +92,64 @@
     .sa-search-trigger {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.7rem;
         width: 100%;
-        height: 42px;
-        padding: 0 14px;
-        background: var(--slate-100, #F1F5F9);
-        border: 1px solid var(--slate-200, #E2E8F0);
-        border-radius: 11px;
-        color: var(--slate-500, #64748B);
-        font-size: 0.875rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
+        height: 44px;
+        padding: 0 6px 0 16px;
+        background: #007EFF;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        color: #fff;
+        font-size: 0.88rem;
         font-family: inherit;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         text-align: left;
+        box-shadow:
+            0 4px 12px -2px rgba(0, 126, 255, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     .sa-search-trigger:hover {
-        background: var(--slate-50, #F8FAFC);
-        border-color: var(--slate-300, #CBD5E1);
+        background: #0066CC;
+        transform: translateY(-1px);
+        box-shadow:
+            0 6px 18px -2px rgba(0, 126, 255, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .sa-search-trigger i.fa-search { color: var(--slate-400, #94A3B8); font-size: 0.85rem; }
-    .sa-search-trigger .placeholder { flex: 1; color: var(--slate-400, #94A3B8); }
-    .sa-search-trigger .kbd {
-        display: inline-flex;
+    .sa-search-trigger:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 8px -2px rgba(0, 126, 255, 0.4);
+    }
+
+    .sa-search-trigger .placeholder {
+        flex: 1;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Search button (kulia) — ICON MOJA TU */
+    .sa-search-trigger .search-btn-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.22);
+        display: flex;
         align-items: center;
-        gap: 2px;
-        padding: 2px 6px;
-        background: #fff;
-        border: 1px solid var(--slate-200, #E2E8F0);
-        border-radius: 5px;
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: var(--slate-500, #64748B);
-        font-family: monospace;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .sa-search-trigger:hover .search-btn-icon {
+        background: rgba(255, 255, 255, 0.35);
+        transform: scale(1.05);
+    }
+    .sa-search-trigger .search-btn-icon i {
+        color: #fff;
+        font-size: 0.85rem;
     }
 
     /* Search panel */
@@ -128,7 +160,7 @@
         right: 0;
         background: #fff;
         border-radius: 14px;
-        border: 1px solid var(--slate-200, #E2E8F0);
+        border: 1px solid #E2E8F0;
         box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.03);
         max-height: 500px;
         overflow: hidden;
@@ -137,6 +169,7 @@
         animation: searchPanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .sa-search-panel.active { display: block; }
+
     @keyframes searchPanelIn {
         from { opacity: 0; transform: translateY(-8px) scale(0.98); }
         to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -145,7 +178,7 @@
     .sa-search-input-wrap {
         position: relative;
         padding: 0.85rem;
-        border-bottom: 1px solid var(--slate-100, #F1F5F9);
+        border-bottom: 1px solid #F1F5F9;
     }
 
     .sa-search-input {
@@ -155,13 +188,13 @@
         border-radius: 11px;
         border: 2px solid #007EFF;
         background: #fff;
-        color: var(--slate-800, #1E293B);
+        color: #1E293B;
         font-size: 0.9rem;
         font-family: inherit;
         outline: none;
         box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.1);
     }
-    .sa-search-input::placeholder { color: var(--slate-400, #94A3B8); }
+    .sa-search-input::placeholder { color: #94A3B8; }
 
     .sa-search-input-icon {
         position: absolute;
@@ -190,18 +223,16 @@
         padding: 0.5rem;
     }
     .sa-search-results::-webkit-scrollbar { width: 6px; }
-    .sa-search-results::-webkit-scrollbar-thumb { background: var(--slate-200, #E2E8F0); border-radius: 3px; }
+    .sa-search-results::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 3px; }
 
-    .sa-search-section {
-        margin-bottom: 0.5rem;
-    }
+    .sa-search-section { margin-bottom: 0.5rem; }
 
     .sa-search-section-title {
         font-size: 0.68rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: var(--slate-500, #64748B);
+        color: #64748B;
         padding: 0.5rem 0.75rem 0.35rem;
         display: flex;
         align-items: center;
@@ -216,7 +247,7 @@
         padding: 0.65rem 0.75rem;
         border-radius: 9px;
         text-decoration: none;
-        color: var(--slate-700, #334155);
+        color: #334155;
         transition: all 0.15s ease;
         cursor: pointer;
     }
@@ -225,8 +256,7 @@
     }
 
     .sa-search-result-icon {
-        width: 36px;
-        height: 36px;
+        width: 36px; height: 36px;
         border-radius: 9px;
         display: flex;
         align-items: center;
@@ -234,28 +264,25 @@
         font-size: 0.9rem;
         flex-shrink: 0;
     }
-    .sa-search-result-icon.pharmacy { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
-    .sa-search-result-icon.plan     { background: #ECFDF5; color: #059669; }
+    .sa-search-result-icon.pharmacy     { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
+    .sa-search-result-icon.plan         { background: #ECFDF5; color: #059669; }
     .sa-search-result-icon.subscription { background: #FFFBEB; color: #D97706; }
-    .sa-search-result-icon.ticket   { background: #FEF2F2; color: #DC2626; }
-    .sa-search-result-icon.user     { background: #F5F3FF; color: #7C3AED; }
-    .sa-search-result-icon.page     { background: var(--slate-100, #F1F5F9); color: var(--slate-600, #475569); }
+    .sa-search-result-icon.ticket       { background: #FEF2F2; color: #DC2626; }
+    .sa-search-result-icon.user         { background: #F5F3FF; color: #7C3AED; }
+    .sa-search-result-icon.page         { background: #F1F5F9; color: #475569; }
 
-    .sa-search-result-body {
-        flex: 1;
-        min-width: 0;
-    }
+    .sa-search-result-body { flex: 1; min-width: 0; }
     .sa-search-result-title {
         font-size: 0.85rem;
         font-weight: 600;
-        color: var(--slate-800, #1E293B);
+        color: #1E293B;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .sa-search-result-subtitle {
         font-size: 0.72rem;
-        color: var(--slate-500, #64748B);
+        color: #64748B;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -273,11 +300,11 @@
     .sa-search-empty {
         padding: 2rem 1rem;
         text-align: center;
-        color: var(--slate-500, #64748B);
+        color: #64748B;
     }
     .sa-search-empty i {
         font-size: 2rem;
-        color: var(--slate-300, #CBD5E1);
+        color: #CBD5E1;
         display: block;
         margin-bottom: 0.5rem;
     }
@@ -285,9 +312,9 @@
 
     .sa-search-hint {
         padding: 0.5rem 0.75rem;
-        border-top: 1px solid var(--slate-100, #F1F5F9);
+        border-top: 1px solid #F1F5F9;
         font-size: 0.7rem;
-        color: var(--slate-400, #94A3B8);
+        color: #94A3B8;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -295,8 +322,8 @@
     .sa-search-hint kbd {
         display: inline-block;
         padding: 1px 5px;
-        background: var(--slate-100, #F1F5F9);
-        border: 1px solid var(--slate-200, #E2E8F0);
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
         border-radius: 4px;
         font-size: 0.65rem;
         font-family: monospace;
@@ -313,12 +340,11 @@
 
     .sa-header-btn {
         position: relative;
-        width: 42px;
-        height: 42px;
+        width: 42px; height: 42px;
         border-radius: 12px;
-        background: var(--slate-100, #F1F5F9);
-        border: 1px solid var(--slate-200, #E2E8F0);
-        color: var(--slate-600, #475569);
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        color: #475569;
         font-size: 0.95rem;
         cursor: pointer;
         display: flex;
@@ -335,10 +361,8 @@
 
     .sa-header-btn .sa-dot {
         position: absolute;
-        top: 8px;
-        right: 10px;
-        width: 8px;
-        height: 8px;
+        top: 8px; right: 10px;
+        width: 8px; height: 8px;
         background: #EF4444;
         border-radius: 50%;
         border: 2px solid #fff;
@@ -352,16 +376,17 @@
     .sa-header-divider {
         width: 1px;
         height: 28px;
-        background: var(--slate-200, #E2E8F0);
+        background: #E2E8F0;
     }
 
+    /* ---- User with profile picture ---- */
     .sa-header-user {
         display: flex;
         align-items: center;
         gap: 0.55rem;
-        padding: 0.35rem 0.75rem 0.35rem 0.35rem;
-        background: var(--slate-100, #F1F5F9);
-        border: 1px solid var(--slate-200, #E2E8F0);
+        padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
         border-radius: 12px;
         text-decoration: none;
         transition: all 0.2s ease;
@@ -372,8 +397,8 @@
     }
 
     .sa-header-user .sa-user-avatar {
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         background: #007EFF;
         color: #fff;
@@ -381,23 +406,46 @@
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        font-size: 0.75rem;
-        box-shadow: 0 2px 6px rgba(0, 126, 255, 0.4);
+        font-size: 0.8rem;
+        box-shadow: 0 2px 8px rgba(0, 126, 255, 0.4);
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid #fff;
+        padding: 0;
     }
+    .sa-header-user .sa-user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-radius: 50%;
+    }
+
     .sa-header-user span {
         font-size: 0.85rem;
         font-weight: 600;
-        color: var(--slate-700, #334155);
+        color: #334155;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 140px;
     }
 
     /* Mobile */
     @media (max-width: 991.98px) {
-        .sa-header { left: 0; }
+        .sa-header { left: 0 !important; }
         .sa-global-search { display: none; }
     }
     @media (max-width: 767.98px) {
         .sa-page-title small { display: none; }
         .sa-header-user span { display: none; }
+    }
+    @media (max-width: 575.98px) {
+        .sa-header { padding: 0 0.85rem; }
+        .sa-header-right { gap: 0.35rem; }
+        .sa-header-btn { width: 38px; height: 38px; font-size: 0.85rem; }
+        .sa-header-divider { display: none; }
+        .sa-page-title { font-size: 1rem; }
     }
 </style>
 
@@ -414,12 +462,13 @@
         </div>
     </div>
 
-    <!-- GLOBAL SEARCH -->
+    <!-- GLOBAL SEARCH — BLUE (icon moja tu kwenye button) -->
     <div class="sa-global-search">
         <button type="button" class="sa-search-trigger" onclick="openGlobalSearch()">
-            <i class="fas fa-search"></i>
             <span class="placeholder">Search pharmacies, plans, tickets...</span>
-            <span class="kbd">Ctrl K</span>
+            <span class="search-btn-icon">
+                <i class="fas fa-magnifying-glass"></i>
+            </span>
         </button>
 
         <div class="sa-search-panel" id="globalSearchPanel">
@@ -443,28 +492,33 @@
     </div>
 
     <div class="sa-header-right">
-        <button class="sa-header-btn" onclick="openGlobalSearch()" title="Search">
-            <i class="fas fa-search"></i>
-        </button>
         <button class="sa-header-btn" title="Notifications">
             <i class="fas fa-bell"></i>
             <span class="sa-dot"></span>
         </button>
         <div class="sa-header-divider"></div>
-        <a href="<?= APP_URL ?>/super-admin/settings.php" class="sa-header-user">
-            <div class="sa-user-avatar"><?= strtoupper(substr($super_admin_name, 0, 1)) ?></div>
+
+        <a href="<?= APP_URL ?>/super-admin/settings.php" class="sa-header-user" title="My Profile">
+            <div class="sa-user-avatar">
+                <?php if (!empty($profile_pic) && file_exists(__DIR__ . '/../' . $profile_pic)): ?>
+                    <img src="<?= APP_URL ?>/<?= e($profile_pic) ?>?v=<?= time() ?>" alt="<?= e($super_admin_name) ?>">
+                <?php else: ?>
+                    <?= $user_initial ?>
+                <?php endif; ?>
+            </div>
             <span><?= e($super_admin_name) ?></span>
         </a>
+
         <a href="<?= APP_URL ?>/auth/logout.php" class="sa-header-btn" title="Logout">
             <i class="fas fa-sign-out-alt"></i>
         </a>
     </div>
 </header>
 
-<!-- ============================================================
-     GLOBAL SEARCH JS
-     ============================================================ -->
 <script>
+// ============================================================
+// GLOBAL SEARCH JS
+// ============================================================
 (function () {
     const panel     = document.getElementById('globalSearchPanel');
     const input     = document.getElementById('globalSearchInput');
@@ -472,11 +526,12 @@
     const spinner   = document.getElementById('globalSearchSpinner');
     const countEl   = document.getElementById('searchResultCount');
 
+    if (!panel || !input || !results) return;
+
     let searchTimeout = null;
     let currentItems = [];
     let activeIndex = -1;
 
-    // Quick links (static pages)
     const quickLinks = [
         { type: 'page', icon: 'fa-chart-pie', title: 'Dashboard', subtitle: 'Platform overview', url: '<?= APP_URL ?>/super-admin/index.php' },
         { type: 'page', icon: 'fa-hospital', title: 'Pharmacies', subtitle: 'Manage pharmacies', url: '<?= APP_URL ?>/super-admin/pharmacies.php' },
@@ -489,7 +544,6 @@
         { type: 'page', icon: 'fa-gear', title: 'Settings', subtitle: 'System settings', url: '<?= APP_URL ?>/super-admin/settings.php' },
     ];
 
-    // ---- Open / Close ----
     function openSearch() {
         panel.classList.add('active');
         input.value = '';
@@ -506,7 +560,6 @@
 
     window.openGlobalSearch = openSearch;
 
-    // Ctrl+K / Cmd+K
     document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
@@ -521,14 +574,12 @@
         }
     });
 
-    // Click outside
     document.addEventListener('click', function (e) {
         if (panel.classList.contains('active') && !panel.contains(e.target) && !e.target.closest('.sa-global-search')) {
             closeSearch();
         }
     });
 
-    // ---- Highlight ----
     function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
@@ -544,13 +595,11 @@
         return safe.replace(regex, '<mark class="search-highlight">$1</mark>');
     }
 
-    // ---- Render sections ----
     function renderResults(query) {
         const q = query.toLowerCase().trim();
         activeIndex = -1;
 
         if (q === '') {
-            // Show quick links when empty
             const items = quickLinks.slice(0, 6);
             results.innerHTML = `
                 <div class="sa-search-section">
@@ -562,21 +611,19 @@
                                 <div class="sa-search-result-title">${escapeHtml(link.title)}</div>
                                 <div class="sa-search-result-subtitle">${escapeHtml(link.subtitle)}</div>
                             </div>
-                            <i class="fas fa-arrow-right" style="color:var(--slate-400);font-size:0.7rem;"></i>
+                            <i class="fas fa-arrow-right" style="color:#94A3B8;font-size:0.7rem;"></i>
                         </a>
                     `).join('')}
                 </div>
             `;
-            currentItems = items;
+            currentItems = Array.from(results.querySelectorAll('.sa-search-result'));
             countEl.textContent = items.length + ' quick links';
             return;
         }
 
-        // Show spinner
         spinner.classList.add('active');
         results.innerHTML = '';
 
-        // Fetch from server
         fetch('<?= APP_URL ?>/super-admin/api/global-search.php?q=' + encodeURIComponent(q), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
@@ -613,7 +660,6 @@
             sections.push(renderSection('Users', 'fa-user', 'user', data.users, '<?= APP_URL ?>/super-admin/users.php?id=', 'full_name', 'email', query));
         }
 
-        // Page matches
         const pageMatches = quickLinks.filter(l => l.title.toLowerCase().includes(query));
         if (pageMatches.length) {
             sections.push(renderSection('Pages', 'fa-bolt', 'page', pageMatches, '', 'title', 'subtitle', query));
@@ -634,15 +680,13 @@
         results.innerHTML = sections.join('');
         currentItems = Array.from(results.querySelectorAll('.sa-search-result'));
         countEl.textContent = currentItems.length + ' results';
-
-        // Add data-index
         currentItems.forEach((el, i) => el.setAttribute('data-index', i));
     }
 
     function renderSection(title, icon, type, items, urlPrefix, titleKey, subtitleKey, query) {
         return `
             <div class="sa-search-section">
-                <div class="sa-search-section-title"><i class="fas ${icon}"></i> ${title} <span style="color:var(--slate-400);">(${items.length})</span></div>
+                <div class="sa-search-section-title"><i class="fas ${icon}"></i> ${title} <span style="color:#94A3B8;">(${items.length})</span></div>
                 ${items.map(item => {
                     const id = item.id || '';
                     const url = urlPrefix ? (urlPrefix + id) : (item.url || '#');
@@ -662,14 +706,12 @@
         `;
     }
 
-    // ---- Input event (debounced) ----
     input.addEventListener('input', function () {
         clearTimeout(searchTimeout);
         const q = input.value;
         searchTimeout = setTimeout(() => renderResults(q), 250);
     });
 
-    // ---- Keyboard navigation ----
     input.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown') {
             e.preventDefault();

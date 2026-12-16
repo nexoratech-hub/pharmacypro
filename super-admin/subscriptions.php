@@ -2,6 +2,9 @@
 // ================================================================
 // FILE: super-admin/subscriptions.php
 // Manage all pharmacy subscriptions
+// ✅ CSS yake mwenyewe (self-contained, haitegemei super-admin.css)
+// ✅ Content haigongi sidebar, haiko nyuma yake
+// ✅ Shared sidebar/header/footer
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -138,15 +141,203 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- SHARED CSS -->
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/super-admin.css">
-
     <style>
         /* ============================================================
-           SUBSCRIPTIONS PAGE — Page-specific CSS
+           SELF-CONTAINED CSS — Super Admin Subscriptions
            ============================================================ */
+        :root {
+            --primary:    #007EFF;
+            --primary-dk: #0066CC;
 
-        /* Mini stats */
+            --blue-50:    #EFF6FF;
+            --blue-100:   #DBEAFE;
+            --blue-200:   #BFDBFE;
+            --blue-300:   #93C5FD;
+            --blue-700:   #1D4ED8;
+
+            --green-50:   #ECFDF5;
+            --green-200:  #A7F3D0;
+            --green-500:  #10B981;
+            --green-600:  #059669;
+            --green-700:  #047857;
+
+            --red-50:     #FEF2F2;
+            --red-200:    #FECACA;
+            --red-500:    #EF4444;
+            --red-600:    #DC2626;
+            --red-700:    #B91C1C;
+
+            --amber-50:   #FFFBEB;
+            --amber-500:  #F59E0B;
+            --amber-600:  #D97706;
+            --amber-700:  #B45309;
+
+            --purple-50:  #F5F3FF;
+            --purple-600: #7C3AED;
+            --purple-700: #6D28D9;
+
+            --slate-50:   #F8FAFC;
+            --slate-100:  #F1F5F9;
+            --slate-200:  #E2E8F0;
+            --slate-300:  #CBD5E1;
+            --slate-400:  #94A3B8;
+            --slate-500:  #64748B;
+            --slate-600:  #475569;
+            --slate-700:  #334155;
+            --slate-800:  #1E293B;
+            --slate-900:  #0F172A;
+
+            --sidebar-w: 270px;
+            --header-h:  70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--slate-50);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-700);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================================
+           🔒 SIDEBAR + HEADER (force fixed, juu)
+           ============================================================ */
+        aside.sa-sidebar,
+        .sa-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 270px !important;
+            height: 100vh !important;
+            z-index: 1000 !important;
+        }
+
+        header.sa-header,
+        .sa-header {
+            position: fixed !important;
+            top: 0 !important;
+            left: 270px !important;
+            right: 0 !important;
+            height: 70px !important;
+            z-index: 999 !important;
+        }
+
+        body.sidebar-collapsed aside.sa-sidebar,
+        body.sidebar-collapsed .sa-sidebar {
+            width: 80px !important;
+        }
+        body.sidebar-collapsed header.sa-header,
+        body.sidebar-collapsed .sa-header {
+            left: 80px !important;
+        }
+
+        @media (max-width: 991.98px) {
+            aside.sa-sidebar,
+            .sa-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            body.sidebar-open aside.sa-sidebar,
+            body.sidebar-open .sa-sidebar {
+                transform: translateX(0);
+            }
+            header.sa-header,
+            .sa-header {
+                left: 0 !important;
+            }
+        }
+
+        /* ============================================================
+           MAIN — haigongi sidebar
+           ============================================================ */
+        .sa-main {
+            margin-left: 270px;
+            padding-top: 70px;
+            min-height: 100vh;
+            width: calc(100% - 270px);
+            max-width: calc(100% - 270px);
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+            overflow-x: hidden;
+        }
+
+        body.sidebar-collapsed .sa-main {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+            max-width: calc(100% - 80px);
+        }
+
+        @media (max-width: 991.98px) {
+            .sa-main {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+
+        .sa-content {
+            padding: 1.75rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ---- PAGE HEADER ---- */
+        .sa-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .sa-page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.3rem;
+        }
+        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header p {
+            color: var(--slate-500);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            line-height: 1.5;
+        }
+        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
+        .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
+        .sa-alert i { flex-shrink: 0; }
+
+        /* ---- MINI STATS ---- */
         .sa-stats-mini {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -162,8 +353,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.85rem;
             transition: all 0.25s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            min-width: 0;
         }
-        .sa-mini-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+        .sa-mini-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
         .sa-mini-icon {
             width: 44px; height: 44px;
             border-radius: 11px;
@@ -171,15 +367,16 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             justify-content: center;
             font-size: 1.05rem;
+            flex-shrink: 0;
         }
-        .sa-mini-icon.blue  { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
-        .sa-mini-icon.green { background: #ECFDF5; color: #059669; }
-        .sa-mini-icon.amber { background: #FFFBEB; color: #D97706; }
+        .sa-mini-icon.blue   { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
+        .sa-mini-icon.green  { background: #ECFDF5; color: #059669; }
+        .sa-mini-icon.amber  { background: #FFFBEB; color: #D97706; }
         .sa-mini-icon.purple { background: #F5F3FF; color: #7C3AED; }
-        .sa-mini-value { font-size: 1.35rem; font-weight: 800; color: var(--slate-800); line-height: 1.1; }
-        .sa-mini-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; margin-top: 2px; }
+        .sa-mini-value { font-size: 1.35rem; font-weight: 800; color: var(--slate-800); line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+        .sa-mini-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; margin-top: 2px; white-space: nowrap; }
 
-        /* Card */
+        /* ---- CARD ---- */
         .sa-card {
             background: #fff;
             border-radius: 18px;
@@ -187,9 +384,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             margin-bottom: 1.5rem;
             overflow: hidden;
+            width: 100%;
+            max-width: 100%;
         }
 
-        /* Table header with filters */
+        /* ---- TABLE HEADER ---- */
         .sa-table-header {
             display: flex;
             align-items: center;
@@ -200,7 +399,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
             background: #007EFF;
             color: #fff;
         }
-        .sa-table-title { display: flex; align-items: center; gap: 0.85rem; }
+        .sa-table-title {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
         .sa-table-title-icon {
             width: 44px; height: 44px;
             border-radius: 12px;
@@ -210,17 +414,18 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             justify-content: center;
             font-size: 1.1rem;
+            flex-shrink: 0;
         }
         .sa-table-title h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0; }
         .sa-table-title p { font-size: 0.78rem; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0; }
 
+        /* ---- FILTERS ---- */
         .sa-table-filters {
             display: flex;
             align-items: center;
             gap: 0.6rem;
             flex-wrap: wrap;
         }
-
         .sa-filter-select,
         .sa-filter-input {
             height: 40px;
@@ -231,6 +436,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.85rem;
             padding: 0 12px;
             outline: none;
+            font-family: inherit;
+            transition: all 0.2s ease;
         }
         .sa-filter-select option { color: var(--slate-800); background: #fff; }
         .sa-filter-select { min-width: 140px; }
@@ -252,19 +459,30 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 0.4rem;
             transition: all 0.2s ease;
+            text-decoration: none;
+            font-family: inherit;
+            white-space: nowrap;
         }
-        .sa-filter-btn:hover { background: rgba(255, 255, 255, 0.3); }
-        .sa-filter-btn.clear {
-            background: rgba(255, 255, 255, 0.1);
-        }
+        .sa-filter-btn:hover { background: rgba(255, 255, 255, 0.3); color: #fff; }
+        .sa-filter-btn.clear { background: rgba(255, 255, 255, 0.1); }
 
-        /* Table */
-        .sa-table-wrap { overflow-x: auto; }
-        .sa-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        /* ---- TABLE ---- */
+        .sa-table-wrap {
+            overflow-x: auto;
+            width: 100%;
+            max-width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sa-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            min-width: 900px;
+        }
         .sa-table thead { background: var(--slate-50); }
         .sa-table th {
             text-align: left;
@@ -285,7 +503,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-table tbody tr { transition: all 0.2s ease; }
         .sa-table tbody tr:hover { background: rgba(0, 126, 255, 0.05); }
 
-        /* Cells */
+        /* ---- CELLS ---- */
         .sa-invoice-code {
             font-family: 'Courier New', monospace;
             font-size: 0.8rem;
@@ -295,17 +513,18 @@ $current_page = basename($_SERVER['PHP_SELF']);
             padding: 0.2rem 0.5rem;
             border-radius: 6px;
             display: inline-block;
+            white-space: nowrap;
         }
 
-        .sa-pharmacy-info strong { display: block; color: var(--slate-800); font-weight: 700; font-size: 0.88rem; }
-        .sa-pharmacy-info small { color: var(--slate-500); font-size: 0.72rem; font-family: 'Courier New', monospace; font-weight: 600; }
+        .sa-pharmacy-info strong { display: block; color: var(--slate-800); font-weight: 700; font-size: 0.88rem; white-space: nowrap; }
+        .sa-pharmacy-info small { color: var(--slate-500); font-size: 0.72rem; font-family: 'Courier New', monospace; font-weight: 600; white-space: nowrap; }
 
         .sa-amount {
             font-size: 0.95rem;
             font-weight: 800;
             color: var(--slate-800);
+            white-space: nowrap;
         }
-        .sa-amount small { font-size: 0.7rem; color: var(--slate-500); font-weight: 500; }
 
         .sa-period {
             font-size: 0.78rem;
@@ -313,10 +532,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
             display: flex;
             flex-direction: column;
             gap: 0.15rem;
+            white-space: nowrap;
         }
         .sa-period i { color: var(--slate-400); font-size: 0.7rem; margin-right: 0.25rem; }
 
-        /* Status badges */
+        /* ---- STATUS BADGES ---- */
         .sa-status-badge {
             display: inline-flex;
             align-items: center;
@@ -326,6 +546,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.75rem;
             font-weight: 600;
             border: 1px solid transparent;
+            white-space: nowrap;
         }
         .sa-status-dot { width: 6px; height: 6px; border-radius: 50%; }
         .sa-status-badge.green  { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
@@ -337,7 +558,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-status-badge.gray   { background: #F1F5F9; color: #475569; border-color: #E2E8F0; }
         .sa-status-badge.gray .sa-status-dot { background: #94A3B8; }
 
-        /* Action buttons */
+        /* ---- ACTIONS ---- */
         .sa-actions { display: flex; gap: 0.35rem; align-items: center; justify-content: flex-end; }
         .sa-action-btn {
             position: relative;
@@ -372,19 +593,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         .sa-action-btn:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        .sa-action-btn.view   { background: #007EFF; color: #fff; }
-        .sa-action-btn.view:hover   { background: #0066CC; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(0,126,255,0.5); }
-
-        .sa-action-btn.pay    { background: #10B981; color: #fff; }
-        .sa-action-btn.pay:hover    { background: #059669; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(16,185,129,0.5); }
+        .sa-action-btn.pay { background: #10B981; color: #fff; }
+        .sa-action-btn.pay:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(16,185,129,0.5); }
 
         .sa-action-btn.cancel { background: #F59E0B; color: #fff; }
         .sa-action-btn.cancel:hover { background: #D97706; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(245,158,11,0.5); }
 
-        .sa-action-btn.delete { background: #EF4444; color: #fff; }
-        .sa-action-btn.delete:hover { background: #DC2626; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(239,68,68,0.5); }
-
-        /* Empty state */
+        /* ---- EMPTY STATE ---- */
         .sa-empty { text-align: center; padding: 4rem 2rem; }
         .sa-empty-icon {
             width: 80px; height: 80px;
@@ -398,23 +613,55 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 2rem;
         }
         .sa-empty h4 { font-size: 1.1rem; font-weight: 800; color: var(--slate-800); margin-bottom: 0.5rem; }
-        .sa-empty p { color: var(--slate-500); font-size: 0.9rem; }
+        .sa-empty p { color: var(--slate-500); font-size: 0.9rem; margin: 0; }
 
-        /* Alerts */
-        .sa-alert { padding: 0.9rem 1.1rem; border-radius: 14px; margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 0.7rem; }
-        .sa-alert.success { background: #ECFDF5; color: #047857; border-left: 4px solid #10B981; }
-        .sa-alert.error { background: #FEF2F2; color: #DC2626; border-left: 4px solid #EF4444; }
+        /* ---- FOOTER (fallback) ---- */
+        .sa-footer {
+            margin-top: 2rem;
+            padding: 1.15rem 1.5rem;
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--slate-500);
+            background: #fff;
+            border-radius: 18px;
+        }
+        .sa-footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--slate-800);
+        }
+        .sa-footer-brand i { color: #007EFF; }
 
-        /* Responsive */
-        @media (max-width: 991.98px) {
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 1199.98px) {
             .sa-stats-mini { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 991.98px) {
+            .sa-content { padding: 1.25rem; }
             .sa-table-filters { width: 100%; }
-            .sa-filter-select, .sa-filter-input { flex: 1; }
+            .sa-filter-select,
+            .sa-filter-input { flex: 1; min-width: 0; }
+        }
+        @media (max-width: 767.98px) {
+            .sa-content { padding: 1rem; }
+            .sa-page-header h1 { font-size: 1.35rem; }
         }
         @media (max-width: 575.98px) {
             .sa-stats-mini { grid-template-columns: 1fr; }
             .sa-action-btn { width: 34px; height: 34px; font-size: 0.78rem; }
             .sa-action-btn::after { display: none; }
+            .sa-table-header { padding: 1rem; }
+            .sa-table-title-icon { width: 38px; height: 38px; font-size: 0.95rem; }
+            .sa-table-title h3 { font-size: 0.95rem; }
+            .sa-table th,
+            .sa-table td { padding: 0.75rem 0.65rem; font-size: 0.8rem; }
         }
     </style>
 </head>
@@ -541,7 +788,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($subscriptions as $i => $s): 
+                                <?php foreach ($subscriptions as $i => $s):
                                     $status = $s['status'] ?? 'pending';
                                     $status_class = [
                                         'paid'      => 'green',
@@ -585,7 +832,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                 <?= e(ucfirst($status)) ?>
                                             </span>
                                         </td>
-                                        <td style="font-size:0.82rem;color:var(--slate-600);"><?= date('d M Y', strtotime($s['created_at'])) ?></td>
+                                        <td style="font-size:0.82rem;color:var(--slate-600);white-space:nowrap;"><?= date('d M Y', strtotime($s['created_at'])) ?></td>
                                         <td>
                                             <div class="sa-actions">
                                                 <?php if ($status === 'pending'): ?>

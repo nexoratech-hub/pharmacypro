@@ -1,7 +1,7 @@
 <?php
 // ================================================================
 // FILE: super-admin/plans.php
-// Manage Subscription Plans (Add / Edit / Delete)
+// Free Trial (0), auto-comma, billing cycle dropdown
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -12,7 +12,15 @@ $super_admin_name = $current_user['full_name'] ?? 'Super Admin';
 
 $errors = [];
 
-// ── Handle POST (Add / Edit / Delete) ──────────────────────
+// Billing cycle options
+$billing_cycles = [
+    'monthly'     => ['label' => 'Monthly',     'months' => 1],
+    'quarterly'   => ['label' => '3 Months',    'months' => 3],
+    'semi_annual' => ['label' => '6 Months',    'months' => 6],
+    'annual'      => ['label' => 'Annual',      'months' => 12],
+];
+
+// ── Handle POST ────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify()) {
         $_SESSION['flash_error'] = 'Security token invalid.';
@@ -41,7 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $plan_name     = trim(post('plan_name', ''));
     $plan_code     = trim(post('plan_code', ''));
     $billing_cycle = post('billing_cycle', 'monthly');
-    $price         = (float) post('price', 0);
+    $price_raw     = post('price', '0');
+    $price         = (float) str_replace([',', ' '], '', $price_raw); // Strip commas
     $trial_days    = (int) post('trial_days', 14);
     $grace_days    = (int) post('grace_days', 7);
     $max_employees = (int) post('max_employees', 5);
@@ -53,9 +62,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($plan_name === '') $errors[] = 'Plan name is required.';
     if ($plan_code === '') $errors[] = 'Plan code is required.';
     if ($price < 0)        $errors[] = 'Price cannot be negative.';
-    if (!in_array($billing_cycle, ['monthly', 'annual'])) $errors[] = 'Invalid billing cycle.';
+    if ($trial_days < 0)   $errors[] = 'Trial days cannot be negative.';
+    if ($grace_days < 0)   $errors[] = 'Grace days cannot be negative.';
+    if (!array_key_exists($billing_cycle, $billing_cycles)) $errors[] = 'Invalid billing cycle.';
 
-    // Check duplicate code (excluding current ID)
+    // Check duplicate code
     if (empty($errors)) {
         if ($id > 0) {
             $exists = DB::one("SELECT id FROM subscription_plans WHERE plan_code = ? AND id != ?", [$plan_code, $id]);
@@ -68,7 +79,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         try {
             if ($id > 0) {
-                // UPDATE
                 DB::run("
                     UPDATE subscription_plans
                     SET plan_name = ?, plan_code = ?, billing_cycle = ?, price = ?,
@@ -82,7 +92,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $_SESSION['flash_success'] = "Plan '{$plan_name}' updated successfully.";
             } else {
-                // INSERT
                 DB::run("
                     INSERT INTO subscription_plans
                     (plan_name, plan_code, billing_cycle, price, trial_days, grace_days,
@@ -128,14 +137,176 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- SHARED CSS -->
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/super-admin.css">
-
     <style>
         /* ============================================================
-           PLANS PAGE — Page-specific CSS
+           SELF-CONTAINED CSS
            ============================================================ */
+        :root {
+            --primary:    #007EFF;
+            --primary-dk: #0066CC;
 
+            --blue-50:    #EFF6FF;
+            --blue-100:   #DBEAFE;
+            --blue-200:   #BFDBFE;
+            --blue-300:   #93C5FD;
+            --blue-700:   #1D4ED8;
+
+            --green-50:   #ECFDF5;
+            --green-200:  #A7F3D0;
+            --green-500:  #10B981;
+            --green-600:  #059669;
+            --green-700:  #047857;
+
+            --red-50:     #FEF2F2;
+            --red-200:    #FECACA;
+            --red-500:    #EF4444;
+            --red-600:    #DC2626;
+            --red-700:    #B91C1C;
+
+            --amber-50:   #FFFBEB;
+            --amber-500:  #F59E0B;
+            --amber-600:  #D97706;
+            --amber-700:  #B45309;
+
+            --slate-50:   #F8FAFC;
+            --slate-100:  #F1F5F9;
+            --slate-200:  #E2E8F0;
+            --slate-300:  #CBD5E1;
+            --slate-400:  #94A3B8;
+            --slate-500:  #64748B;
+            --slate-600:  #475569;
+            --slate-700:  #334155;
+            --slate-800:  #1E293B;
+            --slate-900:  #0F172A;
+
+            --sidebar-w: 270px;
+            --sidebar-w-collapsed: 80px;
+            --header-h:  70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--slate-50);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-700);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---- MAIN ---- */
+        .sa-main {
+            margin-left: var(--sidebar-w);
+            padding-top: var(--header-h);
+            min-height: 100vh;
+            width: calc(100% - var(--sidebar-w));
+            max-width: calc(100% - var(--sidebar-w));
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+            overflow-x: hidden;
+        }
+
+        body.sidebar-collapsed .sa-main {
+            margin-left: var(--sidebar-w-collapsed);
+            width: calc(100% - var(--sidebar-w-collapsed));
+            max-width: calc(100% - var(--sidebar-w-collapsed));
+        }
+
+        @media (max-width: 991.98px) {
+            .sa-main {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+
+        .sa-content {
+            padding: 1.75rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ---- PAGE HEADER ---- */
+        .sa-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .sa-page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.3rem;
+        }
+        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; margin: 0; }
+
+        /* ---- BUTTONS ---- */
+        .sa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.15rem;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .sa-btn-primary {
+            background: #007EFF;
+            color: #fff;
+            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+        }
+        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+        .sa-btn-ghost {
+            background: #fff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            line-height: 1.5;
+        }
+        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
+        .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
+        .sa-alert i { flex-shrink: 0; }
+        .sa-alert ul { margin: 0; padding-left: 1.2rem; }
+
+        /* ---- PLANS GRID ---- */
         .plans-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -152,6 +323,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transition: all 0.25s ease;
             display: flex;
             flex-direction: column;
+            width: 100%;
         }
 
         .plan-box:hover {
@@ -160,9 +332,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-color: var(--blue-200);
         }
 
-        .plan-box.inactive {
-            opacity: 0.65;
-        }
+        .plan-box.inactive { opacity: 0.65; }
 
         .plan-box-header {
             padding: 1.25rem;
@@ -171,9 +341,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             position: relative;
         }
 
-        .plan-box-header.annual {
-            background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 100%);
-        }
+        .plan-box-header.annual      { background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 100%); }
+        .plan-box-header.quarterly   { background: linear-gradient(135deg, #0891B2 0%, #0E7490 100%); }
+        .plan-box-header.semi_annual { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); }
+        .plan-box-header.free        { background: linear-gradient(135deg, #10B981 0%, #047857 100%); }
 
         .plan-box-name {
             font-size: 1.1rem;
@@ -215,6 +386,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.75rem;
             font-weight: 500;
             opacity: 0.9;
+        }
+
+        .plan-box-price.free {
+            color: #fff;
         }
 
         .plan-box-body {
@@ -263,10 +438,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             margin-top: auto;
         }
 
-        .plan-box-stat {
-            text-align: center;
-            flex: 1;
-        }
+        .plan-box-stat { text-align: center; flex: 1; }
 
         .plan-box-stat-value {
             font-size: 1.05rem;
@@ -311,29 +483,16 @@ $current_page = basename($_SERVER['PHP_SELF']);
             cursor: pointer;
             text-decoration: none;
             transition: all 0.2s ease;
+            font-family: inherit;
         }
 
-        .plan-action-btn.edit {
-            background: #F59E0B;
-            color: #fff;
-        }
-        .plan-action-btn.edit:hover {
-            background: #D97706;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px -2px rgba(245, 158, 11, 0.5);
-        }
+        .plan-action-btn.edit { background: #F59E0B; color: #fff; }
+        .plan-action-btn.edit:hover { background: #D97706; transform: translateY(-1px); box-shadow: 0 4px 12px -2px rgba(245, 158, 11, 0.5); }
 
-        .plan-action-btn.delete {
-            background: #EF4444;
-            color: #fff;
-        }
-        .plan-action-btn.delete:hover {
-            background: #DC2626;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px -2px rgba(239, 68, 68, 0.5);
-        }
+        .plan-action-btn.delete { background: #EF4444; color: #fff; }
+        .plan-action-btn.delete:hover { background: #DC2626; transform: translateY(-1px); box-shadow: 0 4px 12px -2px rgba(239, 68, 68, 0.5); }
 
-        /* Empty state */
+        /* ---- EMPTY STATE ---- */
         .plans-empty {
             text-align: center;
             padding: 4rem 2rem;
@@ -354,7 +513,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 2rem;
         }
 
-        /* Modal */
+        /* ---- MODAL ---- */
         .sa-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -367,15 +526,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
             padding: 1rem;
         }
 
-        .sa-modal-backdrop.active {
-            display: flex;
-        }
+        .sa-modal-backdrop.active { display: flex; }
 
         .sa-modal {
             background: #fff;
             border-radius: 18px;
             width: 100%;
-            max-width: 600px;
+            max-width: 640px;
             max-height: 90vh;
             overflow-y: auto;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
@@ -416,6 +573,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: all 0.2s ease;
         }
         .sa-modal-close:hover { background: rgba(255, 255, 255, 0.3); }
 
@@ -430,6 +588,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             gap: 0.75rem;
         }
 
+        /* ---- FORM ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -447,6 +606,16 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         .form-field label i { color: var(--primary); font-size: 0.7rem; }
         .form-field label .required { color: var(--red-500); }
+        .form-field .help {
+            font-size: 0.7rem;
+            color: var(--slate-500);
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .form-field .help i { color: var(--primary); font-size: 0.65rem; }
+
         .form-input, .form-select {
             width: 100%;
             height: 42px;
@@ -466,6 +635,56 @@ $current_page = basename($_SERVER['PHP_SELF']);
             box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.12);
         }
 
+        /* Money input with prefix */
+        .money-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .money-prefix {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--slate-500);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .money-input-wrap .form-input {
+            padding-left: 40px;
+            font-weight: 700;
+        }
+
+        /* ---- FOOTER (fallback) ---- */
+        .sa-footer {
+            margin-top: 2rem;
+            padding: 1.15rem 1.5rem;
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--slate-500);
+            background: #fff;
+            border-radius: 18px;
+        }
+        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
+        .sa-footer-brand i { color: #007EFF; }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 991.98px) {
+            .sa-content { padding: 1.25rem; }
+        }
+        @media (max-width: 767.98px) {
+            .sa-content { padding: 1rem; }
+            .sa-page-header { flex-direction: column; align-items: flex-start; }
+            .sa-page-header h1 { font-size: 1.35rem; }
+            .plans-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+        }
         @media (max-width: 575.98px) {
             .form-grid { grid-template-columns: 1fr; }
             .plans-grid { grid-template-columns: 1fr; }
@@ -539,26 +758,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </div>
             <?php else: ?>
                 <div class="plans-grid">
-                    <?php foreach ($plans as $plan): ?>
+                    <?php foreach ($plans as $plan):
+                        $cycle = $plan['billing_cycle'] ?? 'monthly';
+                        $cycle_info = $billing_cycles[$cycle] ?? $billing_cycles['monthly'];
+                        $is_free = ((float)$plan['price'] == 0);
+                    ?>
                         <div class="plan-box <?= $plan['is_active'] ? '' : 'inactive' ?>">
-                            <div class="plan-box-header <?= $plan['billing_cycle'] === 'annual' ? 'annual' : '' ?>">
+                            <div class="plan-box-header <?= $is_free ? 'free' : $cycle ?>">
                                 <span class="plan-box-badge">
                                     <?= $plan['is_active'] ? '● Active' : '● Inactive' ?>
                                 </span>
                                 <div class="plan-box-name"><?= e($plan['plan_name']) ?></div>
                                 <div class="plan-box-code"><?= e($plan['plan_code']) ?></div>
                                 <div class="plan-box-price">
-                                    TSh <?= number_format($plan['price']) ?>
-                                    <small>/ <?= ucfirst($plan['billing_cycle']) ?></small>
+                                    <?php if ($is_free): ?>
+                                        FREE
+                                        <small>/ <?= e($cycle_info['label']) ?></small>
+                                    <?php else: ?>
+                                        TSh <?= number_format($plan['price']) ?>
+                                        <small>/ <?= e($cycle_info['label']) ?></small>
+                                    <?php endif; ?>
                                 </div>
                             </div>
 
                             <div class="plan-box-body">
                                 <ul class="plan-box-features">
-                                    <li><i class="fas fa-check"></i> <?= (int)$plan['trial_days'] ?> days free trial</li>
-                                    <li><i class="fas fa-check"></i> <?= (int)$plan['max_employees'] ?> employees</li>
-                                    <li><i class="fas fa-check"></i> <?= number_format($plan['max_products']) ?> products</li>
-                                    <li><i class="fas fa-check"></i> <?= (int)$plan['max_branches'] ?> branch<?= $plan['max_branches'] > 1 ? 'es' : '' ?></li>
+                                    <li><i class="fas fa-gift"></i> <?= (int)$plan['trial_days'] ?> days free trial</li>
+                                    <li><i class="fas fa-hourglass-half"></i> <?= (int)$plan['grace_days'] ?> grace days after expiry</li>
+                                    <li><i class="fas fa-user-tie"></i> <?= (int)$plan['max_employees'] ?> employees</li>
+                                    <li><i class="fas fa-box"></i> <?= number_format($plan['max_products']) ?> products</li>
+                                    <li><i class="fas fa-code-branch"></i> <?= (int)$plan['max_branches'] ?> branch<?= $plan['max_branches'] > 1 ? 'es' : '' ?></li>
                                 </ul>
 
                                 <div class="plan-box-stats">
@@ -567,8 +796,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         <div class="plan-box-stat-label">Pharmacies</div>
                                     </div>
                                     <div class="plan-box-stat">
-                                        <div class="plan-box-stat-value"><?= (int)$plan['grace_days'] ?></div>
-                                        <div class="plan-box-stat-label">Grace Days</div>
+                                        <div class="plan-box-stat-value">
+                                            <?= $is_free ? 'Free' : number_format($plan['price']) ?>
+                                        </div>
+                                        <div class="plan-box-stat-label">TSh / <?= e($cycle_info['label']) ?></div>
                                     </div>
                                 </div>
                             </div>
@@ -628,24 +859,40 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         <div class="form-field">
                             <label><i class="fas fa-rotate"></i> Billing Cycle <span class="required">*</span></label>
                             <select name="billing_cycle" id="planBilling" class="form-select" required>
-                                <option value="monthly">Monthly</option>
-                                <option value="annual">Annual</option>
+                                <option value="monthly">Monthly (1 month)</option>
+                                <option value="quarterly">3 Months (quarterly)</option>
+                                <option value="semi_annual">6 Months (semi-annual)</option>
+                                <option value="annual">Annual (12 months)</option>
                             </select>
                         </div>
 
                         <div class="form-field">
                             <label><i class="fas fa-money-bill"></i> Price (TSh) <span class="required">*</span></label>
-                            <input type="number" name="price" id="planPrice" class="form-input" required min="0" step="100" placeholder="0">
+                            <div class="money-input-wrap">
+                                <span class="money-prefix">TSh</span>
+                                <input type="text"
+                                       name="price"
+                                       id="planPrice"
+                                       class="form-input"
+                                       required
+                                       inputmode="numeric"
+                                       placeholder="0"
+                                       value="0"
+                                       oninput="formatMoneyInput(this)">
+                            </div>
+                            <span class="help"><i class="fas fa-info-circle"></i> Weka 0 kwa Free / Trial plan</span>
                         </div>
 
                         <div class="form-field">
-                            <label><i class="fas fa-clock"></i> Trial Days</label>
+                            <label><i class="fas fa-gift"></i> Free Trial Days</label>
                             <input type="number" name="trial_days" id="planTrial" class="form-input" min="0" value="14">
+                            <span class="help"><i class="fas fa-info-circle"></i> Siku za bure kabla ya kulipa</span>
                         </div>
 
                         <div class="form-field">
                             <label><i class="fas fa-hourglass-half"></i> Grace Days</label>
                             <input type="number" name="grace_days" id="planGrace" class="form-input" min="0" value="7">
+                            <span class="help"><i class="fas fa-info-circle"></i> Siku za ziada baada ya subscription kuisha</span>
                         </div>
 
                         <div class="form-field">
@@ -693,7 +940,35 @@ $current_page = basename($_SERVER['PHP_SELF']);
     </form>
 
     <script>
-        // Sidebar toggle
+        // ============================================================
+        // AUTO-COMMA MONEY FORMAT
+        // ============================================================
+        function formatMoneyInput(input) {
+            // Remove all non-digits
+            let raw = input.value.replace(/\D/g, '');
+
+            // If empty, set to 0
+            if (raw === '') {
+                input.value = '0';
+                return;
+            }
+
+            // Remove leading zeros (except "0" itself)
+            raw = raw.replace(/^0+(?=\d)/, '');
+
+            // Format with commas
+            input.value = raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Format initial value on load (for edit)
+        function setMoneyInput(input, value) {
+            const num = Math.round(Number(value) || 0);
+            input.value = num.toLocaleString('en-US');
+        }
+
+        // ============================================================
+        // SIDEBAR TOGGLE
+        // ============================================================
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 document.body.classList.toggle('sidebar-open');
@@ -716,12 +991,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
             }
         });
 
-        // ---- Modal ----
+        // ============================================================
+        // MODAL
+        // ============================================================
         function openPlanModal(plan) {
             const modal = document.getElementById('planModal');
             const title = document.getElementById('planModalTitle');
             const action = document.getElementById('planAction');
             const form = document.getElementById('planForm');
+            const priceInput = document.getElementById('planPrice');
 
             if (plan && plan.id) {
                 // EDIT
@@ -731,7 +1009,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 document.getElementById('planName').value = plan.plan_name || '';
                 document.getElementById('planCode').value = plan.plan_code || '';
                 document.getElementById('planBilling').value = plan.billing_cycle || 'monthly';
-                document.getElementById('planPrice').value = plan.price || 0;
+                setMoneyInput(priceInput, plan.price || 0);
                 document.getElementById('planTrial').value = plan.trial_days || 14;
                 document.getElementById('planGrace').value = plan.grace_days || 7;
                 document.getElementById('planEmployees').value = plan.max_employees || 5;
@@ -744,6 +1022,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 action.value = 'add';
                 form.reset();
                 document.getElementById('planId').value = 0;
+                document.getElementById('planBilling').value = 'monthly';
+                priceInput.value = '0';
                 document.getElementById('planTrial').value = 14;
                 document.getElementById('planGrace').value = 7;
                 document.getElementById('planEmployees').value = 5;
@@ -769,7 +1049,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             if (e.key === 'Escape') closePlanModal();
         });
 
-        // ---- Delete ----
+        // ============================================================
+        // DELETE
+        // ============================================================
         function confirmDeletePlan(id, name) {
             if (confirm('Are you sure you want to delete "' + name + '"?\n\nPharmacies using this plan will be set to no plan.')) {
                 document.getElementById('deletePlanId').value = id;

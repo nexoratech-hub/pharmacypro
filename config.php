@@ -13,7 +13,7 @@ define('DB_CHARSET', 'utf8mb4');
 // App
 define('APP_NAME', 'PharmacyPro');
 define('APP_OWNER', 'BismartTech');
-define('APP_URL', 'http://localhost/pharmacypro');
+define('APP_URL', 'http://192.168.100.102/pharmacypro');
 define('APP_VERSION', '1.0.0');
 define('APP_DEBUG', true);
 

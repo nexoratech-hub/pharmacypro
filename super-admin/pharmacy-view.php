@@ -1,7 +1,7 @@
 <?php
 // ================================================================
 // FILE: super-admin/pharmacy-view.php
-// View single pharmacy details
+// View single pharmacy details — self-contained CSS
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -92,8 +92,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           THEME — Blue #007EFF
+           SELF-CONTAINED CSS — Blue #007EFF
            ============================================================ */
+
         :root {
             --primary:    #007EFF;
             --primary-dk: #0066CC;
@@ -143,10 +144,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-900:  #0F172A;
 
             --sidebar-w: 270px;
+            --sidebar-w-collapsed: 80px;
             --header-h:  70px;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -160,218 +163,29 @@ $current_page = basename($_SERVER['PHP_SELF']);
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ---- SIDEBAR ---- */
-        .sa-sidebar {
-            position: fixed;
-            top: 0; left: 0;
-            width: var(--sidebar-w);
-            height: 100vh;
-            background: linear-gradient(180deg, #1E3A8A 0%, #1E40AF 50%, #172554 100%);
-            color: #fff;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 4px 0 32px rgba(23, 37, 84, 0.3);
-            overflow: hidden;
-        }
-
-        .sa-sidebar::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 240px;
-            background: radial-gradient(ellipse at top, rgba(0, 126, 255, 0.35) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .sa-logo {
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            min-height: var(--header-h);
-            position: relative;
-            z-index: 1;
-        }
-
-        .sa-logo-icon {
-            width: 44px; height: 44px;
-            background: #007EFF;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            box-shadow: 0 4px 14px rgba(0, 126, 255, 0.6);
-            color: #fff;
-        }
-
-        .sa-logo-text h1 { font-size: 1.1rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
-        .sa-logo-text p { font-size: 0.68rem; color: rgba(191, 219, 254, 0.9); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-top: 2px; }
-
-        .sa-nav { flex: 1; padding: 1rem 0.75rem; overflow-y: auto; position: relative; z-index: 1; }
-
-        .sa-nav-label {
-            font-size: 0.68rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: rgba(191, 219, 254, 0.7);
-            font-weight: 700;
-            padding: 0.85rem 0.85rem 0.5rem;
-        }
-
-        .sa-nav-link {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            padding: 0.72rem 0.85rem;
-            color: rgba(219, 234, 254, 0.85);
-            text-decoration: none;
-            border-radius: 11px;
-            font-size: 0.88rem;
-            font-weight: 500;
-            margin-bottom: 0.2rem;
-            transition: all 0.22s ease;
-            border: 1px solid transparent;
-        }
-
-        .sa-nav-link i { width: 20px; text-align: center; font-size: 1rem; }
-        .sa-nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; transform: translateX(2px); }
-        .sa-nav-link.active {
-            background: #007EFF;
-            color: #fff;
-            font-weight: 600;
-            box-shadow: 0 6px 18px -2px rgba(0, 126, 255, 0.6);
-        }
-
-        .sa-sidebar-footer { padding: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1); position: relative; z-index: 1; display: flex; flex-direction: column; gap: 0.75rem; }
-
-        .sa-user-card {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.65rem;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .sa-user-avatar {
-            width: 36px; height: 36px;
-            border-radius: 50%;
-            background: #007EFF;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.85rem;
-            color: #fff;
-        }
-
-        .sa-user-info h4 { font-size: 0.83rem; font-weight: 600; color: #fff; }
-        .sa-user-info p { font-size: 0.7rem; color: rgba(191, 219, 254, 0.8); }
-
-        .sa-logout-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.6rem;
-            padding: 0.72rem 0.85rem;
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            border-radius: 11px;
-            color: #FCA5A5;
-            text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: all 0.22s ease;
-        }
-        .sa-logout-btn:hover { background: #EF4444; border-color: #EF4444; color: #fff; }
-
-        /* ---- HEADER ---- */
-        .sa-header {
-            position: fixed;
-            top: 0;
-            left: var(--sidebar-w);
-            right: 0;
-            height: var(--header-h);
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 1.5rem;
-            z-index: 999;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-            border-bottom: 1px solid var(--slate-200);
-        }
-
-        .sa-header-left { display: flex; align-items: center; gap: 1rem; }
-
-        .sa-toggle-btn {
-            background: var(--slate-100);
-            border: 1px solid var(--slate-200);
-            width: 40px; height: 40px;
-            border-radius: 11px;
-            color: var(--slate-700);
-            font-size: 1.05rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .sa-toggle-btn:hover { background: var(--blue-50); color: var(--primary-dk); border-color: var(--blue-200); }
-
-        .sa-page-title { font-size: 1.12rem; font-weight: 700; color: var(--slate-800); }
-        .sa-page-title small { display: block; font-size: 0.74rem; color: var(--slate-500); margin-top: 2px; }
-
-        .sa-header-right { display: flex; align-items: center; gap: 0.6rem; }
-
-        .sa-header-btn {
-            position: relative;
-            width: 42px; height: 42px;
-            border-radius: 12px;
-            background: var(--slate-100);
-            border: 1px solid var(--slate-200);
-            color: var(--slate-600);
-            font-size: 0.95rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-        }
-        .sa-header-btn:hover { background: var(--blue-50); color: var(--primary-dk); border-color: var(--blue-200); }
-
-        .sa-header-btn .sa-dot {
-            position: absolute;
-            top: 8px; right: 10px;
-            width: 8px; height: 8px;
-            background: var(--red-500);
-            border-radius: 50%;
-            border: 2px solid #fff;
-        }
-
-        .sa-header-divider { width: 1px; height: 28px; background: var(--slate-200); }
-
-        .sa-header-user {
-            display: flex;
-            align-items: center;
-            gap: 0.55rem;
-            padding: 0.35rem 0.75rem 0.35rem 0.35rem;
-            background: var(--slate-100);
-            border: 1px solid var(--slate-200);
-            border-radius: 12px;
-            text-decoration: none;
-        }
-        .sa-header-user:hover { background: var(--blue-50); border-color: var(--blue-200); }
-        .sa-header-user .sa-user-avatar { width: 32px; height: 32px; font-size: 0.75rem; }
-        .sa-header-user span { font-size: 0.85rem; font-weight: 600; color: var(--slate-700); }
+        a { text-decoration: none; }
+        button { font-family: inherit; }
 
         /* ---- MAIN ---- */
-        .sa-main { margin-left: var(--sidebar-w); padding-top: var(--header-h); min-height: 100vh; }
-        .sa-content { padding: 1.75rem; max-width: 1600px; margin: 0 auto; }
+        .sa-main {
+            margin-left: var(--sidebar-w);
+            padding-top: var(--header-h);
+            min-height: 100vh;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
+
+        @media (max-width: 991.98px) {
+            .sa-main { margin-left: 0; }
+        }
+
+        .sa-content {
+            padding: 1.75rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
 
         /* ---- PAGE HEADER ---- */
         .sa-page-header {
@@ -382,6 +196,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             flex-wrap: wrap;
             margin-bottom: 1.5rem;
         }
+
         .sa-page-header h1 {
             font-size: 1.6rem;
             font-weight: 800;
@@ -392,6 +207,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             gap: 0.6rem;
             margin-bottom: 0.3rem;
         }
+
         .sa-page-header h1 i { color: var(--primary); }
         .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; }
 
@@ -410,12 +226,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transition: all 0.2s ease;
             white-space: nowrap;
         }
-        .sa-btn-primary { background: #007EFF; color: #fff; box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55); }
+
+        .sa-btn-primary {
+            background: #007EFF;
+            color: #fff;
+            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+        }
         .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
-        .sa-btn-ghost { background: #fff; color: var(--slate-700); border: 1px solid var(--slate-200); }
+
+        .sa-btn-ghost {
+            background: #fff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
         .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
 
-        /* ---- PHARMACY HERO ---- */
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
+        .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
+
+        /* ---- HERO ---- */
         .ph-hero {
             background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 60%, #172554 100%);
             border-radius: 20px;
@@ -426,6 +266,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             overflow: hidden;
             box-shadow: 0 12px 32px -8px rgba(23, 37, 84, 0.35);
         }
+
         .ph-hero::before {
             content: '';
             position: absolute;
@@ -434,6 +275,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-radius: 50%;
             background: rgba(0, 126, 255, 0.18);
         }
+
         .ph-hero::after {
             content: '';
             position: absolute;
@@ -442,7 +284,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-radius: 50%;
             background: rgba(0, 126, 255, 0.1);
         }
-        .ph-hero-content { position: relative; z-index: 1; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+
+        .ph-hero-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
 
         .ph-hero-avatar {
             width: 80px; height: 80px;
@@ -460,6 +310,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .ph-hero-info { flex: 1; min-width: 200px; }
         .ph-hero-info h2 { font-size: 1.6rem; font-weight: 800; margin: 0 0 0.4rem; letter-spacing: -0.02em; }
+
         .ph-hero-code {
             display: inline-flex;
             align-items: center;
@@ -473,8 +324,22 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-family: 'Courier New', monospace;
             margin-bottom: 0.5rem;
         }
-        .ph-hero-meta { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 0.5rem; }
-        .ph-hero-meta div { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: rgba(219, 234, 254, 0.95); }
+
+        .ph-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .ph-hero-meta div {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            color: rgba(219, 234, 254, 0.95);
+        }
+
         .ph-hero-meta div i { color: #60A5FA; font-size: 0.8rem; }
 
         .ph-hero-status {
@@ -488,19 +353,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border: 1px solid rgba(255, 255, 255, 0.3);
             background: rgba(255, 255, 255, 0.15);
         }
+
         .ph-hero-status.green { background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: #6EE7B7; }
         .ph-hero-status.amber { background: rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.5); color: #FCD34D; }
         .ph-hero-status.red   { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.5); color: #FCA5A5; }
         .ph-hero-status.gray  { background: rgba(148, 163, 184, 0.25); border-color: rgba(148, 163, 184, 0.5); color: #CBD5E1; }
-
-        .ph-hero-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            position: relative;
-            z-index: 1;
-        }
-        .ph-hero-actions .sa-btn { width: 100%; justify-content: center; }
 
         /* ---- STATS ROW ---- */
         .ph-stats {
@@ -509,6 +366,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
+
         .ph-stat {
             background: #fff;
             border-radius: 14px;
@@ -518,8 +376,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.85rem;
             transition: all 0.25s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
-        .ph-stat:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+
+        .ph-stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
         .ph-stat-icon {
             width: 44px; height: 44px;
             border-radius: 11px;
@@ -529,10 +393,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 1.05rem;
             flex-shrink: 0;
         }
-        .ph-stat-icon.blue  { background: var(--blue-50);  color: var(--primary); }
-        .ph-stat-icon.green { background: var(--green-50); color: var(--green-600); }
-        .ph-stat-icon.amber { background: var(--amber-50); color: var(--amber-600); }
+
+        .ph-stat-icon.blue   { background: var(--blue-50);  color: var(--primary); }
+        .ph-stat-icon.green  { background: var(--green-50); color: var(--green-600); }
+        .ph-stat-icon.amber  { background: var(--amber-50); color: var(--amber-600); }
         .ph-stat-icon.purple { background: var(--purple-50); color: var(--purple-600); }
+
         .ph-stat-value { font-size: 1.35rem; font-weight: 800; color: var(--slate-800); line-height: 1.1; }
         .ph-stat-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; margin-top: 2px; }
 
@@ -545,12 +411,17 @@ $current_page = basename($_SERVER['PHP_SELF']);
             overflow: hidden;
             margin-bottom: 1.5rem;
         }
+
         .ph-tabs-nav {
             display: flex;
             border-bottom: 1px solid var(--slate-200);
             background: var(--slate-50);
             overflow-x: auto;
         }
+
+        .ph-tabs-nav::-webkit-scrollbar { height: 4px; }
+        .ph-tabs-nav::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 2px; }
+
         .ph-tab-btn {
             padding: 1rem 1.25rem;
             background: none;
@@ -567,6 +438,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transition: all 0.2s ease;
             font-family: inherit;
         }
+
         .ph-tab-btn i { font-size: 0.85rem; }
         .ph-tab-btn:hover { color: var(--primary); background: rgba(0, 126, 255, 0.05); }
         .ph-tab-btn.active {
@@ -574,9 +446,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-bottom-color: var(--primary);
             background: #fff;
         }
+
         .ph-tab-content { padding: 1.5rem; }
         .ph-tab-panel { display: none; }
-        .ph-tab-panel.active { display: block; }
+        .ph-tab-panel.active { display: block; animation: tabFade 0.25s ease; }
+
+        @keyframes tabFade {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
 
         /* ---- INFO GRID ---- */
         .info-grid {
@@ -584,12 +462,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
             grid-template-columns: repeat(2, 1fr);
             gap: 1.25rem;
         }
+
         .info-item {
             padding: 1rem;
             background: var(--slate-50);
             border-radius: 12px;
             border: 1px solid var(--slate-200);
         }
+
         .info-item-label {
             font-size: 0.72rem;
             font-weight: 700;
@@ -601,7 +481,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.4rem;
         }
+
         .info-item-label i { color: var(--primary); font-size: 0.75rem; }
+
         .info-item-value {
             font-size: 0.95rem;
             font-weight: 600;
@@ -610,17 +492,24 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         /* ---- TABLE ---- */
+        .ph-table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--slate-200);
+        }
+
         .ph-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
         .ph-table thead { background: var(--slate-50); }
         .ph-table th {
             text-align: left;
             padding: 0.85rem 1rem;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: var(--slate-500);
             border-bottom: 1px solid var(--slate-200);
+            white-space: nowrap;
         }
         .ph-table td {
             padding: 0.9rem 1rem;
@@ -628,6 +517,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             color: var(--slate-700);
             vertical-align: middle;
         }
+        .ph-table tbody tr:last-child td { border-bottom: none; }
+        .ph-table tbody tr { transition: background 0.15s ease; }
         .ph-table tbody tr:hover { background: rgba(0, 126, 255, 0.05); }
 
         /* ---- BADGES ---- */
@@ -640,6 +531,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.72rem;
             font-weight: 600;
             border: 1px solid transparent;
+            white-space: nowrap;
         }
         .ph-badge.green { background: var(--green-50); color: var(--green-700); border-color: var(--green-200); }
         .ph-badge.amber { background: var(--amber-50); color: var(--amber-700); border-color: #FDE68A; }
@@ -667,6 +559,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 0.75rem;
         }
+
         .module-chip {
             display: flex;
             align-items: center;
@@ -677,10 +570,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
             background: var(--slate-50);
             transition: all 0.2s ease;
         }
+
         .module-chip.enabled {
             border-color: var(--green-200);
             background: var(--green-50);
         }
+
         .module-chip-icon {
             width: 36px; height: 36px;
             border-radius: 9px;
@@ -693,11 +588,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
             flex-shrink: 0;
             border: 1px solid var(--slate-200);
         }
+
         .module-chip.enabled .module-chip-icon {
             color: var(--green-600);
             border-color: var(--green-200);
         }
+
         .module-chip-info { flex: 1; min-width: 0; }
+
         .module-chip-name {
             font-size: 0.82rem;
             font-weight: 600;
@@ -706,14 +604,16 @@ $current_page = basename($_SERVER['PHP_SELF']);
             overflow: hidden;
             text-overflow: ellipsis;
         }
+
         .module-chip-status {
             font-size: 0.7rem;
             color: var(--slate-500);
             font-weight: 500;
         }
+
         .module-chip.enabled .module-chip-status { color: var(--green-600); }
 
-        /* ---- FOOTER ---- */
+        /* ---- FOOTER (fallback) ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
@@ -729,121 +629,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-radius: 18px;
         }
         .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
-        .sa-footer-brand i { color: var(--primary); }
+        .sa-footer-brand i { color: #007EFF; }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 1199.98px) {
             .ph-stats { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 991.98px) {
-            .sa-sidebar { display: none; }
-            .sa-header { left: 0; }
-            .sa-main { margin-left: 0; }
+            .ph-stats { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 767.98px) {
             .info-grid { grid-template-columns: 1fr; }
             .ph-hero-content { flex-direction: column; text-align: center; }
             .ph-hero-meta { justify-content: center; }
-            .ph-hero-actions { width: 100%; flex-direction: row; }
         }
         @media (max-width: 575.98px) {
             .sa-content { padding: 1rem; }
             .sa-page-header h1 { font-size: 1.35rem; }
             .ph-stats { grid-template-columns: 1fr; }
             .ph-hero-info h2 { font-size: 1.3rem; }
-            .sa-header-user span { display: none; }
             .sa-footer { flex-direction: column; text-align: center; }
-            .ph-hero-actions { flex-direction: column; }
         }
     </style>
 </head>
 <body>
 
-    <!-- SIDEBAR -->
-    <aside class="sa-sidebar">
-        <div class="sa-logo">
-            <div class="sa-logo-icon"><i class="fas fa-crown"></i></div>
-            <div class="sa-logo-text">
-                <h1>BismartTech</h1>
-                <p>Super Admin</p>
-            </div>
-        </div>
+    <!-- SHARED SIDEBAR -->
+    <?php require __DIR__ . '/../includes/super-admin-sidebar.php'; ?>
 
-        <nav class="sa-nav">
-            <div class="sa-nav-label">Main</div>
-            <a href="<?= APP_URL ?>/super-admin/index.php" class="sa-nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>">
-                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
-            </a>
-            <a href="<?= APP_URL ?>/super-admin/pharmacies.php" class="sa-nav-link <?= $current_page === 'pharmacies.php' || $current_page === 'pharmacy-view.php' ? 'active' : '' ?>">
-                <i class="fas fa-hospital"></i><span>Pharmacies</span>
-            </a>
-            <a href="<?= APP_URL ?>/super-admin/plans.php" class="sa-nav-link <?= $current_page === 'plans.php' ? 'active' : '' ?>">
-                <i class="fas fa-box-open"></i><span>Plans</span>
-            </a>
-            <a href="<?= APP_URL ?>/super-admin/subscriptions.php" class="sa-nav-link <?= $current_page === 'subscriptions.php' ? 'active' : '' ?>">
-                <i class="fas fa-rotate"></i><span>Subscriptions</span>
-            </a>
-
-            <div class="sa-nav-label">Finance</div>
-            <a href="<?= APP_URL ?>/super-admin/payments.php" class="sa-nav-link <?= $current_page === 'payments.php' ? 'active' : '' ?>">
-                <i class="fas fa-money-bill-wave"></i><span>Payments</span>
-            </a>
-
-            <div class="sa-nav-label">System</div>
-            <a href="<?= APP_URL ?>/super-admin/announcements.php" class="sa-nav-link <?= $current_page === 'announcements.php' ? 'active' : '' ?>">
-                <i class="fas fa-bullhorn"></i><span>Announcements</span>
-            </a>
-            <a href="<?= APP_URL ?>/super-admin/tickets.php" class="sa-nav-link <?= $current_page === 'tickets.php' ? 'active' : '' ?>">
-                <i class="fas fa-life-ring"></i><span>Support Tickets</span>
-            </a>
-            <a href="<?= APP_URL ?>/super-admin/activity-logs.php" class="sa-nav-link <?= $current_page === 'activity-logs.php' ? 'active' : '' ?>">
-                <i class="fas fa-clipboard-list"></i><span>Activity Logs</span>
-            </a>
-            <a href="<?= APP_URL ?>/super-admin/settings.php" class="sa-nav-link <?= $current_page === 'settings.php' ? 'active' : '' ?>">
-                <i class="fas fa-gear"></i><span>Settings</span>
-            </a>
-        </nav>
-
-        <div class="sa-sidebar-footer">
-            <div class="sa-user-card">
-                <div class="sa-user-avatar"><?= strtoupper(substr($super_admin_name, 0, 1)) ?></div>
-                <div class="sa-user-info">
-                    <h4><?= e($super_admin_name) ?></h4>
-                    <p>Super Admin</p>
-                </div>
-            </div>
-            <a href="<?= APP_URL ?>/auth/logout.php" class="sa-logout-btn">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Logout</span>
-            </a>
-        </div>
-    </aside>
-
-    <!-- HEADER -->
-    <header class="sa-header">
-        <div class="sa-header-left">
-            <button class="sa-toggle-btn"><i class="fas fa-bars"></i></button>
-            <div>
-                <h2 class="sa-page-title">
-                    View Pharmacy
-                    <small><?= e($pharmacy['pharmacy_name']) ?></small>
-                </h2>
-            </div>
-        </div>
-
-        <div class="sa-header-right">
-            <a href="<?= APP_URL ?>/super-admin/pharmacies.php" class="sa-header-btn" title="Back">
-                <i class="fas fa-arrow-left"></i>
-            </a>
-            <button class="sa-header-btn"><i class="fas fa-bell"></i><span class="sa-dot"></span></button>
-            <div class="sa-header-divider"></div>
-            <a href="<?= APP_URL ?>/super-admin/settings.php" class="sa-header-user">
-                <div class="sa-user-avatar"><?= strtoupper(substr($super_admin_name, 0, 1)) ?></div>
-                <span><?= e($super_admin_name) ?></span>
-            </a>
-            <a href="<?= APP_URL ?>/auth/logout.php" class="sa-header-btn"><i class="fas fa-sign-out-alt"></i></a>
-        </div>
-    </header>
+    <!-- SHARED HEADER -->
+    <?php require __DIR__ . '/../includes/super-admin-header.php'; ?>
 
     <!-- MAIN -->
     <main class="sa-main">
@@ -867,7 +682,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
             <!-- Flash Alerts -->
             <?php if (!empty($_SESSION['flash_success'])): ?>
-                <div style="background:var(--green-50);color:var(--green-700);border-left:4px solid var(--green-500);padding:0.9rem 1.1rem;border-radius:14px;margin-bottom:1.25rem;font-size:0.9rem;font-weight:500;display:flex;align-items:center;gap:0.7rem;">
+                <div class="sa-alert success">
                     <i class="fas fa-circle-check"></i>
                     <span><?= e($_SESSION['flash_success']) ?></span>
                 </div>
@@ -875,7 +690,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <?php endif; ?>
 
             <?php if (!empty($_SESSION['flash_error'])): ?>
-                <div style="background:var(--red-50);color:var(--red-600);border-left:4px solid var(--red-500);padding:0.9rem 1.1rem;border-radius:14px;margin-bottom:1.25rem;font-size:0.9rem;font-weight:500;display:flex;align-items:center;gap:0.7rem;">
+                <div class="sa-alert error">
                     <i class="fas fa-circle-exclamation"></i>
                     <span><?= e($_SESSION['flash_error']) ?></span>
                 </div>
@@ -951,19 +766,19 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <!-- TABS -->
             <div class="ph-tabs">
                 <div class="ph-tabs-nav">
-                    <button class="ph-tab-btn active" onclick="showTab('overview')">
+                    <button class="ph-tab-btn active" onclick="showTab('overview', this)">
                         <i class="fas fa-info-circle"></i> Overview
                     </button>
-                    <button class="ph-tab-btn" onclick="showTab('branches')">
+                    <button class="ph-tab-btn" onclick="showTab('branches', this)">
                         <i class="fas fa-code-branch"></i> Branches (<?= count($branches) ?>)
                     </button>
-                    <button class="ph-tab-btn" onclick="showTab('users')">
+                    <button class="ph-tab-btn" onclick="showTab('users', this)">
                         <i class="fas fa-users"></i> Users (<?= count($users) ?>)
                     </button>
-                    <button class="ph-tab-btn" onclick="showTab('subscriptions')">
+                    <button class="ph-tab-btn" onclick="showTab('subscriptions', this)">
                         <i class="fas fa-rotate"></i> Subscriptions (<?= count($subscriptions) ?>)
                     </button>
-                    <button class="ph-tab-btn" onclick="showTab('modules')">
+                    <button class="ph-tab-btn" onclick="showTab('modules', this)">
                         <i class="fas fa-th-large"></i> Modules (<?= $active_modules ?>/<?= count($modules) ?>)
                     </button>
                 </div>
@@ -1000,10 +815,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                             <div class="info-item">
                                 <div class="info-item-label"><i class="fab fa-whatsapp"></i> WhatsApp</div>
                                 <div class="info-item-value"><?= e($pharmacy['whatsapp'] ?: '—') ?></div>
-                            </div>
-                            <div class="info-item">
-                                <div class="info-item-label"><i class="fas fa-globe"></i> Website</div>
-                                <div class="info-item-value"><?= e($pharmacy['website'] ?: '—') ?></div>
                             </div>
                             <div class="info-item">
                                 <div class="info-item-label"><i class="fas fa-map"></i> Region</div>
@@ -1046,7 +857,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <p>No branches yet.</p>
                             </div>
                         <?php else: ?>
-                            <div style="overflow-x:auto;border-radius:14px;border:1px solid var(--slate-200);">
+                            <div class="ph-table-wrap">
                                 <table class="ph-table">
                                     <thead>
                                         <tr>
@@ -1094,7 +905,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <p>No users yet.</p>
                             </div>
                         <?php else: ?>
-                            <div style="overflow-x:auto;border-radius:14px;border:1px solid var(--slate-200);">
+                            <div class="ph-table-wrap">
                                 <table class="ph-table">
                                     <thead>
                                         <tr>
@@ -1108,7 +919,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($users as $i => $u): 
+                                        <?php foreach ($users as $i => $u):
                                             $u_status_class = [
                                                 'active'    => 'green',
                                                 'inactive'  => 'gray',
@@ -1139,7 +950,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <p>No subscriptions yet.</p>
                             </div>
                         <?php else: ?>
-                            <div style="overflow-x:auto;border-radius:14px;border:1px solid var(--slate-200);">
+                            <div class="ph-table-wrap">
                                 <table class="ph-table">
                                     <thead>
                                         <tr>
@@ -1152,7 +963,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($subscriptions as $i => $s): 
+                                        <?php foreach ($subscriptions as $i => $s):
                                             $s_status_class = [
                                                 'paid'      => 'green',
                                                 'pending'   => 'amber',
@@ -1187,7 +998,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                             </div>
                         <?php else: ?>
                             <div class="module-grid">
-                                <?php foreach ($modules as $m): 
+                                <?php foreach ($modules as $m):
                                     $is_enabled = !empty($m['is_enabled']);
                                 ?>
                                     <div class="module-chip <?= $is_enabled ? 'enabled' : '' ?>">
@@ -1209,31 +1020,45 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </div>
             </div>
 
-            <!-- Footer -->
-            <footer class="sa-footer">
-                <div class="sa-footer-brand">
-                    <i class="fas fa-crown"></i>
-                    <span>&copy; <?= date('Y') ?> BismartTech. All rights reserved.</span>
-                </div>
-                <div style="display:flex;gap:1.25rem;">
-                    <a href="#" style="color:var(--slate-500);text-decoration:none;">Privacy</a>
-                    <a href="#" style="color:var(--slate-500);text-decoration:none;">Terms</a>
-                    <a href="#" style="color:var(--slate-500);text-decoration:none;">Support</a>
-                </div>
-            </footer>
+            <!-- SHARED FOOTER -->
+            <?php require __DIR__ . '/../includes/super-admin-footer.php'; ?>
 
         </div>
     </main>
 
     <script>
-        // Tab switching
-        function showTab(name) {
+        // Sidebar toggle
+        function toggleSidebar() {
+            if (window.innerWidth < 992) {
+                document.body.classList.toggle('sidebar-open');
+            } else {
+                document.body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem('sa_sidebar_collapsed',
+                    document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+            }
+        }
+
+        (function() {
+            if (localStorage.getItem('sa_sidebar_collapsed') === '1' && window.innerWidth >= 992) {
+                document.body.classList.add('sidebar-collapsed');
+            }
+        })();
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 992) {
+                document.body.classList.remove('sidebar-open');
+            }
+        });
+
+        // Tabs
+        function showTab(name, btn) {
             document.querySelectorAll('.ph-tab-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.ph-tab-btn').forEach(b => b.classList.remove('active'));
 
             document.getElementById('tab-' + name).classList.add('active');
-            event.currentTarget.classList.add('active');
+            btn.classList.add('active');
         }
     </script>
+
 </body>
 </html>
