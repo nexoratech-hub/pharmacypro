@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 07, 2026 at 05:40 PM
+-- Generation Time: Dec 16, 2026 at 05:12 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -62,13 +62,6 @@ CREATE TABLE `audit_logs` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `audit_logs`
---
-
-INSERT INTO `audit_logs` (`id`, `pharmacy_id`, `branch_id`, `user_id`, `user_name`, `action`, `module`, `description`, `entity_type`, `entity_id`, `old_values`, `new_values`, `ip_address`, `user_agent`, `created_at`) VALUES
-(1, NULL, NULL, 1, 'BismartTech Admin', 'system_init', 'system', 'Database initialized with demo pharmacy Admin1', NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-11 14:41:10');
-
 -- --------------------------------------------------------
 
 --
@@ -100,7 +93,7 @@ CREATE TABLE `branches` (
 --
 
 INSERT INTO `branches` (`id`, `pharmacy_id`, `branch_code`, `branch_name`, `phone`, `alt_phone`, `whatsapp`, `email`, `region`, `district`, `address`, `logo`, `is_headquarters`, `manager_name`, `status`, `created_at`, `updated_at`) VALUES
-(1, 1, 'HQ', 'PharmacyPro Demo - HQ', '+255712345678', '+255712345679', '+255712345678', 'hq@pharmacypro.co.tz', 'Dar es Salaam', 'Kinondoni', 'Mikocheni, Dar es Salaam', NULL, 1, 'Admin1 Owner', 'active', '2026-11-11 14:41:10', '2026-11-11 14:41:10');
+(2, 2, 'HQ', 'mkombozi - HQ', '0717672982', NULL, NULL, 'johnmitoming@gmail.com', 'Rukwa', 'Sumbawanga Mjini', 'Rukwa\r\nMtakumbuka', NULL, 1, 'JOHN MITOMING', 'active', '2026-12-16 12:22:17', '2026-12-16 12:22:17');
 
 -- --------------------------------------------------------
 
@@ -163,21 +156,6 @@ CREATE TABLE `module_settings` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `module_settings`
---
-
-INSERT INTO `module_settings` (`id`, `pharmacy_id`, `module_id`, `setting_key`, `setting_value`, `data_type`, `is_public`, `created_at`, `updated_at`) VALUES
-(1, 1, 2, 'vat_enabled', '1', 'boolean', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(2, 1, 2, 'vat_percentage', '18', 'decimal', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(3, 1, 2, 'receipt_footer', 'Asante kwa kununua!', 'string', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(4, 1, 2, 'currency_symbol', 'TSh', 'string', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(5, 1, 2, 'allow_credit_sales', '1', 'boolean', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(6, 1, 2, 'auto_print_receipt', '0', 'boolean', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(8, 1, 4, 'low_stock_threshold', '10', 'integer', 0, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(9, 1, 4, 'expiry_warning_days', '30', 'integer', 0, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(10, 1, 4, 'require_batch_number', '1', 'boolean', 0, '2026-11-11 14:41:10', '2026-11-11 14:41:10');
-
 -- --------------------------------------------------------
 
 --
@@ -198,13 +176,6 @@ CREATE TABLE `notifications` (
   `read_at` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `notifications`
---
-
-INSERT INTO `notifications` (`id`, `pharmacy_id`, `branch_id`, `user_id`, `type`, `title`, `message`, `link`, `priority`, `is_read`, `read_at`, `created_at`) VALUES
-(1, 1, NULL, 2, 'system', 'Karibu PharmacyPro!', 'Karibu kwenye PharmacyPro! Trial yako imeanza. Badilisha password yako mara moja.', NULL, 'high', 0, NULL, '2026-11-11 14:41:10');
 
 -- --------------------------------------------------------
 
@@ -308,7 +279,7 @@ CREATE TABLE `pharmacies` (
 --
 
 INSERT INTO `pharmacies` (`id`, `pharmacy_code`, `pharmacy_name`, `owner_name`, `email`, `phone`, `alt_phone`, `whatsapp`, `website`, `region`, `district`, `address`, `logo`, `status`, `trial_ends_at`, `subscription_plan_id`, `subscription_starts_at`, `subscription_ends_at`, `last_payment_at`, `total_paid`, `is_verified`, `created_at`, `updated_at`) VALUES
-(1, 'PHARM-001', 'PharmacyPro Demo', 'Admin1 Owner', 'admin1@pharmacypro.co.tz', '+255712345678', '+255712345679', '+255712345678', 'https://pharmacypro.co.tz', 'Dar es Salaam', 'Kinondoni', 'Mikocheni, Dar es Salaam', NULL, 'trial', '2026-11-25 17:41:10', 3, NULL, NULL, NULL, 0.00, 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10');
+(2, 'PHARM-002', 'mkombozi', 'JOHN MITOMING', 'johnmitoming@gmail.com', '0717672982', NULL, NULL, NULL, 'Rukwa', 'Sumbawanga Mjini', 'Rukwa\r\nMtakumbuka', 'storage/uploads/logos/logo_2_1797427264.png', 'trial', '2026-12-30 15:22:17', NULL, NULL, NULL, NULL, 0.00, 0, '2026-12-16 12:22:17', '2026-12-16 13:21:04');
 
 -- --------------------------------------------------------
 
@@ -334,23 +305,20 @@ CREATE TABLE `pharmacy_modules` (
 --
 
 INSERT INTO `pharmacy_modules` (`id`, `pharmacy_id`, `module_id`, `is_enabled`, `enabled_at`, `disabled_at`, `enabled_by`, `notes`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(2, 1, 2, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(3, 1, 3, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(4, 1, 4, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(5, 1, 5, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(6, 1, 6, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(7, 1, 7, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(8, 1, 8, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(9, 1, 9, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(10, 1, 10, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(11, 1, 11, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(12, 1, 12, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(13, 1, 13, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(14, 1, 14, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(15, 1, 15, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(16, 1, 16, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(17, 1, 18, 1, '2026-11-11 17:41:10', NULL, 1, NULL, '2026-11-11 14:41:10', '2026-11-11 14:41:10');
+(18, 2, 1, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(19, 2, 2, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(20, 2, 3, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(21, 2, 4, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(22, 2, 5, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(23, 2, 6, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(24, 2, 7, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(25, 2, 8, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(26, 2, 9, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(27, 2, 10, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(28, 2, 11, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(29, 2, 14, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(30, 2, 15, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
+(31, 2, 18, 1, '2026-12-16 15:22:17', NULL, 1, NULL, '2026-12-16 12:22:17', '2026-12-16 12:22:17');
 
 -- --------------------------------------------------------
 
@@ -367,24 +335,6 @@ CREATE TABLE `pharmacy_settings` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `pharmacy_settings`
---
-
-INSERT INTO `pharmacy_settings` (`id`, `pharmacy_id`, `setting_key`, `setting_value`, `data_type`, `created_at`, `updated_at`) VALUES
-(1, 1, 'sidebar_logo', NULL, 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(2, 1, 'sidebar_logo_size', '40', 'integer', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(3, 1, 'company_phone', '+255712345678', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(4, 1, 'company_alt_phone', '+255712345679', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(5, 1, 'company_whatsapp', '+255712345678', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(6, 1, 'company_website', 'https://pharmacypro.co.tz', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(7, 1, 'receipt_header', 'PharmacyPro Demo', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(8, 1, 'receipt_footer', 'Asante kwa kununua!', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(9, 1, 'invoice_prefix', 'INV', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(10, 1, 'timezone', 'Africa/Dar_es_Salaam', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(11, 1, 'date_format', 'd/m/Y', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
-(12, 1, 'language', 'sw', 'string', '2026-11-11 14:41:10', '2026-11-11 14:41:10');
 
 -- --------------------------------------------------------
 
@@ -483,6 +433,54 @@ INSERT INTO `plan_modules` (`plan_id`, `module_id`, `is_enabled`) VALUES
 (5, 16, 1),
 (5, 17, 1),
 (5, 18, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `prescriptions`
+--
+
+CREATE TABLE `prescriptions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `sale_id` int(10) UNSIGNED NOT NULL,
+  `pharmacy_id` int(10) UNSIGNED NOT NULL,
+  `doctor_name` varchar(255) NOT NULL,
+  `patient_name` varchar(255) NOT NULL,
+  `prescription_number` varchar(100) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `products`
+--
+
+CREATE TABLE `products` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `pharmacy_id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(200) NOT NULL,
+  `category` varchar(100) NOT NULL,
+  `unit` varchar(50) NOT NULL DEFAULT 'pcs',
+  `quantity` int(11) NOT NULL DEFAULT 0,
+  `reorder_level` int(11) NOT NULL DEFAULT 10,
+  `buying_price` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `selling_price` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `supplier` varchar(200) DEFAULT NULL,
+  `expiry_date` date DEFAULT NULL,
+  `batch_number` varchar(80) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `requires_prescription` tinyint(1) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `products`
+--
+
+INSERT INTO `products` (`id`, `pharmacy_id`, `name`, `category`, `unit`, `quantity`, `reorder_level`, `buying_price`, `selling_price`, `supplier`, `expiry_date`, `batch_number`, `created_at`, `updated_at`, `requires_prescription`) VALUES
+(1, 2, 'Paracetamol 500ml', 'Medicines', 'pcs', 30, 10, 100.00, 300.00, 'Wakati Pharmacy', '2027-10-16', 'PHARM-20261216-0001', '2026-12-16 14:40:59', '2026-12-16 16:10:18', 0),
+(2, 2, 'Amara kubwa', 'Cosmetics', 'bottle', 28, 10, 5000.00, 8000.00, 'WAKATI', NULL, 'PHARM-20261216-0002', '2026-12-16 15:51:20', '2026-12-16 16:10:18', 0);
 
 -- --------------------------------------------------------
 
@@ -699,6 +697,74 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `sales`
+--
+
+CREATE TABLE `sales` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `pharmacy_id` int(10) UNSIGNED NOT NULL,
+  `invoice_number` varchar(50) NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `customer_name` varchar(200) DEFAULT NULL,
+  `customer_phone` varchar(50) DEFAULT NULL,
+  `subtotal` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `discount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `premium_fee` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `total_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `amount_paid` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `change_due` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `debt_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `medicines_total` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `cosmetics_total` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `payment_method` enum('cash','mobile_money','card','bank') NOT NULL DEFAULT 'cash',
+  `sale_type` enum('retail','prescription') NOT NULL DEFAULT 'retail',
+  `hospital_name` varchar(200) DEFAULT NULL,
+  `doctor_name` varchar(200) DEFAULT NULL,
+  `prescription_number` varchar(100) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `status` enum('completed','cancelled','refunded') NOT NULL DEFAULT 'completed',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `sales`
+--
+
+INSERT INTO `sales` (`id`, `pharmacy_id`, `invoice_number`, `user_id`, `customer_name`, `customer_phone`, `subtotal`, `discount`, `premium_fee`, `total_amount`, `amount_paid`, `change_due`, `debt_amount`, `medicines_total`, `cosmetics_total`, `payment_method`, `sale_type`, `hospital_name`, `doctor_name`, `prescription_number`, `notes`, `status`, `created_at`, `updated_at`) VALUES
+(1, 2, 'INV-20261216-0001', 3, 'Mussa Juma', '0746526243', 8000.00, 0.00, 0.00, 8000.00, 8000.00, 0.00, 0.00, 0.00, 8000.00, 'cash', 'retail', NULL, NULL, NULL, NULL, 'completed', '2026-12-16 16:07:19', '2026-12-16 16:07:19'),
+(2, 2, 'INV-20261216-0002', 3, 'Samwel', '0746526243', 11000.00, 1000.00, 0.00, 10000.00, 9000.00, 0.00, 1000.00, 3000.00, 8000.00, 'cash', 'retail', NULL, NULL, NULL, NULL, 'completed', '2026-12-16 16:10:18', '2026-12-16 16:10:18');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sale_items`
+--
+
+CREATE TABLE `sale_items` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `sale_id` int(10) UNSIGNED NOT NULL,
+  `product_id` int(10) UNSIGNED NOT NULL,
+  `product_name` varchar(200) NOT NULL,
+  `category` varchar(100) DEFAULT NULL,
+  `unit_price` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `quantity` int(11) NOT NULL DEFAULT 0,
+  `line_total` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `instructions` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `sale_items`
+--
+
+INSERT INTO `sale_items` (`id`, `sale_id`, `product_id`, `product_name`, `category`, `unit_price`, `quantity`, `line_total`, `instructions`) VALUES
+(1, 1, 2, 'Amara kubwa', 'Cosmetics', 8000.00, 1, 8000.00, NULL),
+(2, 2, 1, 'Paracetamol 500ml', 'Medicines', 300.00, 10, 3000.00, '2 x 1 kila siku'),
+(3, 2, 2, 'Amara kubwa', 'Cosmetics', 8000.00, 1, 8000.00, NULL);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `subscriptions`
 --
 
@@ -731,7 +797,7 @@ CREATE TABLE `subscription_plans` (
   `id` int(10) UNSIGNED NOT NULL,
   `plan_name` varchar(100) NOT NULL,
   `plan_code` varchar(50) NOT NULL,
-  `billing_cycle` enum('monthly','annual') NOT NULL DEFAULT 'monthly',
+  `billing_cycle` enum('monthly','quarterly','semi_annual','annual') NOT NULL DEFAULT 'monthly',
   `price` decimal(12,2) NOT NULL DEFAULT 0.00,
   `trial_days` int(10) UNSIGNED NOT NULL DEFAULT 14,
   `grace_days` int(10) UNSIGNED NOT NULL DEFAULT 7,
@@ -749,7 +815,7 @@ CREATE TABLE `subscription_plans` (
 --
 
 INSERT INTO `subscription_plans` (`id`, `plan_name`, `plan_code`, `billing_cycle`, `price`, `trial_days`, `grace_days`, `max_employees`, `max_products`, `max_branches`, `features`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Starter Monthly', 'STARTER-M', 'monthly', 30000.00, 14, 7, 5, 500, 1, '{\"desc\":\"Single branch, core modules\",\"support\":\"email\"}', 1, '2026-11-11 14:41:10', '2026-12-07 16:10:23'),
+(1, 'Starter Monthly', 'STARTER-M', 'monthly', 30000.00, 14, 7, 5, 500, 1, '{\"desc\":\"Single branch, core modules\",\"support\":\"email\"}', 1, '2026-11-11 14:41:10', '2026-12-16 12:24:51'),
 (2, 'Starter Annual', 'STARTER-A', 'annual', 180000.00, 14, 7, 5, 500, 1, '{\"desc\":\"Single branch, core modules\",\"support\":\"email\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
 (3, 'Business Monthly', 'BUSINESS-M', 'monthly', 45000.00, 14, 7, 20, 5000, 3, '{\"desc\":\"Up to 3 branches, advanced reports\",\"support\":\"priority\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
 (4, 'Business Annual', 'BUSINESS-A', 'annual', 450000.00, 14, 7, 20, 5000, 3, '{\"desc\":\"Up to 3 branches, advanced reports\",\"support\":\"priority\"}', 1, '2026-11-11 14:41:10', '2026-11-11 14:41:10'),
@@ -846,8 +912,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `pharmacy_id`, `branch_id`, `role_id`, `full_name`, `username`, `email`, `phone`, `password_hash`, `profile_pic`, `status`, `must_change_password`, `is_online`, `last_online`, `last_login_at`, `last_login_ip`, `failed_attempts`, `locked_until`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, NULL, NULL, 1, 'BismartTech Admin', 'BismartTech Admin', 'admin@bismarttech.co.tz', '+255700000000', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 0, 0, '2026-12-07 19:28:45', '2026-12-07 19:28:45', '::1', 0, NULL, NULL, '2026-11-11 14:41:10', '2026-12-07 16:29:15'),
-(2, 1, NULL, 2, 'Admin1 Owner', 'Admin1', 'admin1@pharmacypro.co.tz', '+255712345678', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 1, 0, NULL, NULL, NULL, 0, NULL, 1, '2026-11-11 14:41:10', '2026-11-11 14:45:01');
+(1, NULL, NULL, 1, 'BismartTech Admin', 'BismartTech Admin', 'admin@bismarttech.co.tz', '+255700000000', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 0, 0, '2026-12-16 16:47:25', '2026-12-16 16:47:25', '192.168.100.102', 0, NULL, NULL, '2026-11-11 14:41:10', '2026-12-16 13:48:05'),
+(3, 2, 2, 2, 'JOHN MITOMING', 'Mkombozi', 'johnmitoming@gmail.com', '0717672982', '$2y$10$eUmdWW8N/81cl53Fcs3yJuxKzJIn4LZnH0KyUxnKzSU9HNAqcWtAi', 'storage/uploads/avatars/avatar_3_1797427766.png', 'active', 0, 1, '2026-12-16 19:04:44', '2026-12-16 19:04:44', '192.168.100.124', 0, NULL, 1, '2026-12-16 12:22:17', '2026-12-16 16:04:44');
 
 --
 -- Indexes for dumped tables
@@ -952,6 +1018,23 @@ ALTER TABLE `plan_modules`
   ADD KEY `fk_pm_module` (`module_id`);
 
 --
+-- Indexes for table `prescriptions`
+--
+ALTER TABLE `prescriptions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `products`
+--
+ALTER TABLE `products`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_pharmacy_batch` (`pharmacy_id`,`batch_number`),
+  ADD KEY `idx_pharmacy` (`pharmacy_id`),
+  ADD KEY `idx_name` (`name`),
+  ADD KEY `idx_category` (`category`),
+  ADD KEY `idx_batch` (`batch_number`);
+
+--
 -- Indexes for table `roles`
 --
 ALTER TABLE `roles`
@@ -964,6 +1047,28 @@ ALTER TABLE `roles`
 ALTER TABLE `role_permissions`
   ADD PRIMARY KEY (`role_id`,`permission_id`),
   ADD KEY `fk_rp_permission` (`permission_id`);
+
+--
+-- Indexes for table `sales`
+--
+ALTER TABLE `sales`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_invoice` (`invoice_number`),
+  ADD KEY `idx_pharmacy` (`pharmacy_id`),
+  ADD KEY `idx_user` (`user_id`),
+  ADD KEY `idx_date` (`created_at`),
+  ADD KEY `idx_status` (`status`),
+  ADD KEY `idx_sale_type` (`sale_type`),
+  ADD KEY `idx_payment` (`payment_method`),
+  ADD KEY `idx_debt` (`debt_amount`);
+
+--
+-- Indexes for table `sale_items`
+--
+ALTER TABLE `sale_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_sale` (`sale_id`),
+  ADD KEY `idx_product` (`product_id`);
 
 --
 -- Indexes for table `subscriptions`
@@ -1033,7 +1138,7 @@ ALTER TABLE `audit_logs`
 -- AUTO_INCREMENT for table `branches`
 --
 ALTER TABLE `branches`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `modules`
@@ -1063,13 +1168,13 @@ ALTER TABLE `permissions`
 -- AUTO_INCREMENT for table `pharmacies`
 --
 ALTER TABLE `pharmacies`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_modules`
 --
 ALTER TABLE `pharmacy_modules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_settings`
@@ -1078,10 +1183,34 @@ ALTER TABLE `pharmacy_settings`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
+-- AUTO_INCREMENT for table `prescriptions`
+--
+ALTER TABLE `prescriptions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `products`
+--
+ALTER TABLE `products`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT for table `roles`
 --
 ALTER TABLE `roles`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `sales`
+--
+ALTER TABLE `sales`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `sale_items`
+--
+ALTER TABLE `sale_items`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `subscriptions`
@@ -1111,7 +1240,7 @@ ALTER TABLE `system_settings`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- Constraints for dumped tables

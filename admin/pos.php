@@ -1,58 +1,61 @@
 <?php
 // ================================================================
 // FILE: admin/pos.php
-// POS — Point of Sale with Prescription + Category + Cart chini
-// ✅ Search bar kwenye blue bar + live filter
-// ✅ Prescription flow: Jina + Namba → Quantity + Instructions
-// ✅ Summary cards (clickable + nzuri)
-// ✅ Fix CSRF token (inatumia csrf_field())
+// POS — Jina/Namba kwanza, kisha Products, Cart chini
+// ✅ Default customer: "OTC Customer" kama hakuna jina
+// ✅ CSRF fix (X-CSRF-Token header + _csrf field)
+// ✅ JSON error handling (hakuna HTML errors)
+// ✅ Summary cards clickable + nzuri
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
 
 $current_user = require_role(['pharmacy_owner', 'pharmacy_admin']);
-
 $full_name    = $current_user['full_name'] ?? 'Admin';
 $pharmacy_id  = (int) ($current_user['pharmacy_id'] ?? 0);
 $page_title   = 'Point of Sale';
 $role_label   = ($current_user['role_code'] === 'pharmacy_owner') ? 'Pharmacy Owner' : 'Pharmacy Admin';
 $current_page = basename($_SERVER['PHP_SELF']);
-
 $pharmacy_name = $current_user['pharmacy_name'] ?? 'My Pharmacy';
 
 // ── Handle POST — Complete Sale ────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'complete_sale') {
     header('Content-Type: application/json');
-    if (!csrf_verify()) {
-        echo json_encode(['ok' => false, 'error' => 'Security token invalid.']);
-        exit;
-    }
-
-    $items_json     = post('items', '[]');
-    $customer_name  = trim(post('customer_name', ''));
-    $customer_phone = trim(post('customer_phone', ''));
-    $payment_method = post('payment_method', 'cash');
-    $amount_paid    = (float) post('amount_paid', 0);
-    $discount       = (float) post('discount', 0);
-    $premium_fee    = (float) post('premium_fee', 0);
-    $notes          = trim(post('notes', ''));
-    $sale_type      = post('sale_type', 'retail');
-    $hospital_name  = trim(post('hospital_name', ''));
-    $doctor_name    = trim(post('doctor_name', ''));
-    $prescription_number = trim(post('prescription_number', ''));
-
-    $items = json_decode($items_json, true);
-    if (!is_array($items) || empty($items)) {
-        echo json_encode(['ok' => false, 'error' => 'Cart is empty.']);
-        exit;
-    }
-
-    if (!in_array($payment_method, ['cash','mobile_money','card','bank'])) {
-        echo json_encode(['ok' => false, 'error' => 'Invalid payment method.']);
-        exit;
-    }
+    ini_set('display_errors', 0);
+    error_reporting(E_ALL);
 
     try {
+        if (!csrf_verify()) {
+            throw new Exception('Security token invalid. Token missing or expired.');
+        }
+
+        $items_json     = post('items', '[]');
+        $customer_name  = trim((string)post('customer_name', ''));
+        $customer_phone = trim((string)post('customer_phone', ''));
+        $payment_method = post('payment_method', 'cash');
+        $amount_paid    = (float) post('amount_paid', 0);
+        $discount       = (float) post('discount', 0);
+        $premium_fee    = (float) post('premium_fee', 0);
+        $notes          = trim((string)post('notes', ''));
+        $sale_type      = post('sale_type', 'retail');
+        $hospital_name  = trim((string)post('hospital_name', ''));
+        $doctor_name    = trim((string)post('doctor_name', ''));
+        $prescription_number = trim((string)post('prescription_number', ''));
+
+        // Default customer kama hakuna jina
+        if ($customer_name === '') {
+            $customer_name = 'OTC Customer';
+        }
+
+        $items = json_decode($items_json, true);
+        if (!is_array($items) || empty($items)) {
+            throw new Exception('Cart is empty.');
+        }
+
+        if (!in_array($payment_method, ['cash','mobile_money','card','bank'])) {
+            throw new Exception('Invalid payment method.');
+        }
+
         DB::beginTransaction();
 
         $subtotal = 0;
@@ -63,12 +66,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'complete_sale')
         foreach ($items as $it) {
             $pid = (int)($it['id'] ?? 0);
             $qty = (int)($it['qty'] ?? 0);
-            $instructions = trim($it['instructions'] ?? '');
+            $instructions = trim((string)($it['instructions'] ?? ''));
 
-            if ($pid <= 0 || $qty <= 0) throw new Exception('Invalid item.');
+            if ($pid <= 0 || $qty <= 0) throw new Exception('Invalid item in cart.');
 
             $prod = DB::one(
-                "SELECT id, name, category, selling_price, quantity FROM products WHERE id = ? AND pharmacy_id = ?",
+                "SELECT id, name, category, selling_price, quantity
+                 FROM products
+                 WHERE id = ? AND pharmacy_id = ?",
                 [$pid, $pharmacy_id]
             );
             if (!$prod) throw new Exception("Product #{$pid} not found.");
@@ -101,7 +106,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'complete_sale')
         $debt_amount = max(0, $total - $amount_paid);
         $change_due = $amount_paid > $total ? $amount_paid - $total : 0;
 
-        $count = (int)(DB::one("SELECT COUNT(*) AS c FROM sales WHERE pharmacy_id = ?", [$pharmacy_id])['c'] ?? 0);
+        $count = (int)(DB::one(
+            "SELECT COUNT(*) AS c FROM sales WHERE pharmacy_id = ?",
+            [$pharmacy_id]
+        )['c'] ?? 0);
         $invoice = 'INV-' . date('Ymd') . '-' . str_pad((string)($count + 1), 4, '0', STR_PAD_LEFT);
 
         DB::run("
@@ -120,7 +128,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'complete_sale')
             $payment_method, $notes ?: null,
             $sale_type, $hospital_name ?: null, $doctor_name ?: null, $prescription_number ?: null,
         ]);
-        $sale_id = (int)DB::lastInsertId();
+
+        $sale_id = 0;
+        try {
+            $sale_id = (int)DB::lastInsertId();
+        } catch (Throwable $e) {
+            $row = DB::one("SELECT LAST_INSERT_ID() AS id");
+            $sale_id = (int)($row['id'] ?? 0);
+        }
+        if ($sale_id <= 0) throw new Exception('Failed to get sale ID.');
 
         foreach ($validated_items as $vi) {
             DB::run("
@@ -133,7 +149,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'complete_sale')
             ]);
 
             DB::run(
-                "UPDATE products SET quantity = quantity - ?, updated_at = NOW() WHERE id = ? AND pharmacy_id = ?",
+                "UPDATE products SET quantity = quantity - ?, updated_at = NOW()
+                 WHERE id = ? AND pharmacy_id = ?",
                 [$vi['quantity'], $vi['product_id'], $pharmacy_id]
             );
         }
@@ -149,14 +166,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'complete_sale')
             'change_due' => $change_due,
             'medicines_total' => $medicines_total,
             'cosmetics_total' => $cosmetics_total,
+            'customer_name' => $customer_name,
             'redirect' => APP_URL . '/admin/sale-view.php?id=' . $sale_id,
             'pdf_url' => APP_URL . '/admin/invoice-pdf.php?id=' . $sale_id,
         ]);
         exit;
-    } catch (Exception $e) {
-        DB::rollBack();
-        error_log("POS sale error: " . $e->getMessage());
-        echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+
+    } catch (Throwable $e) {
+        try { DB::rollBack(); } catch (Throwable $ignored) {}
+
+        http_response_code(500);
+        echo json_encode([
+            'ok' => false,
+            'error' => $e->getMessage(),
+            'debug' => [
+                'file' => basename($e->getFile()),
+                'line' => $e->getLine(),
+                'type' => get_class($e),
+            ],
+        ]);
         exit;
     }
 }
@@ -230,7 +258,6 @@ $categories = DB::all("
     ORDER BY category ASC
 ", [$pharmacy_id]);
 
-// ── Products ──────────────────────────────────────────────
 $products = DB::all("
     SELECT id, name, category, unit, selling_price, quantity, batch_number
     FROM products
@@ -239,7 +266,6 @@ $products = DB::all("
     LIMIT 100
 ", [$pharmacy_id]);
 
-// ── Stats ─────────────────────────────────────────────────
 $today_sales_count = (int)(DB::one(
     "SELECT COUNT(*) AS c FROM sales WHERE pharmacy_id = ? AND DATE(created_at) = CURRENT_DATE()",
     [$pharmacy_id]
@@ -267,6 +293,8 @@ $today_debts = (float)(DB::one(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($page_title) ?> — <?= e($pharmacy_name) ?></title>
+
+    <?= csrf_meta() ?>
 
     <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
     <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
@@ -408,6 +436,120 @@ $today_debts = (float)(DB::one(
         .pos-stat-link i { font-size:0.65rem; transition:transform 0.2s ease; }
         .pos-stat-card:hover .pos-stat-link i { transform:translateX(3px); }
 
+        /* ============================================================
+           CUSTOMER SECTION (MWANZO — kabla ya products)
+           ============================================================ */
+        .pos-customer-first {
+            background:#fff;
+            border-radius:16px;
+            border:1px solid var(--slate-200);
+            padding:1.15rem 1.35rem;
+            margin-bottom:1.25rem;
+            box-shadow:0 4px 16px -6px rgba(15,23,42,0.08);
+            position:relative;
+            overflow:hidden;
+        }
+        .pos-customer-first::before {
+            content:'';
+            position:absolute;
+            top:0; left:0; right:0;
+            height:3px;
+            background:linear-gradient(90deg, var(--primary) 0%, var(--primary-lt, #40C4FF) 100%);
+        }
+        .pos-customer-first-header {
+            display:flex;
+            align-items:center;
+            gap:0.6rem;
+            margin-bottom:1rem;
+        }
+        .pos-customer-first-icon {
+            width:42px; height:42px;
+            border-radius:12px;
+            background:var(--blue-50);
+            color:var(--primary);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:1.1rem;
+            flex-shrink:0;
+        }
+        .pos-customer-first-title h4 {
+            font-size:1rem;
+            font-weight:800;
+            color:var(--slate-800);
+            margin:0;
+        }
+        .pos-customer-first-title p {
+            font-size:0.75rem;
+            color:var(--slate-500);
+            margin:2px 0 0;
+        }
+        .pos-customer-first-badge {
+            margin-left:auto;
+            font-size:0.68rem;
+            font-weight:700;
+            padding:0.3rem 0.7rem;
+            border-radius:20px;
+            background:var(--amber-50);
+            color:var(--amber-700);
+            display:flex;
+            align-items:center;
+            gap:0.3rem;
+            border:1px solid #FDE68A;
+        }
+        .pos-customer-grid {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:0.85rem;
+        }
+        .pos-customer-field { display:flex; flex-direction:column; gap:0.35rem; }
+        .pos-customer-field label {
+            font-size:0.78rem; font-weight:600; color:var(--slate-700);
+            display:flex; align-items:center; gap:0.35rem;
+        }
+        .pos-customer-field label i { color:var(--primary); font-size:0.75rem; }
+        .pos-customer-field label .optional {
+            font-size:0.65rem; color:var(--slate-500);
+            background:var(--slate-100);
+            padding:0.1rem 0.45rem; border-radius:5px;
+            margin-left:auto;
+        }
+        .pos-customer-field input {
+            height:46px;
+            padding:0 14px;
+            border-radius:11px;
+            border:2px solid var(--slate-200);
+            background:var(--slate-50);
+            font-size:0.9rem;
+            font-family:inherit;
+            color:var(--slate-800);
+            outline:none;
+            transition:all 0.2s ease;
+            font-weight:500;
+        }
+        .pos-customer-field input:focus {
+            border-color:var(--primary);
+            background:#fff;
+            box-shadow:0 0 0 4px rgba(0,126,255,0.12);
+        }
+        .pos-customer-field input::placeholder { color:var(--slate-400); }
+
+        /* Default OTC indicator */
+        .otc-indicator {
+            margin-top:0.75rem;
+            padding:0.65rem 0.85rem;
+            background:var(--blue-50);
+            border:1px solid var(--blue-200);
+            border-radius:10px;
+            font-size:0.8rem;
+            color:var(--primary-dk);
+            display:flex;
+            align-items:center;
+            gap:0.5rem;
+            font-weight:600;
+        }
+        .otc-indicator i { font-size:0.9rem; }
+
         /* ---- SALE TYPE TABS ---- */
         .sale-type-tabs { display:flex; gap:0.5rem; margin-bottom:1.25rem; }
         .sale-type-tab {
@@ -537,9 +679,7 @@ $today_debts = (float)(DB::one(
             transition:all 0.2s ease;
             font-weight:500;
         }
-        .pos-search-input::placeholder {
-            color:var(--slate-500);
-        }
+        .pos-search-input::placeholder { color:var(--slate-500); }
         .pos-search-input:focus {
             border-color:#fff;
             background:#fff;
@@ -899,43 +1039,6 @@ $today_debts = (float)(DB::one(
             box-shadow:none;
         }
 
-        /* ---- CUSTOMER FIELDS ---- */
-        .pos-customer-area {
-            background:#fff;
-            border-radius:14px;
-            border:1px solid var(--slate-200);
-            padding:1rem 1.25rem;
-            margin-top:1rem;
-            box-shadow:0 1px 2px rgba(15,23,42,0.04);
-        }
-        .pos-customer-title {
-            font-size:0.85rem; font-weight:700; color:var(--slate-700);
-            margin-bottom:0.6rem;
-            display:flex; align-items:center; gap:0.4rem;
-        }
-        .pos-customer-title i { color:var(--primary); }
-        .pos-customer-grid {
-            display:grid;
-            grid-template-columns:1fr 1fr;
-            gap:0.6rem;
-        }
-        .pos-customer-grid input {
-            height:38px;
-            padding:0 12px;
-            border-radius:9px;
-            border:1px solid var(--slate-200);
-            background:var(--slate-50);
-            font-size:0.85rem;
-            font-family:inherit;
-            color:var(--slate-800);
-            outline:none;
-        }
-        .pos-customer-grid input:focus {
-            border-color:var(--primary);
-            background:#fff;
-            box-shadow:0 0 0 3px rgba(0,126,255,0.1);
-        }
-
         /* ---- MODAL ---- */
         .sa-modal-backdrop {
             position:fixed; inset:0;
@@ -1172,6 +1275,7 @@ $today_debts = (float)(DB::one(
             .pos-content { padding:1rem; }
             .prescription-fields { grid-template-columns:1fr; }
             .pos-products-grid { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }
+            .pos-customer-grid { grid-template-columns:1fr; }
         }
         @media (max-width:575.98px) {
             .pos-stats-grid { grid-template-columns:1fr; }
@@ -1179,7 +1283,6 @@ $today_debts = (float)(DB::one(
             .pos-products-grid { grid-template-columns:repeat(2, 1fr); gap:0.4rem; }
             .pos-product-card { padding:0.5rem; }
             .pos-product-name { font-size:0.78rem; }
-            .pos-customer-grid { grid-template-columns:1fr; }
             .pay-method-group { grid-template-columns:repeat(2,1fr); }
             .pos-summary-input-row label { min-width:50px; font-size:0.72rem; }
             .pos-stat-value { font-size:1.05rem; }
@@ -1233,6 +1336,42 @@ $today_debts = (float)(DB::one(
             </div>
 
             <!-- ============================================================
+                 CUSTOMER SECTION — MWANZO (kabla ya products)
+                 ============================================================ -->
+            <div class="pos-customer-first">
+                <div class="pos-customer-first-header">
+                    <div class="pos-customer-first-icon"><i class="fas fa-user"></i></div>
+                    <div class="pos-customer-first-title">
+                        <h4>Customer Information</h4>
+                        <p>Jaza jina na namba ya simu (optional)</p>
+                    </div>
+                    <span class="pos-customer-first-badge">
+                        <i class="fas fa-info-circle"></i> Optional
+                    </span>
+                </div>
+                <div class="pos-customer-grid">
+                    <div class="pos-customer-field">
+                        <label>
+                            <i class="fas fa-user"></i> Customer Name
+                            <span class="optional">Optional</span>
+                        </label>
+                        <input type="text" id="custName" placeholder="e.g., John Doe (default: OTC Customer)">
+                    </div>
+                    <div class="pos-customer-field">
+                        <label>
+                            <i class="fas fa-phone"></i> Phone Number
+                            <span class="optional">Optional</span>
+                        </label>
+                        <input type="text" id="custPhone" placeholder="e.g., +255712345678">
+                    </div>
+                </div>
+                <div class="otc-indicator" id="otcIndicator">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Kama hujaweka jina, mteja ataitwa <strong>"OTC Customer"</strong> (Over-The-Counter).</span>
+                </div>
+            </div>
+
+            <!-- ============================================================
                  SALE TYPE TABS
                  ============================================================ -->
             <div class="sale-type-tabs">
@@ -1271,7 +1410,7 @@ $today_debts = (float)(DB::one(
                         <i class="fas fa-search pos-search-icon"></i>
                         <input type="text" id="posSearch" class="pos-search-input"
                                placeholder="Search product — name, batch, category..."
-                               autocomplete="off" autofocus>
+                               autocomplete="off">
                         <button type="button" class="pos-clear-search" id="clearSearchBtn">
                             <i class="fas fa-times"></i>
                         </button>
@@ -1392,24 +1531,11 @@ $today_debts = (float)(DB::one(
                 </div>
             </div>
 
-            <!-- ============================================================
-                 CUSTOMER FIELDS
-                 ============================================================ -->
-            <div class="pos-customer-area">
-                <div class="pos-customer-title">
-                    <i class="fas fa-user"></i> Customer Information (Optional)
-                </div>
-                <div class="pos-customer-grid">
-                    <input type="text" id="custName" placeholder="Customer name">
-                    <input type="text" id="custPhone" placeholder="Customer phone">
-                </div>
-            </div>
-
         </div>
     </main>
 
     <!-- ============================================================
-         MODAL — Instructions (add to cart)
+         MODAL — Instructions
          ============================================================ -->
     <div class="sa-modal-backdrop" id="instructionModal">
         <div class="sa-modal">
@@ -1460,6 +1586,10 @@ $today_debts = (float)(DB::one(
             <div class="sa-modal-body">
 
                 <div class="pay-summary">
+                    <div class="pay-summary-row">
+                        <span>Customer</span>
+                        <span class="value" id="payCustomerName">OTC Customer</span>
+                    </div>
                     <div class="pay-summary-row">
                         <span>Items</span>
                         <span class="value" id="payItemsCount">0</span>
@@ -1554,6 +1684,9 @@ $today_debts = (float)(DB::one(
                 <div style="font-size:0.88rem;color:var(--slate-500);margin-bottom:1rem;">
                     Total: <strong id="successTotal" style="color:var(--primary);">TSh 0</strong>
                 </div>
+                <div style="font-size:0.82rem;color:var(--slate-600);margin-bottom:1rem;">
+                    Customer: <strong id="successCustomer">OTC Customer</strong>
+                </div>
                 <div id="successDebt" style="display:none;background:var(--amber-50);color:var(--amber-700);padding:0.6rem 1rem;border-radius:8px;font-size:0.85rem;font-weight:600;margin-bottom:1rem;">
                     <i class="fas fa-hand-holding-dollar"></i> Deni: <span id="successDebtValue">TSh 0</span>
                 </div>
@@ -1572,7 +1705,7 @@ $today_debts = (float)(DB::one(
         </div>
     </div>
 
-    <!-- Hidden CSRF holder — inatumia csrf_field() yako halisi -->
+    <!-- Hidden CSRF holder -->
     <form id="csrfHolder" style="display:none;">
         <?= csrf_field() ?>
     </form>
@@ -1581,14 +1714,11 @@ $today_debts = (float)(DB::one(
 
     <script>
         const APP_URL = '<?= APP_URL ?>';
-        // Get CSRF field name + value from hidden form (inatumia csrf_field() yako halisi)
-        const _csrfInput = document.querySelector('#csrfHolder input[type="hidden"]');
-        const CSRF_FIELD = _csrfInput ? _csrfInput.name : 'csrf_token';
-        const CSRF_TOKEN = _csrfInput ? _csrfInput.value : '';
+        // CSRF from meta tag (csrf_meta() kwenye <head>)
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const CSRF_FIELD = '_csrf';
+        console.log('CSRF loaded:', CSRF_TOKEN ? '✓ (' + CSRF_TOKEN.length + ' chars)' : '✗ MISSING');
 
-        // ============================================================
-        // State
-        // ============================================================
         let cart = [];
         let payMethod = 'cash';
         let saleType = 'retail';
@@ -1651,10 +1781,7 @@ $today_debts = (float)(DB::one(
                 }
                 existing.qty += product.qty;
             } else {
-                if (product.stock <= 0) {
-                    showToast('Out of stock.', 'error');
-                    return;
-                }
+                if (product.stock <= 0) { showToast('Out of stock.', 'error'); return; }
                 cart.push({
                     id: product.id, name: product.name, price: product.price,
                     qty: product.qty, stock: product.stock, unit: product.unit,
@@ -1847,6 +1974,10 @@ $today_debts = (float)(DB::one(
             const total = Math.max(0, subtotal + premium - discount);
             const totalQty = cart.reduce((s, it) => s + it.qty, 0);
 
+            // Customer name — default OTC Customer
+            const custName = document.getElementById('custName').value.trim() || 'OTC Customer';
+            document.getElementById('payCustomerName').textContent = custName;
+
             document.getElementById('payItemsCount').textContent = totalQty;
             document.getElementById('paySubtotal').textContent = 'TSh ' + subtotal.toLocaleString();
             document.getElementById('payDiscountDisplay').textContent = '− TSh ' + discount.toLocaleString();
@@ -1910,6 +2041,11 @@ $today_debts = (float)(DB::one(
             const total = Math.max(0, subtotal + premium - discount);
             const paid = parseFloat(document.getElementById('payAmountPaid').value) || 0;
 
+            // Customer name — default OTC Customer
+            let custName = document.getElementById('custName').value.trim();
+            if (custName === '') custName = 'OTC Customer';
+            const custPhone = document.getElementById('custPhone').value.trim();
+
             const items = cart.map(c => ({
                 id: c.id, qty: c.qty, instructions: c.instructions || '',
             }));
@@ -1918,8 +2054,8 @@ $today_debts = (float)(DB::one(
             formData.append('action', 'complete_sale');
             formData.append(CSRF_FIELD, CSRF_TOKEN);
             formData.append('items', JSON.stringify(items));
-            formData.append('customer_name', document.getElementById('custName').value.trim());
-            formData.append('customer_phone', document.getElementById('custPhone').value.trim());
+            formData.append('customer_name', custName);
+            formData.append('customer_phone', custPhone);
             formData.append('payment_method', payMethod);
             formData.append('amount_paid', paid);
             formData.append('discount', discount);
@@ -1937,20 +2073,33 @@ $today_debts = (float)(DB::one(
             fetch(APP_URL + '/admin/pos.php', {
                 method: 'POST',
                 body: formData,
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': CSRF_TOKEN
+                }
             })
-            .then(r => r.json())
+            .then(r => r.text())
+            .then(text => {
+                console.log('Raw response:', text);
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    throw new Error('Server returned: ' + text.substring(0, 300));
+                }
+            })
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-check"></i> Complete Sale';
                 if (!data.ok) {
                     showToast(data.error || 'Sale failed.', 'error');
+                    console.error('Sale error:', data);
                     return;
                 }
                 closePaymentModal();
 
                 document.getElementById('successInvoice').textContent = data.invoice;
                 document.getElementById('successTotal').textContent = 'TSh ' + Number(data.total).toLocaleString();
+                document.getElementById('successCustomer').textContent = custName;
                 if (data.debt > 0) {
                     document.getElementById('successDebt').style.display = 'block';
                     document.getElementById('successDebtValue').textContent = 'TSh ' + Number(data.debt).toLocaleString();
@@ -1966,7 +2115,8 @@ $today_debts = (float)(DB::one(
             .catch(e => {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-check"></i> Complete Sale';
-                showToast('Network error: ' + e.message, 'error');
+                showToast('Error: ' + e.message, 'error');
+                console.error('Complete sale error:', e);
             });
         }
 
