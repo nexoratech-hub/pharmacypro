@@ -2,8 +2,9 @@
 // ================================================================
 // FILE: super-admin/settings.php
 // System Settings — General, Regional, Security, Subscription
-// ✅ CSS yake mwenyewe (self-contained, haitegemei super-admin.css)
-// ✅ Content haigongi sidebar, haiko nyuma yake
+// ✅ GREEN THEME (#05472A) + Dark mode support
+// ✅ CSS yake mwenyewe (self-contained)
+// ✅ Content haigongi sidebar
 // ✅ Shared sidebar/header/footer
 // ================================================================
 
@@ -40,7 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (isset($_POST[$key])) {
                 $value = trim((string) $_POST[$key]);
 
-                // Check if exists
                 $exists = DB::one("SELECT id FROM system_settings WHERE setting_key = ?", [$key]);
                 if ($exists) {
                     DB::run("
@@ -114,23 +114,22 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS — Super Admin Settings
+           SELF-CONTAINED CSS — GREEN THEME #05472A + DARK MODE
            ============================================================ */
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
-            --blue-700:   #1D4ED8;
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -144,6 +143,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --amber-700:  #B45309;
 
             --purple-50:  #F5F3FF;
+            --purple-500: #8B5CF6;
             --purple-600: #7C3AED;
             --purple-700: #6D28D9;
 
@@ -158,109 +158,83 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --input-bg: #F8FAFC;
+            --input-bg-focus: #ffffff;
+
+            --sidebar-w: 280px;
+            --sidebar-w-collapsed: 76px;
             --header-h:  70px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --input-bg: #0F172A;
+            --input-bg-focus: #1E293B;
 
-        html, body {
-            width: 100%;
-            overflow-x: hidden;
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
+            --purple-50: rgba(139, 92, 246, 0.15);
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
-        /* ============================================================
-           🔒 SIDEBAR + HEADER (force fixed, juu)
-           ============================================================ */
-        aside.sa-sidebar,
-        .sa-sidebar {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 270px !important;
-            height: 100vh !important;
-            z-index: 1000 !important;
-        }
+        a { text-decoration: none; }
+        button { font-family: inherit; }
 
-        header.sa-header,
-        .sa-header {
-            position: fixed !important;
-            top: 0 !important;
-            left: 270px !important;
-            right: 0 !important;
-            height: 70px !important;
-            z-index: 999 !important;
-        }
-
-        body.sidebar-collapsed aside.sa-sidebar,
-        body.sidebar-collapsed .sa-sidebar {
-            width: 80px !important;
-        }
-        body.sidebar-collapsed header.sa-header,
-        body.sidebar-collapsed .sa-header {
-            left: 80px !important;
-        }
-
-        @media (max-width: 991.98px) {
-            aside.sa-sidebar,
-            .sa-sidebar {
-                transform: translateX(-100%);
-                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            }
-            body.sidebar-open aside.sa-sidebar,
-            body.sidebar-open .sa-sidebar {
-                transform: translateX(0);
-            }
-            header.sa-header,
-            .sa-header {
-                left: 0 !important;
-            }
-        }
-
-        /* ============================================================
-           MAIN — haigongi sidebar
-           ============================================================ */
+        /* ---- MAIN ---- */
         .sa-main {
-            margin-left: 270px;
-            padding-top: 70px;
+            margin-left: var(--sidebar-w);
+            padding-top: var(--header-h);
             min-height: 100vh;
-            width: calc(100% - 270px);
-            max-width: calc(100% - 270px);
-            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                        width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            z-index: 1;
-            overflow-x: hidden;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
-        body.sidebar-collapsed .sa-main {
-            margin-left: 80px;
-            width: calc(100% - 80px);
-            max-width: calc(100% - 80px);
-        }
-
+        body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
         @media (max-width: 991.98px) {
-            .sa-main {
-                margin-left: 0;
-                width: 100%;
-                max-width: 100%;
-            }
+            .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
@@ -268,106 +242,127 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         /* ---- PAGE HEADER ---- */
         .sa-page-header {
-            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
         }
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
         }
-        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-lt); }
         .sa-page-header p {
-            color: var(--slate-500);
-            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
             margin: 0;
         }
-
-        /* ---- ALERTS ---- */
-        .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.7rem;
-            line-height: 1.5;
-        }
-        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
-        .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
-        .sa-alert i { flex-shrink: 0; }
 
         /* ---- BUTTONS ---- */
         .sa-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.7rem 1.15rem;
-            border-radius: 11px;
-            font-size: 0.88rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             border: none;
             text-decoration: none;
             transition: all 0.2s ease;
+            white-space: nowrap;
             font-family: inherit;
         }
         .sa-btn-primary {
-            background: #007EFF;
+            background: #05472A;
             color: #fff;
-            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.5);
         }
-        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+        .sa-btn-primary:hover {
+            background: #043D24;
+            transform: translateY(-2px);
+            color: #fff;
+        }
         .sa-btn-ghost {
-            background: #fff;
-            color: var(--slate-700);
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
-        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+        .sa-btn-ghost:hover {
+            border-color: var(--green-300);
+            background: var(--green-50);
+            color: var(--green-700);
+        }
+
+        /* ---- ALERTS ---- */
+        .sa-alert {
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            line-height: 1.5;
+        }
+        .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
+        .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
+        .sa-alert i { flex-shrink: 0; }
+        body.dark-mode .sa-alert.success { color: #6EE7B7; }
+        body.dark-mode .sa-alert.error   { color: #FCA5A5; }
 
         /* ---- TABS ---- */
         .settings-tabs {
             display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--slate-200);
+            gap: 0.35rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
             overflow-x: auto;
             padding-bottom: 0;
         }
+        .settings-tabs::-webkit-scrollbar { height: 4px; }
+        .settings-tabs::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 2px; }
 
         .settings-tab-btn {
-            padding: 0.85rem 1.25rem;
+            padding: 0.85rem 1.1rem;
             background: none;
             border: none;
-            border-bottom: 3px solid transparent;
-            color: var(--slate-500);
-            font-size: 0.88rem;
+            border-bottom: 2px solid transparent;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
             white-space: nowrap;
             transition: all 0.2s ease;
             font-family: inherit;
         }
-
-        .settings-tab-btn i { font-size: 0.9rem; }
-        .settings-tab-btn:hover { color: var(--primary); }
+        .settings-tab-btn i { font-size: 0.8rem; }
+        .settings-tab-btn:hover { color: var(--primary); background: var(--green-50); }
         .settings-tab-btn.active {
             color: var(--primary);
             border-bottom-color: var(--primary);
+            font-weight: 700;
         }
+        body.dark-mode .settings-tab-btn.active { color: var(--primary-lt); border-bottom-color: var(--primary-lt); }
 
-        .settings-tab-panel {
-            display: none;
-        }
+        .settings-tab-panel { display: none; }
         .settings-tab-panel.active {
             display: block;
             animation: fadeIn 0.25s ease;
@@ -379,30 +374,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         /* ---- FORM CARD ---- */
         .sa-form-card {
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
-            margin-bottom: 1.5rem;
-            width: 100%;
-            max-width: 100%;
+            margin-bottom: 1.25rem;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .sa-form-header {
-            padding: 1.15rem 1.4rem;
-            background: #007EFF;
+            padding: 1.1rem 1.25rem;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
             display: flex;
             align-items: center;
-            gap: 0.85rem;
+            gap: 0.75rem;
+        }
+        .sa-form-header.accent {
+            background: linear-gradient(135deg, #064E3B 0%, #05472A 100%);
+        }
+        .sa-form-header.packages {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
         }
 
         .sa-form-header-icon {
-            width: 40px; height: 40px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -410,60 +411,72 @@ $current_page = basename($_SERVER['PHP_SELF']);
             flex-shrink: 0;
         }
 
-        .sa-form-header h3 { font-size: 1rem; font-weight: 700; color: #fff; margin: 0; }
-        .sa-form-header p { font-size: 0.75rem; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0; }
+        .sa-form-header h3 { font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0; }
+        .sa-form-header p { font-size: 0.72rem; color: rgba(255, 255, 255, 0.85); margin: 2px 0 0; }
 
-        .sa-form-body { padding: 1.5rem 1.4rem; }
+        .sa-form-body { padding: 1.25rem 1.25rem; }
 
         /* ---- FORM ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1.25rem;
+            gap: 1.1rem;
         }
 
-        .form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
         .form-field.full { grid-column: 1 / -1; }
 
         .form-field label {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
-            color: var(--slate-700);
+            color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
         }
-        .form-field label i { color: var(--primary); font-size: 0.75rem; }
+        .form-field label i {
+            color: var(--primary);
+            font-size: 0.7rem;
+        }
+        body.dark-mode .form-field label i { color: var(--primary-lt); }
         .form-field label .required { color: var(--red-500); }
 
         .form-field .help {
             font-size: 0.72rem;
-            color: var(--slate-500);
+            color: var(--text-secondary);
             margin-top: 2px;
         }
 
         .form-input, .form-select {
             width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border-radius: 11px;
-            border: 1px solid var(--slate-200);
-            background: var(--slate-50);
-            color: var(--slate-800);
-            font-size: 0.88rem;
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.85rem;
             font-family: inherit;
             outline: none;
             transition: all 0.2s ease;
         }
-        .form-input:hover, .form-select:hover { border-color: var(--slate-300); }
+        .form-input::placeholder { color: var(--text-muted); }
+        .form-input:hover, .form-select:hover {
+            border-color: var(--slate-300);
+        }
         .form-input:focus, .form-select:focus {
-            background: #fff;
+            background: var(--input-bg-focus);
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(5, 71, 42, 0.12);
+        }
+        body.dark-mode .form-input:focus,
+        body.dark-mode .form-select:focus {
+            border-color: var(--primary-lt);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
         }
         .form-input[readonly] {
             background: var(--slate-100);
-            color: var(--slate-500);
+            color: var(--text-secondary);
             cursor: not-allowed;
         }
 
@@ -471,39 +484,50 @@ $current_page = basename($_SERVER['PHP_SELF']);
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 0.75rem;
-            padding: 1.25rem 1.4rem;
-            border-top: 1px solid var(--slate-200);
-            background: var(--slate-50);
+            gap: 0.65rem;
+            padding: 1.1rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--slate-100);
         }
 
         /* ---- INFO CARD ---- */
         .info-card {
-            background: var(--blue-50);
-            border: 1px solid var(--blue-200);
+            background: var(--green-50);
+            border: 1px solid var(--green-200);
             border-radius: 12px;
-            padding: 1rem 1.15rem;
+            padding: 0.85rem 1rem;
             display: flex;
-            gap: 0.75rem;
+            align-items: flex-start;
+            gap: 0.6rem;
             margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: var(--green-700);
+            font-weight: 500;
+            line-height: 1.5;
         }
-        .info-card i { color: var(--primary); font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
-        .info-card-text { font-size: 0.82rem; color: var(--slate-700); line-height: 1.5; }
-        .info-card-text strong { color: var(--slate-800); }
+        .info-card i {
+            color: var(--green-600);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .info-card strong { color: var(--text-primary); }
+        body.dark-mode .info-card { color: #6EE7B7; }
+        body.dark-mode .info-card i { color: #6EE7B7; }
 
         /* ---- FOOTER (fallback) ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
         .sa-footer-brand {
@@ -511,9 +535,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.5rem;
             font-weight: 600;
-            color: var(--slate-800);
+            color: var(--text-primary);
         }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-lt); }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
@@ -521,7 +546,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         @media (max-width: 767.98px) {
             .sa-content { padding: 1rem; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
             .form-grid { grid-template-columns: 1fr; }
             .form-actions { flex-direction: column-reverse; }
             .form-actions .sa-btn { width: 100%; justify-content: center; }
@@ -636,7 +661,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                      ============================================== -->
                 <div id="tab-regional" class="settings-tab-panel">
                     <div class="sa-form-card">
-                        <div class="sa-form-header">
+                        <div class="sa-form-header accent">
                             <div class="sa-form-header-icon"><i class="fas fa-globe"></i></div>
                             <div>
                                 <h3>Regional Settings</h3>
@@ -714,7 +739,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         <div class="sa-form-body">
                             <div class="info-card">
                                 <i class="fas fa-info-circle"></i>
-                                <div class="info-card-text">
+                                <div>
                                     <strong>Note:</strong> These settings affect all users across the platform. Choose carefully.
                                 </div>
                             </div>
@@ -750,7 +775,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                      ============================================== -->
                 <div id="tab-subscription" class="settings-tab-panel">
                     <div class="sa-form-card">
-                        <div class="sa-form-header">
+                        <div class="sa-form-header packages">
                             <div class="sa-form-header-icon"><i class="fas fa-rotate"></i></div>
                             <div>
                                 <h3>Subscription Defaults</h3>
@@ -783,7 +808,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                      ============================================== -->
                 <div id="tab-about" class="settings-tab-panel">
                     <div class="sa-form-card">
-                        <div class="sa-form-header">
+                        <div class="sa-form-header accent">
                             <div class="sa-form-header-icon"><i class="fas fa-circle-info"></i></div>
                             <div>
                                 <h3>About Platform</h3>
@@ -824,7 +849,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
                 <!-- Form Actions (Hidden in About tab) -->
                 <div id="form-actions-wrapper">
-                    <div class="form-actions" style="background:#fff;border-radius:18px;border:1px solid var(--slate-200);margin-bottom:1.5rem;">
+                    <div class="form-actions" style="background:var(--bg-card);border-radius:16px;border:1px solid var(--border-color);margin-bottom:1.25rem;">
                         <button type="reset" class="sa-btn sa-btn-ghost">
                             <i class="fas fa-undo"></i> Reset
                         </button>
@@ -874,7 +899,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
             document.getElementById('tab-' + name).classList.add('active');
             btn.classList.add('active');
 
-            // Hide form actions in About tab
             const actions = document.getElementById('form-actions-wrapper');
             if (name === 'about') {
                 actions.style.display = 'none';
@@ -882,11 +906,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 actions.style.display = 'block';
             }
 
-            // Remember tab
             localStorage.setItem('sa_settings_tab', name);
         }
 
-        // Restore last tab
         (function() {
             const saved = localStorage.getItem('sa_settings_tab');
             if (saved && saved !== 'general') {

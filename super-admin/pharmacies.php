@@ -2,6 +2,10 @@
 // ================================================================
 // FILE: super-admin/pharmacies.php
 // Search right + scroll buttons + delete modal
+// ✅ GREEN THEME (#05472A) — sawa na sidebar
+// ✅ Dark mode support
+// ✅ Zebra rows (white/grey alternating)
+// ✅ Classic cards
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -46,30 +50,23 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS — Blue #007EFF
+           SELF-CONTAINED CSS — GREEN THEME #05472A
            ============================================================ */
 
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
-            --blue-400:   #60A5FA;
-            --blue-500:   #3B82F6;
-            --blue-600:   #2563EB;
-            --blue-700:   #1D4ED8;
-            --blue-800:   #1E40AF;
-            --blue-900:   #1E3A8A;
-            --blue-950:   #172554;
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -93,9 +90,51 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
-            --sidebar-w-collapsed: 80px;
+            /* Dark mode vars */
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --row-even: #F1F5F9;
+            --row-odd: #ffffff;
+            --row-hover: rgba(5, 71, 42, 0.04);
+
+            --sidebar-w: 280px;
+            --sidebar-w-collapsed: 76px;
             --header-h:  70px;
+        }
+
+        /* DARK MODE */
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --row-even: #263548;
+            --row-odd: #1E293B;
+            --row-hover: rgba(16, 185, 129, 0.1);
+
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -103,14 +142,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         a { text-decoration: none; }
@@ -131,7 +171,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
@@ -144,31 +184,40 @@ $current_page = basename($_SERVER['PHP_SELF']);
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
 
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
         }
 
-        .sa-page-header h1 i { color: var(--primary); }
-        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-lt); }
+
+        .sa-page-header p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin: 0;
+        }
 
         /* ---- BUTTONS ---- */
         .sa-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.7rem 1.15rem;
-            border-radius: 11px;
-            font-size: 0.88rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             border: none;
@@ -178,204 +227,258 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .sa-btn-primary {
-            background: #007EFF;
+            background: #05472A;
             color: #fff;
-            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.5);
         }
-        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+        .sa-btn-primary:hover {
+            background: #043D24;
+            transform: translateY(-2px);
+            color: #fff;
+            box-shadow: 0 6px 16px -2px rgba(5, 71, 42, 0.6);
+        }
 
         .sa-btn-ghost {
-            background: #fff;
-            color: var(--slate-700);
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
-        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+        .sa-btn-ghost:hover {
+            border-color: var(--green-300);
+            background: var(--green-50);
+            color: var(--green-700);
+        }
 
         /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.65rem;
         }
         .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
         .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
+        body.dark-mode .sa-alert.success { color: #6EE7B7; }
+        body.dark-mode .sa-alert.error { color: #FCA5A5; }
 
-        /* ---- STATS MINI ---- */
+        /* ============================================================
+           STATS — Classic, small icons
+           ============================================================ */
         .sa-stats-mini {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
 
         .sa-mini-card {
-            background: #fff;
+            background: var(--bg-card);
             border-radius: 14px;
-            padding: 1rem 1.15rem;
-            border: 1px solid var(--slate-200);
+            padding: 1.1rem 1.25rem;
+            border: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             gap: 0.85rem;
             transition: all 0.25s ease;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            position: relative;
+            overflow: hidden;
         }
-        .sa-mini-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+        .sa-mini-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .sa-mini-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px rgba(5, 71, 42, 0.15);
+            border-color: var(--green-200);
+        }
+        .sa-mini-card:hover::before { opacity: 1; }
+        body.dark-mode .sa-mini-card:hover {
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+        }
 
         .sa-mini-icon {
-            width: 44px; height: 44px;
-            border-radius: 11px;
+            width: 40px; height: 40px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.05rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
-        .sa-mini-icon.blue  { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
+        .sa-mini-icon.blue  { background: var(--green-50); color: var(--primary); }
         .sa-mini-icon.green { background: var(--green-50); color: var(--green-600); }
         .sa-mini-icon.amber { background: var(--amber-50); color: var(--amber-600); }
         .sa-mini-icon.red   { background: var(--red-50);   color: var(--red-600); }
 
-        .sa-mini-value { font-size: 1.35rem; font-weight: 800; color: var(--slate-800); line-height: 1.1; }
-        .sa-mini-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; margin-top: 2px; }
+        body.dark-mode .sa-mini-icon.blue  { color: var(--primary-lt); }
+        body.dark-mode .sa-mini-icon.green { color: #6EE7B7; }
+        body.dark-mode .sa-mini-icon.amber { color: #FBBF24; }
+        body.dark-mode .sa-mini-icon.red   { color: #FCA5A5; }
+
+        .sa-mini-content { min-width: 0; flex: 1; }
+        .sa-mini-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
+        }
+        .sa-mini-label {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         /* ---- CARD ---- */
         .sa-card {
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             margin-bottom: 1.5rem;
             overflow: hidden;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
-        /* ---- TABLE HEADER — #007EFF ---- */
+        /* ============================================================
+           TABLE HEADER — GREEN #05472A
+           ============================================================ */
         .sa-table-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            padding: 1.25rem 1.4rem;
-            background: #007EFF;
+            padding: 1.1rem 1.25rem;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
         }
 
-        .sa-table-title { display: flex; align-items: center; gap: 0.85rem; }
+        .sa-table-title { display: flex; align-items: center; gap: 0.75rem; }
 
         .sa-table-title-icon {
-            width: 44px; height: 44px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
 
-        .sa-table-title h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0; }
-        .sa-table-title p { font-size: 0.78rem; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0; }
+        .sa-table-title h3 { font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0; }
+        .sa-table-title p { font-size: 0.72rem; color: rgba(255, 255, 255, 0.85); margin: 2px 0 0; }
 
         /* Search — RIGHT SIDE */
         .sa-table-header-right {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.6rem;
             flex-wrap: wrap;
         }
 
-        .sa-search { position: relative; width: 320px; max-width: 100%; }
+        .sa-search { position: relative; width: 300px; max-width: 100%; }
 
         .sa-search-input {
             width: 100%;
-            height: 44px;
-            padding: 0 44px 0 44px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            background: rgba(255, 255, 255, 0.2);
+            height: 40px;
+            padding: 0 40px 0 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
             color: #fff;
-            font-size: 0.875rem;
+            font-size: 0.82rem;
             outline: none;
             font-family: inherit;
             transition: all 0.2s ease;
         }
-        .sa-search-input::placeholder { color: rgba(255, 255, 255, 0.85); }
+        .sa-search-input::placeholder { color: rgba(255, 255, 255, 0.8); }
         .sa-search-input:focus {
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.25);
             border-color: #fff;
-            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15);
         }
 
         .sa-search-icon {
             position: absolute;
-            left: 14px;
+            left: 13px;
             top: 50%;
             transform: translateY(-50%);
-            color: rgba(255, 255, 255, 0.95);
-            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.85rem;
             pointer-events: none;
         }
 
         .sa-search-clear {
             position: absolute;
-            right: 8px;
+            right: 6px;
             top: 50%;
             transform: translateY(-50%);
-            width: 30px; height: 30px;
-            border-radius: 8px;
+            width: 28px; height: 28px;
+            border-radius: 7px;
             border: none;
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.2);
             color: #fff;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
         }
+        .sa-search-clear:hover { background: rgba(255, 255, 255, 0.35); }
 
         /* ---- SCROLL BUTTONS ---- */
-        .sa-scroll-buttons {
-            display: flex;
-            gap: 0.35rem;
-        }
+        .sa-scroll-buttons { display: flex; gap: 0.3rem; }
 
         .sa-scroll-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.15);
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.12);
             color: #fff;
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.2s ease;
         }
-
         .sa-scroll-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.25);
             transform: scale(1.05);
         }
+        .sa-scroll-btn:active { transform: scale(0.95); }
+        .sa-scroll-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-        .sa-scroll-btn:active {
-            transform: scale(0.95);
-        }
-
-        .sa-scroll-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        /* ---- TABLE ---- */
+        /* ============================================================
+           TABLE — ZEBRA ROWS (white/grey alternating)
+           ============================================================ */
         .sa-table-wrap {
             overflow-x: auto;
             scroll-behavior: smooth;
@@ -387,54 +490,100 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-table-wrap::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 4px; }
         .sa-table-wrap::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
 
-        .sa-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-        .sa-table thead { background: var(--slate-50); }
+        .sa-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .sa-table thead {
+            background: var(--slate-100);
+        }
         .sa-table th {
             text-align: left;
-            padding: 0.85rem 1rem;
-            font-size: 0.7rem;
+            padding: 0.8rem 0.9rem;
+            font-size: 0.68rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: var(--slate-500);
-            border-bottom: 1px solid var(--slate-200);
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
             white-space: nowrap;
         }
-        .sa-table td { padding: 1rem; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
-        .sa-table tbody tr { transition: all 0.2s ease; }
-        .sa-table tbody tr:hover { background: rgba(0, 126, 255, 0.05); }
+        .sa-table td {
+            padding: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        /* ✅ ZEBRA ROWS — white/grey alternating */
+        .sa-table tbody tr:nth-child(odd) {
+            background: var(--row-odd);
+        }
+        .sa-table tbody tr:nth-child(even) {
+            background: var(--row-even);
+        }
+        .sa-table tbody tr {
+            transition: all 0.2s ease;
+        }
+        .sa-table tbody tr:hover {
+            background: var(--row-hover);
+        }
 
         /* Cells */
-        .sa-pharmacy-cell { display: flex; align-items: center; gap: 0.75rem; }
+        .sa-pharmacy-cell { display: flex; align-items: center; gap: 0.7rem; }
 
         .sa-pharmacy-avatar {
-            width: 42px; height: 42px;
-            border-radius: 12px;
-            background: #007EFF;
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 1rem;
-            box-shadow: 0 4px 12px rgba(0, 126, 255, 0.35);
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
             flex-shrink: 0;
         }
 
-        .sa-pharmacy-info strong { display: block; color: var(--slate-800); font-weight: 700; font-size: 0.9rem; }
-        .sa-pharmacy-info small { color: var(--slate-500); font-size: 0.73rem; font-weight: 600; font-family: 'Courier New', monospace; }
+        .sa-pharmacy-info strong {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .sa-pharmacy-info small {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
 
-        .sa-contact-cell, .sa-location-cell { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--slate-600); }
-        .sa-contact-cell > div, .sa-location-cell > div { display: flex; align-items: center; gap: 0.4rem; }
-        .sa-contact-cell i, .sa-location-cell i { color: var(--slate-400); font-size: 0.72rem; width: 12px; }
+        .sa-contact-cell, .sa-location-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .sa-contact-cell > div, .sa-location-cell > div {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .sa-contact-cell i, .sa-location-cell i {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            width: 12px;
+        }
 
         .sa-status-badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
-            padding: 0.35rem 0.7rem;
+            gap: 0.35rem;
+            padding: 0.3rem 0.65rem;
             border-radius: 20px;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 600;
             border: 1px solid transparent;
             white-space: nowrap;
@@ -449,17 +598,21 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-status-badge.gray { background: var(--slate-100); color: var(--slate-600); border-color: var(--slate-200); }
         .sa-status-badge.gray .sa-status-dot { background: var(--slate-400); }
 
+        body.dark-mode .sa-status-badge.green { color: #6EE7B7; }
+        body.dark-mode .sa-status-badge.amber { color: #FBBF24; }
+        body.dark-mode .sa-status-badge.red   { color: #FCA5A5; }
+
         /* ---- ACTION BUTTONS ---- */
-        .sa-actions { display: flex; gap: 0.4rem; align-items: center; justify-content: flex-end; }
+        .sa-actions { display: flex; gap: 0.35rem; align-items: center; justify-content: flex-end; }
 
         .sa-action-btn {
             position: relative;
-            width: 36px; height: 36px;
-            border-radius: 10px;
+            width: 34px; height: 34px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             text-decoration: none;
             border: none;
             cursor: pointer;
@@ -474,9 +627,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             bottom: 120%;
             left: 50%;
             transform: translateX(-50%) translateY(4px);
-            background: #1E293B;
+            background: #05472A;
             color: #fff;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 600;
             padding: 0.3rem 0.55rem;
             border-radius: 6px;
@@ -488,23 +641,17 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         .sa-action-btn:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        .sa-action-btn.view { background: #007EFF; color: #fff; }
-        .sa-action-btn.view:hover { background: #0066CC; transform: translateY(-3px); box-shadow: 0 8px 18px -4px rgba(0, 126, 255, 0.5); }
+        .sa-action-btn.view { background: #05472A; color: #fff; }
+        .sa-action-btn.view:hover { background: #043D24; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(5, 71, 42, 0.5); }
         .sa-action-btn.view:hover i { transform: scale(1.15); }
 
         .sa-action-btn.edit { background: #F59E0B; color: #fff; }
-        .sa-action-btn.edit:hover { background: #D97706; transform: translateY(-3px); box-shadow: 0 8px 18px -4px rgba(245, 158, 11, 0.55); }
+        .sa-action-btn.edit:hover { background: #D97706; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(245, 158, 11, 0.55); }
         .sa-action-btn.edit:hover i { transform: scale(1.15) rotate(-8deg); }
 
         .sa-action-btn.delete { background: #EF4444; color: #fff; }
-        .sa-action-btn.delete:hover { background: #DC2626; transform: translateY(-3px); box-shadow: 0 8px 18px -4px rgba(239, 68, 68, 0.55); }
-        .sa-action-btn.delete:hover i { transform: scale(1.15); animation: shakeDelete 0.4s ease; }
-
-        @keyframes shakeDelete {
-            0%, 100% { transform: scale(1.15) translateX(0); }
-            25%      { transform: scale(1.15) translateX(-2px); }
-            75%      { transform: scale(1.15) translateX(2px); }
-        }
+        .sa-action-btn.delete:hover { background: #DC2626; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(239, 68, 68, 0.55); }
+        .sa-action-btn.delete:hover i { transform: scale(1.15); }
 
         /* ---- SEARCH HIGHLIGHT ---- */
         mark.sa-highlight {
@@ -514,26 +661,34 @@ $current_page = basename($_SERVER['PHP_SELF']);
             border-radius: 3px;
             font-weight: 700;
         }
+        body.dark-mode mark.sa-highlight {
+            background: rgba(254, 240, 138, 0.3);
+            color: #FEF08A;
+        }
 
         /* ---- EMPTY / NO RESULTS ---- */
         .sa-empty, .sa-no-results { text-align: center; padding: 3rem 1rem; }
         .sa-empty-icon, .sa-no-results-icon {
-            width: 72px; height: 72px;
+            width: 70px; height: 70px;
             margin: 0 auto 1rem;
-            border-radius: 20px;
-            background: rgba(0, 126, 255, 0.1);
+            border-radius: 18px;
+            background: var(--green-50);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.75rem;
-            color: #007EFF;
-            border: 1px solid rgba(0, 126, 255, 0.25);
+            font-size: 1.6rem;
+            color: var(--primary);
+            border: 1px solid var(--green-200);
         }
-        .sa-empty h4, .sa-no-results h4 { font-size: 1.05rem; font-weight: 700; color: var(--slate-800); margin-bottom: 0.35rem; }
-        .sa-empty p, .sa-no-results p { font-size: 0.875rem; color: var(--slate-500); margin-bottom: 1.25rem; }
+        body.dark-mode .sa-empty-icon,
+        body.dark-mode .sa-no-results-icon {
+            color: var(--primary-lt);
+        }
+        .sa-empty h4, .sa-no-results h4 { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+        .sa-empty p, .sa-no-results p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1.25rem; }
 
         /* ============================================================
-           DELETE MODAL POPUP
+           DELETE MODAL
            ============================================================ */
         .sa-modal-backdrop {
             position: fixed;
@@ -548,76 +703,72 @@ $current_page = basename($_SERVER['PHP_SELF']);
             padding: 1rem;
             animation: backdropIn 0.2s ease;
         }
-
         .sa-modal-backdrop.active { display: flex; }
-
         @keyframes backdropIn {
             from { opacity: 0; }
             to   { opacity: 1; }
         }
 
         .sa-modal {
-            background: #fff;
-            border-radius: 20px;
+            background: var(--bg-card);
+            border-radius: 18px;
             width: 100%;
-            max-width: 440px;
+            max-width: 420px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
             animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             overflow: hidden;
         }
-
         @keyframes modalIn {
             from { opacity: 0; transform: scale(0.92) translateY(20px); }
             to   { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         .sa-modal-icon {
-            width: 72px;
-            height: 72px;
-            margin: 2rem auto 1.25rem;
+            width: 68px;
+            height: 68px;
+            margin: 1.75rem auto 1.15rem;
             border-radius: 50%;
-            background: #FEF2F2;
-            color: #EF4444;
+            background: var(--red-50);
+            color: var(--red-500);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
+            font-size: 1.8rem;
             animation: iconPulse 1.5s ease infinite;
         }
-
         @keyframes iconPulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
-            50%      { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+            50%      { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
         }
 
         .sa-modal-body {
-            padding: 0 1.75rem 1.5rem;
+            padding: 0 1.5rem 1.25rem;
             text-align: center;
         }
 
         .sa-modal-title {
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             font-weight: 800;
-            color: var(--slate-800);
+            color: var(--text-primary);
             margin: 0 0 0.5rem;
             letter-spacing: -0.02em;
         }
 
         .sa-modal-message {
-            font-size: 0.9rem;
-            color: var(--slate-500);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
             line-height: 1.6;
-            margin: 0 0 1.25rem;
+            margin: 0 0 1.15rem;
         }
 
         .sa-modal-message strong {
-            color: var(--slate-800);
+            color: var(--text-primary);
             font-weight: 700;
             display: block;
             margin-top: 0.5rem;
             padding: 0.5rem 0.85rem;
-            background: var(--slate-50);
-            border-radius: 10px;
+            background: var(--slate-100);
+            border-radius: 9px;
             border-left: 3px solid var(--red-500);
             text-align: left;
             word-break: break-word;
@@ -627,45 +778,46 @@ $current_page = basename($_SERVER['PHP_SELF']);
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 600;
             color: var(--red-700);
             background: var(--red-50);
             border: 1px solid var(--red-200);
-            padding: 0.7rem 0.9rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 9px;
+            margin-bottom: 1.25rem;
             text-align: left;
         }
+        body.dark-mode .sa-modal-warning { color: #FCA5A5; }
 
         .sa-modal-actions {
             display: flex;
-            gap: 0.75rem;
-            padding: 1.25rem 1.75rem;
-            background: var(--slate-50);
-            border-top: 1px solid var(--slate-200);
+            gap: 0.6rem;
+            padding: 1.1rem 1.5rem;
+            background: var(--slate-100);
+            border-top: 1px solid var(--border-color);
         }
 
         .sa-modal-btn {
             flex: 1;
-            padding: 0.85rem 1.25rem;
-            border-radius: 12px;
-            font-size: 0.92rem;
+            padding: 0.75rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
             border: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
             transition: all 0.2s ease;
             font-family: inherit;
         }
 
         .sa-modal-btn.cancel {
-            background: #fff;
-            color: var(--slate-700);
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
         .sa-modal-btn.cancel:hover {
             background: var(--slate-100);
@@ -683,30 +835,37 @@ $current_page = basename($_SERVER['PHP_SELF']);
             box-shadow: 0 8px 22px -4px rgba(239, 68, 68, 0.6);
         }
 
-        /* ---- FOOTER (fallback) ---- */
+        /* ---- FOOTER ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
-        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-lt); }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
-            .sa-stats-mini { grid-template-columns: repeat(2, 1fr); }
+            .sa-stats-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 767.98px) {
-            .sa-action-btn { width: 34px; height: 34px; font-size: 0.78rem; }
+            .sa-action-btn { width: 32px; height: 32px; font-size: 0.74rem; }
             .sa-action-btn::after { display: none; }
             .sa-table-header { flex-direction: column; align-items: stretch; }
             .sa-table-header-right { width: 100%; justify-content: space-between; }
@@ -714,7 +873,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         @media (max-width: 575.98px) {
             .sa-content { padding: 1rem; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
             .sa-stats-mini { grid-template-columns: 1fr; }
             .sa-modal-actions { flex-direction: column-reverse; }
         }
@@ -760,32 +919,32 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <?php unset($_SESSION['flash_error']); ?>
             <?php endif; ?>
 
-            <!-- Stats -->
+            <!-- Stats — Classic -->
             <div class="sa-stats-mini">
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon blue"><i class="fas fa-hospital"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($total_pharmacies) ?></div>
                         <div class="sa-mini-label">Total</div>
                     </div>
                 </div>
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon green"><i class="fas fa-circle-check"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($active_count) ?></div>
                         <div class="sa-mini-label">Active</div>
                     </div>
                 </div>
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon amber"><i class="fas fa-clock"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($trial_count) ?></div>
                         <div class="sa-mini-label">Trial</div>
                     </div>
                 </div>
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon red"><i class="fas fa-circle-xmark"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($expired_count) ?></div>
                         <div class="sa-mini-label">Expired</div>
                     </div>
@@ -843,7 +1002,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                     <th>Plan</th>
                                     <th>Status</th>
                                     <th>Registered</th>
-                                    <th style="width:140px;text-align:right;">Actions</th>
+                                    <th style="width:130px;text-align:right;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="pharmaciesBody">
@@ -869,7 +1028,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                     );
                                 ?>
                                     <tr data-search="<?= e($search_text) ?>">
-                                        <td style="color:var(--slate-400);font-weight:700;font-size:0.8rem;text-align:center;"><?= $i + 1 ?></td>
+                                        <td style="color:var(--text-muted);font-weight:700;font-size:0.78rem;text-align:center;"><?= $i + 1 ?></td>
                                         <td>
                                             <div class="sa-pharmacy-cell">
                                                 <div class="sa-pharmacy-avatar"><?= strtoupper(substr($p['pharmacy_name'], 0, 1)) ?></div>
@@ -879,7 +1038,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                 </div>
                                             </div>
                                         </td>
-                                        <td><span class="sa-searchable"><?= e($p['owner_name']) ?></span></td>
+                                        <td><span class="sa-searchable" style="font-weight:600;color:var(--text-primary);"><?= e($p['owner_name']) ?></span></td>
                                         <td>
                                             <div class="sa-contact-cell">
                                                 <div><i class="fas fa-envelope"></i> <span class="sa-searchable"><?= e($p['email']) ?></span></div>
@@ -892,14 +1051,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                 <div><i class="fas fa-map"></i> <span class="sa-searchable"><?= e($p['region']) ?></span></div>
                                             </div>
                                         </td>
-                                        <td><span class="sa-searchable"><?= e($p['plan_name'] ?? '—') ?></span></td>
+                                        <td><span class="sa-searchable" style="font-size:0.8rem;font-weight:600;"><?= e($p['plan_name'] ?? '—') ?></span></td>
                                         <td>
                                             <span class="sa-status-badge <?= $status_class ?>">
                                                 <span class="sa-status-dot"></span>
                                                 <?= e(ucfirst($status)) ?>
                                             </span>
                                         </td>
-                                        <td style="font-size:0.82rem;color:var(--slate-600);"><?= date('d M Y', strtotime($p['created_at'])) ?></td>
+                                        <td style="font-size:0.78rem;color:var(--text-secondary);"><?= date('d M Y', strtotime($p['created_at'])) ?></td>
                                         <td>
                                             <div class="sa-actions">
                                                 <a href="<?= APP_URL ?>/super-admin/pharmacy-view.php?id=<?= (int)$p['id'] ?>"
@@ -938,9 +1097,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         </div>
     </main>
 
-    <!-- ============================================================
-         DELETE MODAL POPUP
-         ============================================================ -->
+    <!-- DELETE MODAL -->
     <div class="sa-modal-backdrop" id="deleteModal">
         <div class="sa-modal">
             <div class="sa-modal-icon">
@@ -975,9 +1132,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     </form>
 
     <script>
-        // ============================================================
-        // SIDEBAR TOGGLE
-        // ============================================================
+        // Sidebar toggle
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 document.body.classList.toggle('sidebar-open');
@@ -1000,9 +1155,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             }
         });
 
-        // ============================================================
-        // TABLE SCROLL BUTTONS
-        // ============================================================
+        // Table scroll buttons
         (function () {
             const tableWrap = document.getElementById('tableWrap');
             const leftBtn   = document.getElementById('scrollLeftBtn');
@@ -1011,29 +1164,20 @@ $current_page = basename($_SERVER['PHP_SELF']);
             if (!tableWrap || !leftBtn || !rightBtn) return;
 
             const scrollAmount = 300;
-
-            leftBtn.addEventListener('click', () => {
-                tableWrap.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-            });
-
-            rightBtn.addEventListener('click', () => {
-                tableWrap.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-            });
+            leftBtn.addEventListener('click', () => tableWrap.scrollBy({ left: -scrollAmount, behavior: 'smooth' }));
+            rightBtn.addEventListener('click', () => tableWrap.scrollBy({ left: scrollAmount, behavior: 'smooth' }));
 
             function updateScrollButtons() {
                 const maxScroll = tableWrap.scrollWidth - tableWrap.clientWidth;
                 leftBtn.disabled = tableWrap.scrollLeft <= 1;
                 rightBtn.disabled = tableWrap.scrollLeft >= maxScroll - 1;
             }
-
             tableWrap.addEventListener('scroll', updateScrollButtons);
             window.addEventListener('resize', updateScrollButtons);
             setTimeout(updateScrollButtons, 100);
         })();
 
-        // ============================================================
-        // LIVE SEARCH WITH HIGHLIGHT
-        // ============================================================
+        // Live search
         (function () {
             const input      = document.getElementById('pharmacySearch');
             const clearBtn   = document.getElementById('searchClear');
@@ -1045,22 +1189,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
             if (!input || !tbody) return;
 
             const rows = Array.from(tbody.querySelectorAll('tr'));
-
             tbody.querySelectorAll('.sa-searchable').forEach(span => {
                 span.dataset.original = span.textContent;
             });
 
-            function escapeRegex(str) {
-                return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            }
-
+            function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
             function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;');
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             }
-
             function highlight(text, query) {
                 if (!query) return escapeHtml(text);
                 const safe = escapeHtml(text);
@@ -1101,9 +1237,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; filterRows(); } });
         })();
 
-        // ============================================================
-        // DELETE MODAL
-        // ============================================================
+        // Delete modal
         let pendingDeleteId = null;
 
         function openDeleteModal(id, name, code) {
@@ -1126,12 +1260,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             }
         }
 
-        // Close on backdrop click
         document.getElementById('deleteModal').addEventListener('click', function (e) {
             if (e.target === this) closeDeleteModal();
         });
 
-        // Close on ESC
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeDeleteModal();
         });

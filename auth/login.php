@@ -1,9 +1,12 @@
 <?php
 // ================================================================
-// FILE: auth/login.php — BLUE THEME (matches sidebar)
+// FILE: auth/login.php — GREEN THEME (#05472A)
+// ✅ Register link
+// ✅ Subscription block message
 // ================================================================
 
 require_once __DIR__ . '/../core/auth.php';
+require_once __DIR__ . '/../core/guard.php'; // kwa subscription_access_message
 
 if (!empty($_SESSION['user_id'])) {
     redirect(APP_URL . '/index.php');
@@ -28,6 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $timeout = !empty($_GET['timeout']);
+$blocked = !empty($_GET['blocked']);
+$subscription_block = $_SESSION['subscription_block'] ?? null;
+unset($_SESSION['subscription_block']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -36,22 +42,37 @@ $timeout = !empty($_GET['timeout']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — PharmacyPro</title>
 
+    <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
+    <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
+    <link rel="shortcut icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            /* BLUE THEME — matches sidebar #007EFF */
-            --primary: #007EFF;
-            --primary-dark: #0066CC;
-            --primary-light: #40C4FF;
+            --primary: #05472A;
+            --primary-dark: #043D24;
+            --primary-light: #10B981;
+            --primary-bright: #10B981;
             --secondary: #0ea5e9;
             --dark: #0f172a;
             --dark-2: #1e293b;
             --text-muted: #64748b;
             --danger: #ef4444;
             --warning: #f59e0b;
+
+            --green-50: #ECFDF5;
+            --green-100: #D1FAE5;
+            --green-200: #A7F3D0;
+            --green-300: #6EE7B7;
+            --green-500: #10B981;
+            --green-600: #059669;
+            --green-700: #047857;
+            --green-800: #065F46;
+            --green-900: #064E3B;
+            --green-dark: #05472A;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -59,8 +80,7 @@ $timeout = !empty($_GET['timeout']);
         body.login-page {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100vh;
-            /* Blue gradient background */
-            background: linear-gradient(135deg, #0F172A 0%, #1E293B 40%, #1E3A8A 100%);
+            background: linear-gradient(135deg, #032E1B 0%, #05472A 40%, #043D24 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -69,7 +89,6 @@ $timeout = !empty($_GET['timeout']);
             overflow-x: hidden;
         }
 
-        /* Background decorations */
         .bg-decoration {
             position: fixed;
             inset: 0;
@@ -88,20 +107,20 @@ $timeout = !empty($_GET['timeout']);
 
         .bg-circle-1 {
             width: 400px; height: 400px;
-            background: radial-gradient(circle, #007EFF, transparent);
+            background: radial-gradient(circle, #10B981, transparent);
             top: -120px; left: -120px;
         }
 
         .bg-circle-2 {
             width: 320px; height: 320px;
-            background: radial-gradient(circle, #0ea5e9, transparent);
+            background: radial-gradient(circle, #059669, transparent);
             bottom: -100px; right: -100px;
             animation-delay: 5s;
         }
 
         .bg-circle-3 {
             width: 240px; height: 240px;
-            background: radial-gradient(circle, #6366F1, transparent);
+            background: radial-gradient(circle, #34D399, transparent);
             top: 40%; left: 45%;
             animation-delay: 10s;
         }
@@ -123,7 +142,6 @@ $timeout = !empty($_GET['timeout']);
             z-index: 0;
         }
 
-        /* Card */
         .login-card {
             position: relative;
             z-index: 1;
@@ -144,9 +162,9 @@ $timeout = !empty($_GET['timeout']);
             to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* Left brand panel — BLUE */
+        /* Left brand panel */
         .brand-panel {
-            background: linear-gradient(135deg, #1E3A8A 0%, #007EFF 50%, #0066CC 100%);
+            background: linear-gradient(135deg, #05472A 0%, #043D24 50%, #032E1B 100%);
             padding: 2rem 1.75rem;
             color: white;
             position: relative;
@@ -159,8 +177,8 @@ $timeout = !empty($_GET['timeout']);
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(circle at 20% 20%, rgba(64, 196, 255, 0.3), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.2), transparent 50%);
+                radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.3), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.2), transparent 50%);
             pointer-events: none;
         }
 
@@ -174,7 +192,7 @@ $timeout = !empty($_GET['timeout']);
 
         .brand-logo-icon {
             width: 52px; height: 52px;
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
             border-radius: 14px;
             display: flex;
@@ -184,7 +202,7 @@ $timeout = !empty($_GET['timeout']);
             color: #fff;
             margin-bottom: 1rem;
             box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-            border: 1px solid rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,255,255,0.25);
         }
 
         .brand-title {
@@ -192,7 +210,7 @@ $timeout = !empty($_GET['timeout']);
             font-weight: 800;
             letter-spacing: -0.03em;
             margin-bottom: 0.25rem;
-            background: linear-gradient(135deg, #fff 0%, #BFDBFE 100%);
+            background: linear-gradient(135deg, #fff 0%, #A7F3D0 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -209,29 +227,30 @@ $timeout = !empty($_GET['timeout']);
             align-items: center;
             gap: 0.75rem;
             padding: 0.6rem 0.75rem;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 10px;
             margin-bottom: 0.5rem;
             transition: all 0.3s ease;
         }
 
         .feature-item:hover {
-            background: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.15);
             transform: translateX(4px);
-            border-color: rgba(64, 196, 255, 0.5);
+            border-color: rgba(110, 231, 183, 0.5);
         }
 
         .feature-icon {
             width: 34px; height: 34px;
-            background: linear-gradient(135deg, #40C4FF, #007EFF);
+            background: linear-gradient(135deg, #34D399, #10B981);
             border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.85rem;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0, 126, 255, 0.4);
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+            color: #fff;
         }
 
         .feature-text h3 {
@@ -302,10 +321,54 @@ $timeout = !empty($_GET['timeout']);
 
         .alert i { font-size: 0.95rem; }
 
-        /* Form fields */
-        .form-field {
-            margin-bottom: 1rem;
+        /* Subscription block alert */
+        .sub-block-alert {
+            background: #fff;
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            border-left: 5px solid var(--warning);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 0.9rem;
+            align-items: flex-start;
         }
+        .sub-block-alert.red { border-left-color: var(--danger); }
+        .sub-block-alert.amber { border-left-color: var(--warning); }
+
+        .sub-block-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            background: rgba(245, 158, 11, 0.15);
+            color: #D97706;
+        }
+        .sub-block-alert.red .sub-block-icon {
+            background: rgba(239, 68, 68, 0.15);
+            color: #DC2626;
+        }
+
+        .sub-block-body { flex: 1; min-width: 0; }
+        .sub-block-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0 0 0.35rem;
+        }
+        .sub-block-msg {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 0;
+        }
+        .sub-block-msg strong { color: var(--dark-2); }
+
+        /* Form fields */
+        .form-field { margin-bottom: 1rem; }
 
         .form-field label {
             display: flex;
@@ -317,10 +380,7 @@ $timeout = !empty($_GET['timeout']);
             margin-bottom: 0.4rem;
         }
 
-        .form-field label i {
-            color: var(--primary);
-            font-size: 0.7rem;
-        }
+        .form-field label i { color: var(--primary); font-size: 0.7rem; }
 
         .input-wrapper { position: relative; }
 
@@ -352,13 +412,11 @@ $timeout = !empty($_GET['timeout']);
             outline: none;
             border-color: var(--primary);
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(0, 126, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(5, 71, 42, 0.15);
         }
 
         .form-control:focus ~ .input-icon,
-        .input-wrapper:focus-within .input-icon {
-            color: var(--primary);
-        }
+        .input-wrapper:focus-within .input-icon { color: var(--primary); }
 
         .form-control::placeholder { color: #94a3b8; }
 
@@ -375,10 +433,8 @@ $timeout = !empty($_GET['timeout']);
             font-size: 0.85rem;
             z-index: 2;
         }
-
         .toggle-password:hover { color: var(--primary); }
 
-        /* Options */
         .form-options {
             display: flex;
             justify-content: space-between;
@@ -388,12 +444,7 @@ $timeout = !empty($_GET['timeout']);
             gap: 0.5rem;
         }
 
-        .form-check {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            margin: 0;
-        }
+        .form-check { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
 
         .form-check-input {
             width: 0.95rem;
@@ -423,20 +474,15 @@ $timeout = !empty($_GET['timeout']);
             text-decoration: none;
             font-weight: 600;
         }
+        .forgot-link:hover { color: var(--primary); text-decoration: underline; }
 
-        .forgot-link:hover {
-            color: var(--primary);
-            text-decoration: underline;
-        }
-
-        /* Button — BLUE */
         .btn-login {
             width: 100%;
             padding: 0.75rem 1.25rem;
             font-size: 0.92rem;
             font-weight: 700;
             color: #fff;
-            background: #007EFF;
+            background: #05472A;
             border: none;
             border-radius: 10px;
             cursor: pointer;
@@ -445,21 +491,57 @@ $timeout = !empty($_GET['timeout']);
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            box-shadow: 0 6px 16px rgba(0, 126, 255, 0.4);
+            box-shadow: 0 6px 16px rgba(5, 71, 42, 0.4);
         }
 
         .btn-login:hover {
-            background: #0066CC;
+            background: #043D24;
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(0, 126, 255, 0.5);
+            box-shadow: 0 10px 24px rgba(5, 71, 42, 0.5);
         }
 
-        .btn-login:active {
-            transform: translateY(0);
-            box-shadow: 0 3px 10px rgba(0, 126, 255, 0.4);
+        .btn-login:active { transform: translateY(0); box-shadow: 0 3px 10px rgba(5, 71, 42, 0.4); }
+
+        /* Register CTA */
+        .register-cta {
+            margin-top: 1.1rem;
+            padding: 1rem;
+            background: var(--green-50);
+            border: 1px solid var(--green-200);
+            border-radius: 12px;
+            text-align: center;
+        }
+        .register-cta p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin: 0 0 0.6rem;
+        }
+        .register-cta p strong { color: var(--dark-2); }
+        .btn-register {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.5);
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-register:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.6);
+            color: #fff;
         }
 
-        /* Footer */
         .form-footer {
             margin-top: 1.25rem;
             padding-top: 1rem;
@@ -476,20 +558,14 @@ $timeout = !empty($_GET['timeout']);
         }
 
         .security-note i { color: var(--primary); }
-        .support-note i { color: var(--secondary); }
+        .support-note i { color: var(--primary-light); }
         .support-note strong { color: var(--dark-2); }
 
-        /* Loading */
-        .btn-login.loading {
-            pointer-events: none;
-            opacity: 0.85;
-        }
-
+        .btn-login.loading { pointer-events: none; opacity: 0.85; }
         .btn-login.loading .btn-text::after {
             content: '';
             display: inline-block;
-            width: 12px;
-            height: 12px;
+            width: 12px; height: 12px;
             margin-left: 6px;
             border: 2px solid rgba(255,255,255,0.4);
             border-top-color: #fff;
@@ -498,15 +574,12 @@ $timeout = !empty($_GET['timeout']);
             vertical-align: middle;
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Responsive */
         @media (max-width: 991.98px) {
             .brand-panel { display: none; }
             .form-panel { padding: 2rem 1.75rem; }
-            .login-card { max-width: 420px; }
+            .login-card { max-width: 440px; }
         }
 
         @media (max-width: 575.98px) {
@@ -519,7 +592,6 @@ $timeout = !empty($_GET['timeout']);
 </head>
 <body class="login-page">
 
-    <!-- Background -->
     <div class="bg-decoration">
         <div class="bg-circle bg-circle-1"></div>
         <div class="bg-circle bg-circle-2"></div>
@@ -530,7 +602,7 @@ $timeout = !empty($_GET['timeout']);
     <div class="login-card">
         <div class="row g-0">
 
-            <!-- Left: Branding (blue) -->
+            <!-- Left: Branding -->
             <div class="col-lg-5 d-none d-lg-block">
                 <div class="brand-panel h-100">
                     <div class="brand-content">
@@ -583,6 +655,21 @@ $timeout = !empty($_GET['timeout']);
                         <div class="alert alert-warning">
                             <i class="fas fa-clock"></i>
                             <span>Session expired. Please log in again.</span>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- ============================================================
+                         SUBSCRIPTION BLOCK — ujumbe wa kirafiki
+                         ============================================================ -->
+                    <?php if ($subscription_block): ?>
+                        <div class="sub-block-alert <?= e($subscription_block['color'] ?? 'amber') ?>">
+                            <div class="sub-block-icon">
+                                <i class="fas <?= e($subscription_block['icon'] ?? 'fa-circle-exclamation') ?>"></i>
+                            </div>
+                            <div class="sub-block-body">
+                                <h3 class="sub-block-title"><?= e($subscription_block['title'] ?? 'Subscription Issue') ?></h3>
+                                <p class="sub-block-msg"><?= $subscription_block['message'] ?? '' ?></p>
+                            </div>
                         </div>
                     <?php endif; ?>
 
@@ -655,6 +742,17 @@ $timeout = !empty($_GET['timeout']);
                             <span class="btn-text">Sign In</span>
                         </button>
                     </form>
+
+                    <!-- ============================================================
+                         REGISTER CTA — kwa wale wasio na akaunti
+                         ============================================================ -->
+                    <div class="register-cta">
+                        <p>Hauna akaunti bado? <strong>Jisajili pharmacy yako</strong> na upate <strong>trial ya bure</strong>.</p>
+                        <a href="<?= APP_URL ?>/auth/register.php" class="btn-register">
+                            <i class="fas fa-plus-circle"></i>
+                            Register Pharmacy
+                        </a>
+                    </div>
 
                     <div class="form-footer">
                         <div class="security-note">

@@ -1,8 +1,11 @@
 <?php
 // ================================================================
 // FILE: super-admin/index.php
-// Dashboard — shared sidebar + header + footer
-// ✅ CSS yake mwenyewe (self-contained, haitegemei super-admin.css)
+// Dashboard — Green theme + Dark mode + Classic cards
+// ✅ Green #05472A (sawa na sidebar)
+// ✅ Dark mode support
+// ✅ Classic summary cards (small icons)
+// ✅ Green quick action buttons
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -57,23 +60,24 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS — Super Admin Dashboard
+           SELF-CONTAINED CSS — Super Admin Dashboard (GREEN THEME)
            ============================================================ */
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-            --primary-lt: #40C4FF;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
+            /* GREEN THEME — sawa na sidebar */
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
+            --primary-bright: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -95,23 +99,63 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
+            /* Dark mode vars (light default) */
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --bg-card-hover: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --border-hover: #A7F3D0;
+
+            --sidebar-w: 280px;
             --header-h:  70px;
+        }
+
+        /* DARK MODE */
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --bg-card-hover: #253548;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --border-hover: rgba(16, 185, 129, 0.4);
+
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
-            transition: padding 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         /* ---- MAIN ---- */
@@ -122,49 +166,54 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        body.sidebar-collapsed .sa-main { margin-left: 80px; }
+        body.sidebar-collapsed .sa-main { margin-left: 76px; }
 
         @media (max-width: 991.98px) {
             .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
         }
 
         /* ---- PAGE HEADER ---- */
         .sa-page-header {
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;       /* ✅ Punguza size */
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
         }
-        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-bright); }
+
         .sa-page-header p {
-            color: var(--slate-500);
-            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
             margin: 0;
         }
 
         /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.65rem;
             line-height: 1.5;
         }
         .sa-alert.success {
@@ -177,111 +226,166 @@ $current_page = basename($_SERVER['PHP_SELF']);
             color: var(--red-600);
             border-left: 4px solid var(--red-500);
         }
+        body.dark-mode .sa-alert.success { color: #6EE7B7; }
+        body.dark-mode .sa-alert.error { color: #FCA5A5; }
         .sa-alert i { flex-shrink: 0; }
 
-        /* ---- MINI STATS ---- */
+        /* ============================================================
+           SUMMARY CARDS — Classic, small icons, maandishi yanaonekana
+           ============================================================ */
         .sa-stats-mini {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
 
         .sa-mini-card {
-            background: #fff;
-            border-radius: 16px;
-            border: 1px solid var(--slate-200);
-            padding: 1.15rem 1.25rem;
+            position: relative;
+            background: var(--bg-card);
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            padding: 1.1rem 1.25rem;
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.85rem;
             transition: all 0.25s ease;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+        }
+        .sa-mini-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
         .sa-mini-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
-            border-color: var(--blue-200);
+            box-shadow: 0 8px 20px -6px rgba(5, 71, 42, 0.15);
+            border-color: var(--border-hover);
+        }
+        .sa-mini-card:hover::before {
+            opacity: 1;
+        }
+        body.dark-mode .sa-mini-card:hover {
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
         }
 
+        /* Small icon */
         .sa-mini-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
-        .sa-mini-icon.blue   { background: var(--blue-50);  color: var(--primary); }
+        .sa-mini-icon.blue   { background: var(--green-50); color: var(--primary); }
         .sa-mini-icon.green  { background: var(--green-50); color: var(--green-600); }
         .sa-mini-icon.amber  { background: var(--amber-50); color: var(--amber-600); }
         .sa-mini-icon.red    { background: var(--red-50);   color: var(--red-600); }
 
+        body.dark-mode .sa-mini-icon.blue   { color: var(--primary-bright); }
+        body.dark-mode .sa-mini-icon.green  { color: #6EE7B7; }
+        body.dark-mode .sa-mini-icon.amber  { color: #FBBF24; }
+        body.dark-mode .sa-mini-icon.red    { color: #FCA5A5; }
+
+        .sa-mini-content {
+            min-width: 0;
+            flex: 1;
+        }
         .sa-mini-value {
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
+            color: var(--text-primary);
             letter-spacing: -0.02em;
-            line-height: 1.1;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
         }
         .sa-mini-label {
-            font-size: 0.78rem;
-            color: var(--slate-500);
-            font-weight: 500;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 600;
             margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
-        /* ---- QUICK ACTIONS ---- */
+        /* ============================================================
+           QUICK ACTIONS — GREEN BUTTONS
+           ============================================================ */
         .sa-quick-actions {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
             margin-bottom: 1.5rem;
         }
         .sa-quick-action {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            padding: 1rem 1.15rem;
-            border-radius: 14px;
-            background: #fff;
-            border: 1px solid var(--slate-200);
-            color: var(--slate-800);
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.85rem 1rem;
+            border-radius: 11px;
+            color: #fff;
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 600;
             transition: all 0.22s ease;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .sa-quick-action::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .sa-quick-action:hover::before {
+            opacity: 1;
+        }
+        .sa-quick-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(5, 71, 42, 0.45);
+            color: #fff;
         }
         .sa-quick-action i {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-size: 0.95rem;
             flex-shrink: 0;
         }
-        .sa-quick-action.blue  i { background: var(--blue-50);  color: var(--primary); }
-        .sa-quick-action.green i { background: var(--green-50); color: var(--green-600); }
-        .sa-quick-action.amber i { background: var(--amber-50); color: var(--amber-600); }
-        .sa-quick-action.red   i { background: var(--red-50);   color: var(--red-600); }
 
-        .sa-quick-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.14);
-            border-color: var(--blue-200);
-            color: var(--primary-dk);
+        /* Colors — green variations */
+        .sa-quick-action.blue {
+            background: linear-gradient(135deg, #10B981, #059669);
         }
-        .sa-quick-action.blue:hover  { border-color: var(--blue-300); }
-        .sa-quick-action.green:hover { border-color: var(--green-200); }
-        .sa-quick-action.amber:hover { border-color: #FCD34D; }
-        .sa-quick-action.red:hover   { border-color: var(--red-200); }
+        .sa-quick-action.green {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+        .sa-quick-action.amber {
+            background: linear-gradient(135deg, #0D9488, #0F766E);
+        }
+        .sa-quick-action.red {
+            background: linear-gradient(135deg, #064E3B, #05472A);
+        }
 
-        /* ---- CHARTS GRID ---- */
+        /* ============================================================
+           CHARTS GRID
+           ============================================================ */
         .sa-charts-grid {
             display: grid;
             grid-template-columns: 2fr 1fr;
@@ -290,66 +394,71 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .sa-chart-card {
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .sa-chart-header {
-            padding: 1.15rem 1.35rem;
-            border-bottom: 1px solid var(--slate-100);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
         }
         .sa-chart-header h3 {
-            font-size: 0.98rem;
+            font-size: 0.9rem;
             font-weight: 700;
-            color: var(--slate-800);
+            color: var(--text-primary);
             margin: 0;
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
-        .sa-chart-header h3 i { color: var(--primary); }
+        .sa-chart-header h3 i {
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+        body.dark-mode .sa-chart-header h3 i { color: var(--primary-bright); }
 
         .sa-chart-badge {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 600;
-            color: var(--slate-500);
+            color: var(--text-secondary);
             background: var(--slate-100);
             padding: 4px 10px;
-            border-radius: 8px;
+            border-radius: 7px;
             white-space: nowrap;
         }
 
         .sa-chart-body {
-            padding: 1.25rem;
-            height: 280px;
+            padding: 1.15rem;
+            height: 270px;
             position: relative;
         }
         .sa-chart-body canvas {
             max-height: 100%;
         }
 
-        /* ---- FOOTER (kama shared footer haipo) ---- */
+        /* ---- FOOTER ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
         .sa-footer-brand {
@@ -357,20 +466,21 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.5rem;
             font-weight: 600;
-            color: var(--slate-800);
+            color: var(--text-primary);
         }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-bright); }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 1199.98px) {
-            .sa-stats-mini { grid-template-columns: repeat(2, 1fr); }
-            .sa-quick-actions { grid-template-columns: repeat(2, 1fr); }
+            .sa-stats-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sa-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sa-charts-grid { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 767.98px) {
             .sa-content { padding: 1rem; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
             .sa-stats-mini { grid-template-columns: 1fr; }
             .sa-quick-actions { grid-template-columns: 1fr; }
             .sa-chart-body { height: 240px; }
@@ -416,35 +526,35 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <div class="sa-stats-mini">
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon blue"><i class="fas fa-hospital"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($total_pharmacies) ?></div>
                         <div class="sa-mini-label">Total Pharmacies</div>
                     </div>
                 </div>
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon green"><i class="fas fa-circle-check"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($active_subs) ?></div>
                         <div class="sa-mini-label">Active Subscriptions</div>
                     </div>
                 </div>
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon amber"><i class="fas fa-clock"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value"><?= number_format($trial_count) ?></div>
                         <div class="sa-mini-label">Trial Accounts</div>
                     </div>
                 </div>
                 <div class="sa-mini-card">
                     <div class="sa-mini-icon red"><i class="fas fa-money-bill-trend-up"></i></div>
-                    <div>
+                    <div class="sa-mini-content">
                         <div class="sa-mini-value">TSh <?= number_format($monthly_revenue) ?></div>
                         <div class="sa-mini-label">Monthly Revenue</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Quick Actions -->
+            <!-- Quick Actions — GREEN BUTTONS -->
             <div class="sa-quick-actions">
                 <a href="<?= APP_URL ?>/super-admin/pharmacy-add.php" class="sa-quick-action blue">
                     <i class="fas fa-plus"></i>
@@ -527,12 +637,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
             Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
             Chart.defaults.color = '#64748B';
 
+            const isDark = document.body.classList.contains('dark-mode');
+
             const revenueCtx = document.getElementById('revenueChart');
             if (revenueCtx) {
                 const ctx = revenueCtx.getContext('2d');
                 const gradient = ctx.createLinearGradient(0, 0, 0, 280);
-                gradient.addColorStop(0, 'rgba(0, 126, 255, 0.35)');
-                gradient.addColorStop(1, 'rgba(0, 126, 255, 0)');
+                gradient.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+                gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
 
                 new Chart(ctx, {
                     type: 'line',
@@ -541,13 +653,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         datasets: [{
                             label: 'Revenue (TSh)',
                             data: [0, 0, 0, 0, 0, <?= (int)$monthly_revenue ?>],
-                            borderColor: '#007EFF',
+                            borderColor: '#10B981',
                             backgroundColor: gradient,
                             borderWidth: 3,
                             tension: 0.4,
                             fill: true,
                             pointBackgroundColor: '#fff',
-                            pointBorderColor: '#007EFF',
+                            pointBorderColor: '#10B981',
                             pointBorderWidth: 3,
                             pointRadius: 5,
                             pointHoverRadius: 7,
@@ -559,7 +671,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         plugins: {
                             legend: { display: false },
                             tooltip: {
-                                backgroundColor: '#0F172A',
+                                backgroundColor: isDark ? '#0F172A' : '#05472A',
                                 padding: 12,
                                 cornerRadius: 10,
                                 displayColors: false,
@@ -569,12 +681,19 @@ $current_page = basename($_SERVER['PHP_SELF']);
                             }
                         },
                         scales: {
-                            x: { grid: { display: false }, border: { display: false } },
+                            x: {
+                                grid: { display: false },
+                                border: { display: false },
+                                ticks: { color: isDark ? '#94A3B8' : '#64748B' }
+                            },
                             y: {
                                 beginAtZero: true,
-                                grid: { color: '#F1F5F9' },
+                                grid: { color: isDark ? '#334155' : '#F1F5F9' },
                                 border: { display: false },
-                                ticks: { callback: (v) => 'TSh ' + v.toLocaleString() }
+                                ticks: {
+                                    color: isDark ? '#94A3B8' : '#64748B',
+                                    callback: (v) => 'TSh ' + v.toLocaleString()
+                                }
                             }
                         }
                     }
@@ -593,8 +712,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <?= (int)$trial_count ?>,
                                 <?= (int)$expired_count ?>
                             ],
-                            backgroundColor: ['#007EFF', '#F59E0B', '#EF4444'],
-                            borderColor: '#ffffff',
+                            backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+                            borderColor: isDark ? '#1E293B' : '#ffffff',
                             borderWidth: 4,
                             hoverOffset: 8
                         }]
@@ -608,6 +727,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 position: 'bottom',
                                 labels: {
                                     padding: 14,
+                                    color: isDark ? '#CBD5E1' : '#64748B',
                                     font: { size: 12, weight: '600' },
                                     usePointStyle: true,
                                     pointStyle: 'circle',

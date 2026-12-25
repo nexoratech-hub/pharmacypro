@@ -1,7 +1,7 @@
 <?php
 // ================================================================
 // FILE: super-admin/plans.php
-// Free Trial (0), auto-comma, billing cycle dropdown
+// GREEN THEME (#05472A) + Dark Mode + Free Trial (0), auto-comma
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $plan_code     = trim(post('plan_code', ''));
     $billing_cycle = post('billing_cycle', 'monthly');
     $price_raw     = post('price', '0');
-    $price         = (float) str_replace([',', ' '], '', $price_raw); // Strip commas
+    $price         = (float) str_replace([',', ' '], '', $price_raw);
     $trial_days    = (int) post('trial_days', 14);
     $grace_days    = (int) post('grace_days', 7);
     $max_employees = (int) post('max_employees', 5);
@@ -139,23 +139,22 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS
+           SELF-CONTAINED CSS — GREEN THEME #05472A + DARK MODE
            ============================================================ */
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
-            --blue-700:   #1D4ED8;
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -168,6 +167,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --amber-600:  #D97706;
             --amber-700:  #B45309;
 
+            --purple-50:  #F5F3FF;
+            --purple-500: #8B5CF6;
+            --purple-600: #7C3AED;
+
             --slate-50:   #F8FAFC;
             --slate-100:  #F1F5F9;
             --slate-200:  #E2E8F0;
@@ -179,60 +182,83 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
-            --sidebar-w-collapsed: 80px;
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --input-bg: #F8FAFC;
+            --input-bg-focus: #ffffff;
+
+            --sidebar-w: 280px;
+            --sidebar-w-collapsed: 76px;
             --header-h:  70px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --input-bg: #0F172A;
+            --input-bg-focus: #1E293B;
 
-        html, body {
-            width: 100%;
-            overflow-x: hidden;
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
+            --purple-50: rgba(139, 92, 246, 0.15);
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
+
+        a { text-decoration: none; }
+        button { font-family: inherit; }
 
         /* ---- MAIN ---- */
         .sa-main {
             margin-left: var(--sidebar-w);
             padding-top: var(--header-h);
             min-height: 100vh;
-            width: calc(100% - var(--sidebar-w));
-            max-width: calc(100% - var(--sidebar-w));
-            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                        width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            z-index: 1;
-            overflow-x: hidden;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
-        body.sidebar-collapsed .sa-main {
-            margin-left: var(--sidebar-w-collapsed);
-            width: calc(100% - var(--sidebar-w-collapsed));
-            max-width: calc(100% - var(--sidebar-w-collapsed));
-        }
-
+        body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
         @media (max-width: 991.98px) {
-            .sa-main {
-                margin-left: 0;
-                width: 100%;
-                max-width: 100%;
-            }
+            .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
@@ -245,66 +271,84 @@ $current_page = basename($_SERVER['PHP_SELF']);
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
         }
-        .sa-page-header h1 i { color: var(--primary); }
-        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; margin: 0; }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-lt); }
+        .sa-page-header p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin: 0;
+        }
 
         /* ---- BUTTONS ---- */
         .sa-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.7rem 1.15rem;
-            border-radius: 11px;
-            font-size: 0.88rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             border: none;
             text-decoration: none;
             transition: all 0.2s ease;
-            font-family: inherit;
             white-space: nowrap;
+            font-family: inherit;
         }
         .sa-btn-primary {
-            background: #007EFF;
+            background: #05472A;
             color: #fff;
-            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.5);
         }
-        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+        .sa-btn-primary:hover {
+            background: #043D24;
+            transform: translateY(-2px);
+            color: #fff;
+        }
         .sa-btn-ghost {
-            background: #fff;
-            color: var(--slate-700);
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
-        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+        .sa-btn-ghost:hover {
+            border-color: var(--green-300);
+            background: var(--green-50);
+            color: var(--green-700);
+        }
 
         /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.65rem;
             line-height: 1.5;
         }
         .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
         .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
         .sa-alert i { flex-shrink: 0; }
         .sa-alert ul { margin: 0; padding-left: 1.2rem; }
+        body.dark-mode .sa-alert.success { color: #6EE7B7; }
+        body.dark-mode .sa-alert.error   { color: #FCA5A5; }
 
         /* ---- PLANS GRID ---- */
         .plans-grid {
@@ -315,9 +359,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .plan-box {
-            background: #fff;
+            background: var(--bg-card);
             border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
             transition: all 0.25s ease;
@@ -328,23 +372,24 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .plan-box:hover {
             transform: translateY(-4px);
-            box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.15);
-            border-color: var(--blue-200);
+            box-shadow: 0 12px 32px -8px rgba(5, 71, 42, 0.25);
+            border-color: var(--green-200);
         }
 
         .plan-box.inactive { opacity: 0.65; }
 
         .plan-box-header {
             padding: 1.25rem;
-            background: #007EFF;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
             position: relative;
         }
 
-        .plan-box-header.annual      { background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 100%); }
-        .plan-box-header.quarterly   { background: linear-gradient(135deg, #0891B2 0%, #0E7490 100%); }
-        .plan-box-header.semi_annual { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); }
-        .plan-box-header.free        { background: linear-gradient(135deg, #10B981 0%, #047857 100%); }
+        .plan-box-header.monthly     { background: linear-gradient(135deg, #05472A 0%, #043D24 100%); }
+        .plan-box-header.annual      { background: linear-gradient(135deg, #064E3B 0%, #032E1B 100%); }
+        .plan-box-header.quarterly   { background: linear-gradient(135deg, #047857 0%, #065F46 100%); }
+        .plan-box-header.semi_annual { background: linear-gradient(135deg, #065F46 0%, #05472A 100%); }
+        .plan-box-header.free        { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
 
         .plan-box-name {
             font-size: 1.1rem;
@@ -388,9 +433,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             opacity: 0.9;
         }
 
-        .plan-box-price.free {
-            color: #fff;
-        }
+        .plan-box-price.free { color: #fff; }
 
         .plan-box-body {
             padding: 1.25rem;
@@ -414,7 +457,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             align-items: center;
             gap: 0.5rem;
             font-size: 0.85rem;
-            color: var(--slate-600);
+            color: var(--text-secondary);
         }
 
         .plan-box-features li i {
@@ -429,12 +472,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 0.65rem;
             flex-shrink: 0;
         }
+        body.dark-mode .plan-box-features li i { color: #6EE7B7; }
 
         .plan-box-stats {
             display: flex;
             justify-content: space-between;
             padding-top: 0.75rem;
-            border-top: 1px solid var(--slate-100);
+            border-top: 1px solid var(--border-color);
             margin-top: auto;
         }
 
@@ -443,12 +487,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .plan-box-stat-value {
             font-size: 1.05rem;
             font-weight: 800;
-            color: var(--slate-800);
+            color: var(--text-primary);
         }
 
         .plan-box-stat-label {
             font-size: 0.65rem;
-            color: var(--slate-500);
+            color: var(--text-secondary);
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -456,8 +500,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .plan-box-footer {
             padding: 0.85rem 1.25rem;
-            background: var(--slate-50);
-            border-top: 1px solid var(--slate-200);
+            background: var(--slate-100);
+            border-top: 1px solid var(--border-color);
             display: flex;
             gap: 0.5rem;
         }
@@ -496,22 +540,23 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .plans-empty {
             text-align: center;
             padding: 4rem 2rem;
-            background: #fff;
+            background: var(--bg-card);
             border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            border: 1px solid var(--border-color);
         }
 
         .plans-empty-icon {
             width: 80px; height: 80px;
             margin: 0 auto 1rem;
             border-radius: 22px;
-            background: rgba(0, 126, 255, 0.1);
-            color: #007EFF;
+            background: var(--green-50);
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 2rem;
         }
+        body.dark-mode .plans-empty-icon { color: var(--primary-lt); }
 
         /* ---- MODAL ---- */
         .sa-modal-backdrop {
@@ -529,7 +574,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-modal-backdrop.active { display: flex; }
 
         .sa-modal {
-            background: #fff;
+            background: var(--bg-card);
             border-radius: 18px;
             width: 100%;
             max-width: 640px;
@@ -545,8 +590,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .sa-modal-header {
-            padding: 1.25rem 1.4rem;
-            background: #007EFF;
+            padding: 1.15rem 1.25rem;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
             display: flex;
             align-items: center;
@@ -555,7 +600,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .sa-modal-header h3 {
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             font-weight: 700;
             margin: 0;
             display: flex;
@@ -577,62 +622,70 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         .sa-modal-close:hover { background: rgba(255, 255, 255, 0.3); }
 
-        .sa-modal-body { padding: 1.5rem 1.4rem; }
+        .sa-modal-body { padding: 1.25rem; }
 
         .sa-modal-footer {
-            padding: 1rem 1.4rem;
-            border-top: 1px solid var(--slate-200);
-            background: var(--slate-50);
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--slate-100);
             display: flex;
             justify-content: flex-end;
-            gap: 0.75rem;
+            gap: 0.65rem;
         }
 
         /* ---- FORM ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
+            gap: 1.1rem;
         }
         .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
         .form-field.full { grid-column: 1 / -1; }
         .form-field label {
             font-size: 0.78rem;
             font-weight: 600;
-            color: var(--slate-700);
+            color: var(--text-primary);
             display: flex;
             align-items: center;
             gap: 0.3rem;
         }
         .form-field label i { color: var(--primary); font-size: 0.7rem; }
+        body.dark-mode .form-field label i { color: var(--primary-lt); }
         .form-field label .required { color: var(--red-500); }
         .form-field .help {
-            font-size: 0.7rem;
-            color: var(--slate-500);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
             margin-top: 2px;
             display: flex;
             align-items: center;
             gap: 0.3rem;
         }
         .form-field .help i { color: var(--primary); font-size: 0.65rem; }
+        body.dark-mode .form-field .help i { color: var(--primary-lt); }
 
         .form-input, .form-select {
             width: 100%;
             height: 42px;
             padding: 0 12px;
             border-radius: 10px;
-            border: 1px solid var(--slate-200);
-            background: var(--slate-50);
-            color: var(--slate-800);
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
             font-size: 0.85rem;
             font-family: inherit;
             outline: none;
             transition: all 0.2s ease;
         }
+        .form-input::placeholder { color: var(--text-muted); }
         .form-input:focus, .form-select:focus {
-            background: #fff;
+            background: var(--input-bg-focus);
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(5, 71, 42, 0.12);
+        }
+        body.dark-mode .form-input:focus,
+        body.dark-mode .form-select:focus {
+            border-color: var(--primary-lt);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
         }
 
         /* Money input with prefix */
@@ -648,12 +701,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transform: translateY(-50%);
             font-size: 0.82rem;
             font-weight: 700;
-            color: var(--slate-500);
+            color: var(--text-secondary);
             pointer-events: none;
             z-index: 2;
         }
         .money-input-wrap .form-input {
-            padding-left: 40px;
+            padding-left: 44px;
             font-weight: 700;
         }
 
@@ -661,19 +714,20 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
-        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--text-primary); }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-lt); }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
@@ -682,7 +736,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         @media (max-width: 767.98px) {
             .sa-content { padding: 1rem; }
             .sa-page-header { flex-direction: column; align-items: flex-start; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
             .plans-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
         }
         @media (max-width: 575.98px) {
@@ -750,8 +804,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <?php if (empty($plans)): ?>
                 <div class="plans-empty">
                     <div class="plans-empty-icon"><i class="fas fa-box-open"></i></div>
-                    <h3 style="font-size:1.2rem;font-weight:800;color:var(--slate-800);margin-bottom:0.5rem;">No plans yet</h3>
-                    <p style="color:var(--slate-500);margin-bottom:1.5rem;">Create your first subscription package to get started.</p>
+                    <h3 style="font-size:1.2rem;font-weight:800;color:var(--text-primary);margin-bottom:0.5rem;">No plans yet</h3>
+                    <p style="color:var(--text-secondary);margin-bottom:1.5rem;">Create your first subscription package to get started.</p>
                     <button type="button" class="sa-btn sa-btn-primary" onclick="openPlanModal()">
                         <i class="fas fa-plus"></i> Add First Package
                     </button>
@@ -812,7 +866,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 </button>
                                 <button type="button"
                                         class="plan-action-btn delete"
-                                        onclick="confirmDeletePlan(<?= (int)$plan['id'] ?>, '<?= e(addslashes($plan['plan_name'])) ?>')">
+                                        data-id="<?= (int)$plan['id'] ?>"
+                                        data-name="<?= e($plan['plan_name']) ?>"
+                                        onclick="confirmDeletePlan(this.dataset.id, this.dataset.name)">
                                     <i class="fas fa-trash"></i> Delete
                                 </button>
                             </div>
@@ -944,23 +1000,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
         // AUTO-COMMA MONEY FORMAT
         // ============================================================
         function formatMoneyInput(input) {
-            // Remove all non-digits
             let raw = input.value.replace(/\D/g, '');
-
-            // If empty, set to 0
             if (raw === '') {
                 input.value = '0';
                 return;
             }
-
-            // Remove leading zeros (except "0" itself)
             raw = raw.replace(/^0+(?=\d)/, '');
-
-            // Format with commas
             input.value = raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
 
-        // Format initial value on load (for edit)
         function setMoneyInput(input, value) {
             const num = Math.round(Number(value) || 0);
             input.value = num.toLocaleString('en-US');
@@ -1002,7 +1050,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
             const priceInput = document.getElementById('planPrice');
 
             if (plan && plan.id) {
-                // EDIT
                 title.textContent = 'Edit Package';
                 action.value = 'edit';
                 document.getElementById('planId').value = plan.id;
@@ -1017,7 +1064,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 document.getElementById('planBranches').value = plan.max_branches || 1;
                 document.getElementById('planActive').value = plan.is_active ? '1' : '0';
             } else {
-                // ADD
                 title.textContent = 'Add Package';
                 action.value = 'add';
                 form.reset();
@@ -1039,12 +1085,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             document.getElementById('planModal').classList.remove('active');
         }
 
-        // Close modal on backdrop click
         document.getElementById('planModal').addEventListener('click', function(e) {
             if (e.target === this) closePlanModal();
         });
 
-        // Close on ESC
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closePlanModal();
         });

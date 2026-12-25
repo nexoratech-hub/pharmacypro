@@ -1,7 +1,10 @@
 <?php
 // ================================================================
 // FILE: super-admin/payments.php
-// Payments — uses subscriptions table + better CSS
+// GREEN THEME (#05472A) + Dark Mode
+// ✅ Green theme sawa na pages zingine
+// ✅ Dark mode support
+// ✅ Payments — uses subscriptions table
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -22,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'verify' && $id > 0) {
         try {
+            DB::conn()->beginTransaction();
+
             DB::run("
                 UPDATE subscriptions
                 SET status = 'paid', paid_at = NOW(), verified_by = ?, updated_at = NOW()
@@ -33,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 DB::run("
                     UPDATE pharmacies
                     SET status = 'active',
+                        subscription_plan_id = ?,
                         subscription_starts_at = ?,
                         subscription_ends_at = ?,
                         last_payment_at = NOW(),
@@ -40,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         updated_at = NOW()
                     WHERE id = ?
                 ", [
+                    $sub['plan_id'],
                     $sub['period_start'],
                     $sub['period_end'],
                     $sub['amount'],
@@ -47,8 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
             }
 
+            DB::conn()->commit();
             $_SESSION['flash_success'] = 'Payment verified successfully.';
         } catch (Exception $e) {
+            if (DB::conn()->inTransaction()) DB::conn()->rollBack();
             error_log("Verify payment error: " . $e->getMessage());
             $_SESSION['flash_error'] = 'Failed to verify payment.';
         }
@@ -138,7 +147,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($page_title) ?> — PharmacyPro SaaS</title>
 
-    <!-- FAVICON -->
     <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
     <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
 
@@ -148,30 +156,22 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS — Blue #007EFF
+           SELF-CONTAINED CSS — GREEN THEME #05472A + DARK MODE
            ============================================================ */
-
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
-            --blue-400:   #60A5FA;
-            --blue-500:   #3B82F6;
-            --blue-600:   #2563EB;
-            --blue-700:   #1D4ED8;
-            --blue-800:   #1E40AF;
-            --blue-900:   #1E3A8A;
-            --blue-950:   #172554;
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -200,25 +200,66 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
-            --sidebar-w-collapsed: 80px;
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --row-even: #F1F5F9;
+            --row-odd: #ffffff;
+            --row-hover: rgba(5, 71, 42, 0.04);
+
+            --sidebar-w: 280px;
+            --sidebar-w-collapsed: 76px;
             --header-h:  70px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --row-even: #263548;
+            --row-odd: #1E293B;
+            --row-hover: rgba(16, 185, 129, 0.1);
 
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
+            --purple-50: rgba(139, 92, 246, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         a { text-decoration: none; }
@@ -231,15 +272,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
             min-height: 100vh;
             transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
         body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
-
         @media (max-width: 991.98px) {
             .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
@@ -252,61 +291,71 @@ $current_page = basename($_SERVER['PHP_SELF']);
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
-
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
         }
-
-        .sa-page-header h1 i { color: var(--primary); }
-        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-lt); }
+        .sa-page-header p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin: 0;
+        }
 
         /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.65rem;
+            line-height: 1.5;
         }
         .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
-        .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
+        .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
+        .sa-alert i { flex-shrink: 0; }
+        body.dark-mode .sa-alert.success { color: #6EE7B7; }
+        body.dark-mode .sa-alert.error   { color: #FCA5A5; }
 
         /* ============================================================
            STATS MINI — Modern gradient cards
            ============================================================ */
         .sa-stats-mini {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 1rem;
-            margin-bottom: 1.75rem;
+            margin-bottom: 1.5rem;
         }
 
         .sa-mini-card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 1.25rem 1.35rem;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 1.1rem 1.25rem;
+            border: 1px solid var(--border-color);
             display: flex;
             align-items: center;
-            gap: 1rem;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            gap: 0.85rem;
+            transition: all 0.25s ease;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             position: relative;
             overflow: hidden;
+            min-width: 0;
         }
-
         .sa-mini-card::before {
             content: '';
             position: absolute;
@@ -315,87 +364,72 @@ $current_page = basename($_SERVER['PHP_SELF']);
             height: 100%;
             transition: all 0.3s ease;
         }
-
-        .sa-mini-card.blue::before   { background: linear-gradient(180deg, #007EFF 0%, #0066CC 100%); }
-        .sa-mini-card.green::before  { background: linear-gradient(180deg, #10B981 0%, #047857 100%); }
-        .sa-mini-card.amber::before  { background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%); }
-        .sa-mini-card.purple::before { background: linear-gradient(180deg, #8B5CF6 0%, #6D28D9 100%); }
+        .sa-mini-card.blue::before   { background: var(--primary); }
+        .sa-mini-card.green::before  { background: var(--green-500); }
+        .sa-mini-card.amber::before  { background: var(--amber-500); }
+        .sa-mini-card.purple::before { background: var(--purple-500); }
 
         .sa-mini-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
-            border-color: var(--blue-200);
+            transform: translateY(-2px);
+            border-color: var(--green-200);
+            box-shadow: 0 8px 20px -6px rgba(5, 71, 42, 0.15);
+        }
+        body.dark-mode .sa-mini-card:hover {
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
         }
 
-        .sa-mini-card.blue:hover   { border-color: var(--blue-300); box-shadow: 0 12px 32px -8px rgba(0, 126, 255, 0.25); }
-        .sa-mini-card.green:hover  { border-color: var(--green-200); box-shadow: 0 12px 32px -8px rgba(16, 185, 129, 0.25); }
-        .sa-mini-card.amber:hover  { border-color: #FDE68A; box-shadow: 0 12px 32px -8px rgba(245, 158, 11, 0.25); }
-        .sa-mini-card.purple:hover { border-color: #DDD6FE; box-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.25); }
-
         .sa-mini-icon {
-            width: 52px; height: 52px;
-            border-radius: 14px;
+            width: 40px; height: 40px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1rem;
             flex-shrink: 0;
-            position: relative;
-            transition: transform 0.3s ease;
         }
+        .sa-mini-icon.blue   { background: var(--green-50);  color: var(--primary); }
+        .sa-mini-icon.green  { background: var(--green-50);  color: var(--green-600); }
+        .sa-mini-icon.amber  { background: var(--amber-50);  color: var(--amber-600); }
+        .sa-mini-icon.purple { background: var(--purple-50); color: var(--purple-600); }
 
-        .sa-mini-card:hover .sa-mini-icon {
-            transform: scale(1.08) rotate(-5deg);
-        }
-
-        .sa-mini-icon.blue {
-            background: linear-gradient(135deg, #007EFF 0%, #60A5FA 100%);
-            color: #fff;
-            box-shadow: 0 6px 16px -4px rgba(0, 126, 255, 0.5);
-        }
-        .sa-mini-icon.green {
-            background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
-            color: #fff;
-            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.5);
-        }
-        .sa-mini-icon.amber {
-            background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
-            color: #fff;
-            box-shadow: 0 6px 16px -4px rgba(245, 158, 11, 0.5);
-        }
-        .sa-mini-icon.purple {
-            background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
-            color: #fff;
-            box-shadow: 0 6px 16px -4px rgba(139, 92, 246, 0.5);
-        }
+        body.dark-mode .sa-mini-icon.blue   { color: var(--primary-lt); }
+        body.dark-mode .sa-mini-icon.green  { color: #6EE7B7; }
+        body.dark-mode .sa-mini-icon.amber  { color: #FBBF24; }
+        body.dark-mode .sa-mini-icon.purple { color: #C4B5FD; }
 
         .sa-mini-value {
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            line-height: 1.1;
+            color: var(--text-primary);
+            line-height: 1.15;
             letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-
         .sa-mini-label {
-            font-size: 0.78rem;
-            color: var(--slate-500);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
             font-weight: 600;
-            margin-top: 3px;
+            margin-top: 2px;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* ============================================================
            CARD + TABLE HEADER
            ============================================================ */
         .sa-card {
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             margin-bottom: 1.5rem;
             overflow: hidden;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .sa-table-header {
@@ -404,13 +438,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            padding: 1.35rem 1.5rem;
-            background: linear-gradient(135deg, #007EFF 0%, #0066CC 100%);
+            padding: 1.1rem 1.25rem;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
             position: relative;
             overflow: hidden;
         }
-
         .sa-table-header::before {
             content: '';
             position: absolute;
@@ -420,7 +453,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
             background: rgba(255, 255, 255, 0.08);
             pointer-events: none;
         }
-
         .sa-table-header::after {
             content: '';
             position: absolute;
@@ -431,29 +463,20 @@ $current_page = basename($_SERVER['PHP_SELF']);
             pointer-events: none;
         }
 
-        .sa-table-title {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            position: relative;
-            z-index: 1;
-        }
-
+        .sa-table-title { display: flex; align-items: center; gap: 0.75rem; min-width: 0; position: relative; z-index: 1; }
         .sa-table-title-icon {
-            width: 48px; height: 48px;
-            border-radius: 13px;
-            background: rgba(255, 255, 255, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            font-size: 1rem;
             flex-shrink: 0;
-            backdrop-filter: blur(10px);
         }
-
-        .sa-table-title h3 { font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0; }
-        .sa-table-title p { font-size: 0.8rem; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0; }
+        .sa-table-title h3 { font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0; }
+        .sa-table-title p { font-size: 0.72rem; color: rgba(255, 255, 255, 0.85); margin: 2px 0 0; }
 
         /* ---- FILTERS ---- */
         .sa-table-filters {
@@ -464,121 +487,96 @@ $current_page = basename($_SERVER['PHP_SELF']);
             position: relative;
             z-index: 1;
         }
-
         .sa-filter-select,
         .sa-filter-input {
-            height: 42px;
-            border-radius: 11px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.18);
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
             color: #fff;
-            font-size: 0.85rem;
-            padding: 0 14px;
+            font-size: 0.82rem;
+            padding: 0 12px;
             outline: none;
+            font-family: inherit;
             transition: all 0.2s ease;
         }
-
-        .sa-filter-select option { color: var(--slate-800); background: #fff; }
-        .sa-filter-select { min-width: 150px; }
-        .sa-filter-input { min-width: 240px; }
-        .sa-filter-input::placeholder { color: rgba(255, 255, 255, 0.75); }
-
-        .sa-filter-input:focus,
-        .sa-filter-select:focus {
-            background: rgba(255, 255, 255, 0.28);
+        .sa-filter-select option { color: var(--text-primary); background: var(--bg-card); }
+        .sa-filter-select { min-width: 140px; }
+        .sa-filter-input { min-width: 220px; }
+        .sa-filter-input::placeholder { color: rgba(255, 255, 255, 0.8); }
+        .sa-filter-input:focus, .sa-filter-select:focus {
+            background: rgba(255, 255, 255, 0.25);
             border-color: #fff;
-            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15);
         }
-
         .sa-filter-btn {
-            height: 42px;
-            padding: 0 1.15rem;
-            border-radius: 11px;
+            height: 40px;
+            padding: 0 1rem;
+            border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.15);
             color: #fff;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 0.4rem;
             transition: all 0.2s ease;
-        }
-
-        .sa-filter-btn:hover {
-            background: rgba(255, 255, 255, 0.32);
-            transform: translateY(-1px);
-        }
-
-        .sa-filter-btn.clear {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        /* ---- TABLE ---- */
-        .sa-table-wrap { overflow-x: auto; }
-
-        .sa-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.875rem;
-        }
-
-        .sa-table thead {
-            background: linear-gradient(180deg, var(--slate-50) 0%, var(--slate-100) 100%);
-        }
-
-        .sa-table th {
-            text-align: left;
-            padding: 1rem 1rem;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--slate-600);
-            border-bottom: 2px solid var(--slate-200);
+            text-decoration: none;
+            font-family: inherit;
             white-space: nowrap;
         }
+        .sa-filter-btn:hover { background: rgba(255, 255, 255, 0.3); color: #fff; }
+        .sa-filter-btn.clear { background: rgba(255, 255, 255, 0.1); }
 
+        /* ---- TABLE ---- */
+        .sa-table-wrap { overflow-x: auto; width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
+        .sa-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1000px; }
+        .sa-table thead { background: var(--slate-100); }
+        .sa-table th {
+            text-align: left;
+            padding: 0.8rem 0.9rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
         .sa-table td {
-            padding: 1.1rem 1rem;
-            border-bottom: 1px solid var(--slate-100);
+            padding: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
             vertical-align: middle;
         }
 
-        .sa-table tbody tr {
-            transition: all 0.2s ease;
-            position: relative;
-        }
-
-        .sa-table tbody tr:hover {
-            background: linear-gradient(90deg, rgba(0, 126, 255, 0.04) 0%, rgba(0, 126, 255, 0.01) 100%);
-        }
-
-        .sa-table tbody tr:hover td:first-child {
-            box-shadow: inset 3px 0 0 #007EFF;
-        }
+        /* ZEBRA ROWS */
+        .sa-table tbody tr:nth-child(odd) { background: var(--row-odd); }
+        .sa-table tbody tr:nth-child(even) { background: var(--row-even); }
+        .sa-table tbody tr { transition: all 0.2s ease; }
+        .sa-table tbody tr:hover { background: var(--row-hover); }
 
         /* ---- CELLS ---- */
         .sa-invoice-code {
             font-family: 'Courier New', monospace;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
-            color: var(--blue-700);
-            background: var(--blue-50);
-            padding: 0.25rem 0.55rem;
+            color: var(--primary);
+            background: var(--green-50);
+            padding: 0.2rem 0.5rem;
             border-radius: 6px;
             display: inline-block;
-            border: 1px solid var(--blue-200);
+            border: 1px solid var(--green-200);
+            white-space: nowrap;
         }
+        body.dark-mode .sa-invoice-code { color: var(--primary-lt); }
 
         .sa-pharmacy-info { display: flex; align-items: center; gap: 0.65rem; }
-
         .sa-pharmacy-avatar {
             width: 36px; height: 36px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #007EFF 0%, #60A5FA 100%);
+            border-radius: 9px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
             color: #fff;
             display: flex;
             align-items: center;
@@ -586,49 +584,48 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-weight: 800;
             font-size: 0.85rem;
             flex-shrink: 0;
-            box-shadow: 0 3px 8px rgba(0, 126, 255, 0.3);
+            box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
         }
-
         .sa-pharmacy-info strong {
             display: block;
-            color: var(--slate-800);
+            color: var(--text-primary);
             font-weight: 700;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             line-height: 1.3;
+            white-space: nowrap;
         }
-
         .sa-pharmacy-info small {
-            color: var(--slate-500);
-            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
             font-family: 'Courier New', monospace;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .sa-plan-cell {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
-            color: var(--slate-700);
+            color: var(--text-primary);
             line-height: 1.3;
         }
-
         .sa-plan-cell small {
             display: block;
-            font-size: 0.72rem;
-            color: var(--slate-500);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
             font-weight: 500;
             margin-top: 2px;
         }
 
         .sa-amount {
-            font-size: 1rem;
+            font-size: 0.92rem;
             font-weight: 800;
-            color: var(--slate-800);
+            color: var(--text-primary);
             letter-spacing: -0.02em;
+            white-space: nowrap;
         }
-
         .sa-amount small {
-            font-size: 0.7rem;
-            color: var(--slate-500);
+            font-size: 0.68rem;
+            color: var(--text-secondary);
             font-weight: 500;
             display: block;
             margin-top: 1px;
@@ -640,124 +637,98 @@ $current_page = basename($_SERVER['PHP_SELF']);
             gap: 0.35rem;
             padding: 0.3rem 0.65rem;
             border-radius: 8px;
-            font-size: 0.73rem;
+            font-size: 0.72rem;
             font-weight: 600;
             background: var(--slate-100);
-            color: var(--slate-700);
+            color: var(--text-primary);
             text-transform: capitalize;
-            border: 1px solid var(--slate-200);
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
         }
-
         .sa-method-badge i { font-size: 0.72rem; color: var(--primary); }
+        body.dark-mode .sa-method-badge i { color: var(--primary-lt); }
 
         .sa-ref-code {
             font-family: 'Courier New', monospace;
             font-size: 0.72rem;
             font-weight: 600;
-            color: var(--slate-700);
+            color: var(--text-primary);
             background: var(--slate-100);
             padding: 0.2rem 0.5rem;
             border-radius: 5px;
             display: inline-block;
+            white-space: nowrap;
         }
 
         .sa-date-cell {
-            font-size: 0.82rem;
-            color: var(--slate-600);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
             font-weight: 500;
+            white-space: nowrap;
         }
 
         /* ---- STATUS BADGES ---- */
         .sa-status-badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            padding: 0.38rem 0.75rem;
+            gap: 0.35rem;
+            padding: 0.3rem 0.65rem;
             border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
+            font-size: 0.72rem;
+            font-weight: 600;
             border: 1px solid transparent;
-            letter-spacing: 0.01em;
+            white-space: nowrap;
         }
+        .sa-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
-        .sa-status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
+        .sa-status-badge.green  { background: var(--green-50); color: var(--green-700); border-color: var(--green-200); }
+        .sa-status-badge.green .sa-status-dot { background: var(--green-500); }
 
-        .sa-status-badge.green {
-            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
-            color: var(--green-700);
-            border-color: var(--green-200);
-        }
-        .sa-status-badge.green .sa-status-dot {
-            background: var(--green-500);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-        }
+        .sa-status-badge.amber  { background: var(--amber-50); color: var(--amber-700); border-color: #FDE68A; }
+        .sa-status-badge.amber .sa-status-dot { background: var(--amber-500); }
 
-        .sa-status-badge.amber {
-            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-            color: var(--amber-700);
-            border-color: #FDE68A;
-        }
-        .sa-status-badge.amber .sa-status-dot {
-            background: var(--amber-500);
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
-        }
+        .sa-status-badge.red    { background: var(--red-50); color: var(--red-700); border-color: var(--red-200); }
+        .sa-status-badge.red .sa-status-dot { background: var(--red-500); }
 
-        .sa-status-badge.red {
-            background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
-            color: var(--red-700);
-            border-color: var(--red-200);
-        }
-        .sa-status-badge.red .sa-status-dot {
-            background: var(--red-500);
-            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
-        }
-
-        .sa-status-badge.gray {
-            background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
-            color: var(--slate-600);
-            border-color: var(--slate-200);
-        }
+        .sa-status-badge.gray   { background: var(--slate-100); color: var(--slate-600); border-color: var(--slate-200); }
         .sa-status-badge.gray .sa-status-dot { background: var(--slate-400); }
+
+        body.dark-mode .sa-status-badge.green { color: #6EE7B7; }
+        body.dark-mode .sa-status-badge.amber { color: #FBBF24; }
+        body.dark-mode .sa-status-badge.red   { color: #FCA5A5; }
 
         /* ---- ACTION BUTTONS ---- */
         .sa-actions {
             display: flex;
-            gap: 0.4rem;
+            gap: 0.35rem;
             align-items: center;
             justify-content: flex-end;
         }
-
         .sa-action-btn {
             position: relative;
-            width: 38px; height: 38px;
-            border-radius: 11px;
+            width: 34px; height: 34px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             text-decoration: none;
             border: none;
             cursor: pointer;
-            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.22s ease;
             flex-shrink: 0;
         }
-
         .sa-action-btn::after {
             content: attr(title);
             position: absolute;
             bottom: 120%;
             left: 50%;
             transform: translateX(-50%) translateY(4px);
-            background: #1E293B;
+            background: #05472A;
             color: #fff;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 600;
-            padding: 0.35rem 0.6rem;
+            padding: 0.3rem 0.55rem;
             border-radius: 6px;
             white-space: nowrap;
             opacity: 0;
@@ -765,95 +736,85 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transition: all 0.2s ease;
             z-index: 10;
         }
-
         .sa-action-btn:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        .sa-action-btn.verify {
-            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-            color: #fff;
-            box-shadow: 0 3px 10px -2px rgba(16, 185, 129, 0.5);
-        }
-        .sa-action-btn.verify:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.6);
-        }
+        .sa-action-btn.verify { background: #10B981; color: #fff; }
+        .sa-action-btn.verify:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(16, 185, 129, 0.5); }
 
-        .sa-action-btn.reject {
-            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
-            color: #fff;
-            box-shadow: 0 3px 10px -2px rgba(239, 68, 68, 0.5);
-        }
-        .sa-action-btn.reject:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px -4px rgba(239, 68, 68, 0.6);
-        }
+        .sa-action-btn.reject { background: #EF4444; color: #fff; }
+        .sa-action-btn.reject:hover { background: #DC2626; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(239, 68, 68, 0.55); }
+
+        .sa-action-btn.view { background: var(--primary); color: #fff; }
+        .sa-action-btn.view:hover { background: var(--primary-dk); transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(5, 71, 42, 0.5); }
 
         /* ---- EMPTY STATE ---- */
-        .sa-empty { text-align: center; padding: 4rem 2rem; }
-
+        .sa-empty { text-align: center; padding: 3rem 1rem; }
         .sa-empty-icon {
-            width: 90px; height: 90px;
-            margin: 0 auto 1.25rem;
-            border-radius: 26px;
-            background: linear-gradient(135deg, rgba(0, 126, 255, 0.1) 0%, rgba(0, 126, 255, 0.05) 100%);
-            color: #007EFF;
+            width: 70px; height: 70px;
+            margin: 0 auto 1rem;
+            border-radius: 18px;
+            background: var(--green-50);
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.25rem;
-            border: 1px solid rgba(0, 126, 255, 0.2);
+            font-size: 1.6rem;
+            border: 1px solid var(--green-200);
         }
-
-        .sa-empty h4 { font-size: 1.2rem; font-weight: 800; color: var(--slate-800); margin-bottom: 0.5rem; }
-        .sa-empty p { color: var(--slate-500); font-size: 0.9rem; margin: 0; }
+        body.dark-mode .sa-empty-icon { color: var(--primary-lt); }
+        .sa-empty h4 { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+        .sa-empty p { color: var(--text-secondary); font-size: 0.82rem; margin: 0; }
 
         /* ---- FOOTER ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
-        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--text-primary); }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-lt); }
 
         /* ---- RESPONSIVE ---- */
+        @media (max-width: 1199.98px) {
+            .sa-stats-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 991.98px) {
-            .sa-stats-mini { grid-template-columns: repeat(2, 1fr); }
+            .sa-content { padding: 1.25rem; }
             .sa-table-filters { width: 100%; }
             .sa-filter-select, .sa-filter-input { flex: 1; min-width: 0; }
         }
-
         @media (max-width: 767.98px) {
             .sa-content { padding: 1rem; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
+            .sa-table-header { flex-direction: column; align-items: stretch; }
+            .sa-table-filters { justify-content: space-between; }
         }
-
         @media (max-width: 575.98px) {
             .sa-stats-mini { grid-template-columns: 1fr; }
-            .sa-action-btn { width: 34px; height: 34px; font-size: 0.78rem; }
+            .sa-action-btn { width: 32px; height: 32px; font-size: 0.74rem; }
             .sa-action-btn::after { display: none; }
+            .sa-table th,
+            .sa-table td { padding: 0.75rem 0.65rem; font-size: 0.8rem; }
+            .sa-page-header { flex-direction: column; align-items: flex-start; }
             .sa-footer { flex-direction: column; text-align: center; }
         }
     </style>
 </head>
 <body>
 
-    <!-- SHARED SIDEBAR -->
     <?php require __DIR__ . '/../includes/super-admin-sidebar.php'; ?>
-
-    <!-- SHARED HEADER -->
     <?php require __DIR__ . '/../includes/super-admin-header.php'; ?>
 
-    <!-- MAIN -->
     <main class="sa-main">
         <div class="sa-content">
 
@@ -990,7 +951,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                     $pharmacy_initial = !empty($p['pharmacy_name']) ? strtoupper(substr($p['pharmacy_name'], 0, 1)) : '?';
                                 ?>
                                     <tr>
-                                        <td style="color:var(--slate-400);font-weight:700;font-size:0.8rem;text-align:center;"><?= $i + 1 ?></td>
+                                        <td style="color:var(--text-muted);font-weight:700;font-size:0.78rem;text-align:center;"><?= $i + 1 ?></td>
                                         <td>
                                             <span class="sa-invoice-code"><?= e($p['invoice_number']) ?></span>
                                         </td>
@@ -1023,14 +984,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                     <?= ucfirst(str_replace('_', ' ', $method)) ?>
                                                 </span>
                                             <?php else: ?>
-                                                <span style="color:var(--slate-400);font-size:0.8rem;">—</span>
+                                                <span style="color:var(--text-muted);font-size:0.8rem;">—</span>
                                             <?php endif; ?>
                                         </td>
                                         <td>
                                             <?php if (!empty($p['payment_reference'])): ?>
                                                 <span class="sa-ref-code"><?= e($p['payment_reference']) ?></span>
                                             <?php else: ?>
-                                                <span style="color:var(--slate-400);font-size:0.8rem;">—</span>
+                                                <span style="color:var(--text-muted);font-size:0.8rem;">—</span>
                                             <?php endif; ?>
                                         </td>
                                         <td>
@@ -1046,6 +1007,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         </td>
                                         <td>
                                             <div class="sa-actions">
+                                                <!-- View subscription -->
+                                                <a href="<?= APP_URL ?>/super-admin/subscription-view.php?id=<?= (int)$p['id'] ?>"
+                                                   class="sa-action-btn view"
+                                                   title="View Subscription">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+
                                                 <?php if ($status === 'pending'): ?>
                                                     <button type="button"
                                                             class="sa-action-btn verify"
@@ -1059,8 +1027,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                             onclick="rejectPayment(<?= (int)$p['id'] ?>)">
                                                         <i class="fas fa-times"></i>
                                                     </button>
-                                                <?php else: ?>
-                                                    <span style="font-size:0.75rem;color:var(--slate-400);font-style:italic;">—</span>
                                                 <?php endif; ?>
                                             </div>
                                         </td>
@@ -1072,7 +1038,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <?php endif; ?>
             </div>
 
-            <!-- SHARED FOOTER -->
             <?php require __DIR__ . '/../includes/super-admin-footer.php'; ?>
 
         </div>
@@ -1092,7 +1057,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     </form>
 
     <script>
-        // Sidebar toggle
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 document.body.classList.toggle('sidebar-open');

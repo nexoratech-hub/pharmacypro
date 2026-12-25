@@ -1,10 +1,10 @@
 <?php
 // ================================================================
 // FILE: super-admin/announcements.php
-// Manage platform announcements
-// ✅ CSS yake mwenyewe (self-contained, haitegemei super-admin.css)
-// ✅ Content haigongi sidebar, haiko nyuma yake
-// ✅ Shared sidebar/header/footer
+// GREEN THEME (#05472A) + Dark Mode
+// ✅ Green theme sawa na pages zingine
+// ✅ Dark mode support
+// ✅ Manage platform announcements
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -57,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         try {
             if ($id > 0) {
-                // UPDATE
                 DB::run("
                     UPDATE announcements
                     SET title = ?, message = ?, target = ?, specific_pharmacy_id = ?, priority = ?
@@ -69,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $_SESSION['flash_success'] = "Announcement '{$title}' updated.";
             } else {
-                // INSERT
                 DB::run("
                     INSERT INTO announcements
                     (title, message, target, specific_pharmacy_id, priority, created_by, created_at)
@@ -120,7 +118,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($page_title) ?> — PharmacyPro SaaS</title>
 
-    <!-- FAVICON -->
     <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
     <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
 
@@ -130,23 +127,22 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS — Super Admin Announcements
+           SELF-CONTAINED CSS — GREEN THEME #05472A + DARK MODE
            ============================================================ */
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
-            --blue-700:   #1D4ED8;
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -160,6 +156,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --amber-700:  #B45309;
 
             --purple-50:  #F5F3FF;
+            --purple-500: #8B5CF6;
             --purple-600: #7C3AED;
             --purple-700: #6D28D9;
 
@@ -174,109 +171,83 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --input-bg: #F8FAFC;
+            --input-bg-focus: #ffffff;
+
+            --sidebar-w: 280px;
+            --sidebar-w-collapsed: 76px;
             --header-h:  70px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --input-bg: #0F172A;
+            --input-bg-focus: #1E293B;
 
-        html, body {
-            width: 100%;
-            overflow-x: hidden;
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
+            --purple-50: rgba(139, 92, 246, 0.15);
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
-        /* ============================================================
-           🔒 SIDEBAR + HEADER (force fixed, juu)
-           ============================================================ */
-        aside.sa-sidebar,
-        .sa-sidebar {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 270px !important;
-            height: 100vh !important;
-            z-index: 1000 !important;
-        }
+        a { text-decoration: none; }
+        button { font-family: inherit; }
 
-        header.sa-header,
-        .sa-header {
-            position: fixed !important;
-            top: 0 !important;
-            left: 270px !important;
-            right: 0 !important;
-            height: 70px !important;
-            z-index: 999 !important;
-        }
-
-        body.sidebar-collapsed aside.sa-sidebar,
-        body.sidebar-collapsed .sa-sidebar {
-            width: 80px !important;
-        }
-        body.sidebar-collapsed header.sa-header,
-        body.sidebar-collapsed .sa-header {
-            left: 80px !important;
-        }
-
-        @media (max-width: 991.98px) {
-            aside.sa-sidebar,
-            .sa-sidebar {
-                transform: translateX(-100%);
-                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            }
-            body.sidebar-open aside.sa-sidebar,
-            body.sidebar-open .sa-sidebar {
-                transform: translateX(0);
-            }
-            header.sa-header,
-            .sa-header {
-                left: 0 !important;
-            }
-        }
-
-        /* ============================================================
-           MAIN — haigongi sidebar
-           ============================================================ */
+        /* ---- MAIN ---- */
         .sa-main {
-            margin-left: 270px;
-            padding-top: 70px;
+            margin-left: var(--sidebar-w);
+            padding-top: var(--header-h);
             min-height: 100vh;
-            width: calc(100% - 270px);
-            max-width: calc(100% - 270px);
-            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                        width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            z-index: 1;
-            overflow-x: hidden;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
-        body.sidebar-collapsed .sa-main {
-            margin-left: 80px;
-            width: calc(100% - 80px);
-            max-width: calc(100% - 80px);
-        }
-
+        body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
         @media (max-width: 991.98px) {
-            .sa-main {
-                margin-left: 0;
-                width: 100%;
-                max-width: 100%;
-            }
+            .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
@@ -289,22 +260,26 @@ $current_page = basename($_SERVER['PHP_SELF']);
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
         }
-        .sa-page-header h1 i { color: var(--primary); }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-lt); }
         .sa-page-header p {
-            color: var(--slate-500);
-            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
             margin: 0;
         }
 
@@ -313,82 +288,116 @@ $current_page = basename($_SERVER['PHP_SELF']);
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.7rem 1.15rem;
-            border-radius: 11px;
-            font-size: 0.88rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             border: none;
             text-decoration: none;
             transition: all 0.2s ease;
+            white-space: nowrap;
             font-family: inherit;
         }
         .sa-btn-primary {
-            background: #007EFF;
+            background: #05472A;
             color: #fff;
-            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.5);
         }
-        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
+        .sa-btn-primary:hover {
+            background: #043D24;
+            transform: translateY(-2px);
+            color: #fff;
+        }
         .sa-btn-ghost {
-            background: #fff;
-            color: var(--slate-700);
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
-        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+        .sa-btn-ghost:hover {
+            border-color: var(--green-300);
+            background: var(--green-50);
+            color: var(--green-700);
+        }
 
         /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.65rem;
             line-height: 1.5;
         }
         .sa-alert.success { background: var(--green-50); color: var(--green-700); border-left: 4px solid var(--green-500); }
         .sa-alert.error   { background: var(--red-50);   color: var(--red-600);   border-left: 4px solid var(--red-500); }
         .sa-alert i { flex-shrink: 0; }
+        body.dark-mode .sa-alert.success { color: #6EE7B7; }
+        body.dark-mode .sa-alert.error   { color: #FCA5A5; }
 
         /* ---- MINI STATS ---- */
         .sa-stats-mini {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
         .sa-mini-card {
-            background: #fff;
+            background: var(--bg-card);
             border-radius: 14px;
-            padding: 1rem 1.15rem;
-            border: 1px solid var(--slate-200);
+            padding: 1.1rem 1.25rem;
+            border: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             gap: 0.85rem;
             transition: all 0.25s ease;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             min-width: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .sa-mini-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
         .sa-mini-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px rgba(5, 71, 42, 0.15);
+            border-color: var(--green-200);
         }
+        .sa-mini-card:hover::before { opacity: 1; }
+        body.dark-mode .sa-mini-card:hover {
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+        }
+
         .sa-mini-icon {
-            width: 44px; height: 44px;
-            border-radius: 11px;
+            width: 40px; height: 40px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.05rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
-        .sa-mini-icon.blue   { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
-        .sa-mini-icon.red    { background: #FEF2F2; color: #DC2626; }
-        .sa-mini-icon.purple { background: #F5F3FF; color: #7C3AED; }
-        .sa-mini-value { font-size: 1.35rem; font-weight: 800; color: var(--slate-800); line-height: 1.1; letter-spacing: -0.02em; }
-        .sa-mini-label { font-size: 0.75rem; color: var(--slate-500); font-weight: 500; margin-top: 2px; }
+        .sa-mini-icon.blue   { background: var(--green-50);  color: var(--primary); }
+        .sa-mini-icon.red    { background: var(--red-50);    color: var(--red-600); }
+        .sa-mini-icon.purple { background: var(--purple-50); color: var(--purple-600); }
+
+        body.dark-mode .sa-mini-icon.blue   { color: var(--primary-lt); }
+        body.dark-mode .sa-mini-icon.red    { color: #FCA5A5; }
+        body.dark-mode .sa-mini-icon.purple { color: #C4B5FD; }
+
+        .sa-mini-value { font-size: 1.25rem; font-weight: 800; color: var(--text-primary); line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sa-mini-label { font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* ---- ANNOUNCEMENT CARDS ---- */
         .announcements-list {
@@ -398,27 +407,26 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .announcement-card {
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
             transition: all 0.25s ease;
             border-left: 4px solid var(--slate-300);
             width: 100%;
         }
-
         .announcement-card:hover {
-            box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.12);
-            border-color: var(--blue-200);
+            box-shadow: 0 8px 24px -4px rgba(5, 71, 42, 0.12);
+            border-color: var(--green-200);
         }
 
         .announcement-card.priority-high   { border-left-color: #EF4444; }
-        .announcement-card.priority-normal { border-left-color: #007EFF; }
+        .announcement-card.priority-normal { border-left-color: #10B981; }
         .announcement-card.priority-low    { border-left-color: #94A3B8; }
 
         .announcement-header {
-            padding: 1.15rem 1.25rem;
+            padding: 1.1rem 1.25rem;
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
@@ -434,29 +442,31 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .announcement-icon {
-            width: 44px; height: 44px;
-            border-radius: 12px;
-            background: rgba(0, 126, 255, 0.1);
-            color: #007EFF;
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: var(--green-50);
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
         .announcement-card.priority-high .announcement-icon {
-            background: #FEF2F2;
-            color: #DC2626;
+            background: var(--red-50);
+            color: var(--red-600);
         }
         .announcement-card.priority-low .announcement-icon {
             background: var(--slate-100);
             color: var(--slate-500);
         }
+        body.dark-mode .announcement-icon { color: var(--primary-lt); }
+        body.dark-mode .announcement-card.priority-high .announcement-icon { color: #FCA5A5; }
 
         .announcement-title {
-            font-size: 1.02rem;
+            font-size: 0.95rem;
             font-weight: 700;
-            color: var(--slate-800);
+            color: var(--text-primary);
             margin: 0 0 0.35rem;
             line-height: 1.3;
             word-break: break-word;
@@ -465,7 +475,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .announcement-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.45rem;
             align-items: center;
         }
 
@@ -473,7 +483,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 600;
             padding: 0.2rem 0.55rem;
             border-radius: 6px;
@@ -481,15 +491,19 @@ $current_page = basename($_SERVER['PHP_SELF']);
             letter-spacing: 0.03em;
             white-space: nowrap;
         }
-        .announcement-tag.priority-high   { background: #FEF2F2; color: #B91C1C; }
-        .announcement-tag.priority-normal { background: var(--blue-50); color: var(--blue-700); }
+        .announcement-tag.priority-high   { background: var(--red-50);    color: var(--red-700); }
+        .announcement-tag.priority-normal { background: var(--green-50);  color: var(--green-700); }
         .announcement-tag.priority-low    { background: var(--slate-100); color: var(--slate-600); }
         .announcement-tag.target          { background: var(--slate-100); color: var(--slate-600); }
-        .announcement-tag.specific        { background: #F5F3FF; color: #6D28D9; }
+        .announcement-tag.specific        { background: var(--purple-50); color: var(--purple-700); }
+
+        body.dark-mode .announcement-tag.priority-high   { color: #FCA5A5; }
+        body.dark-mode .announcement-tag.priority-normal { color: #6EE7B7; }
+        body.dark-mode .announcement-tag.specific        { color: #C4B5FD; }
 
         .announcement-time {
-            font-size: 0.72rem;
-            color: var(--slate-400);
+            font-size: 0.7rem;
+            color: var(--text-muted);
             display: inline-flex;
             align-items: center;
             gap: 0.3rem;
@@ -503,41 +517,42 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .announcement-body {
-            padding: 0 1.25rem 1.15rem;
-            color: var(--slate-600);
-            font-size: 0.88rem;
+            padding: 0 1.25rem 1.1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
             line-height: 1.6;
             white-space: pre-wrap;
             word-break: break-word;
         }
 
         .announcement-footer {
-            padding: 0.75rem 1.25rem;
-            background: var(--slate-50);
-            border-top: 1px solid var(--slate-200);
+            padding: 0.7rem 1.25rem;
+            background: var(--slate-100);
+            border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.75rem;
-            color: var(--slate-500);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
             flex-wrap: wrap;
             gap: 0.5rem;
         }
-        .announcement-footer strong { color: var(--slate-700); font-weight: 600; }
+        .announcement-footer strong { color: var(--text-primary); font-weight: 600; }
 
         /* ---- ACTION BUTTONS ---- */
         .sa-action-btn {
             position: relative;
-            width: 36px; height: 36px;
-            border-radius: 10px;
+            width: 34px; height: 34px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             text-decoration: none;
             border: none;
             cursor: pointer;
             transition: all 0.22s ease;
+            flex-shrink: 0;
         }
         .sa-action-btn::after {
             content: attr(title);
@@ -545,9 +560,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
             bottom: 120%;
             left: 50%;
             transform: translateX(-50%) translateY(4px);
-            background: #1E293B;
+            background: #05472A;
             color: #fff;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 600;
             padding: 0.3rem 0.55rem;
             border-radius: 6px;
@@ -560,32 +575,34 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-action-btn:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         .sa-action-btn.edit { background: #F59E0B; color: #fff; }
-        .sa-action-btn.edit:hover { background: #D97706; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(245,158,11,0.5); }
+        .sa-action-btn.edit:hover { background: #D97706; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(245, 158, 11, 0.5); }
 
         .sa-action-btn.delete { background: #EF4444; color: #fff; }
-        .sa-action-btn.delete:hover { background: #DC2626; transform: translateY(-2px); box-shadow: 0 6px 15px -3px rgba(239,68,68,0.5); }
+        .sa-action-btn.delete:hover { background: #DC2626; transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(239, 68, 68, 0.55); }
 
         /* ---- EMPTY STATE ---- */
         .sa-empty {
             text-align: center;
-            padding: 4rem 2rem;
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            padding: 3rem 1rem;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
         }
         .sa-empty-icon {
-            width: 80px; height: 80px;
+            width: 70px; height: 70px;
             margin: 0 auto 1rem;
-            border-radius: 22px;
-            background: rgba(0, 126, 255, 0.1);
-            color: #007EFF;
+            border-radius: 18px;
+            background: var(--green-50);
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
+            font-size: 1.6rem;
+            border: 1px solid var(--green-200);
         }
-        .sa-empty h4 { font-size: 1.1rem; font-weight: 800; color: var(--slate-800); margin-bottom: 0.5rem; }
-        .sa-empty p { color: var(--slate-500); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        body.dark-mode .sa-empty-icon { color: var(--primary-lt); }
+        .sa-empty h4 { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+        .sa-empty p { color: var(--text-secondary); font-size: 0.82rem; margin: 0 0 1.25rem; }
 
         /* ---- MODAL ---- */
         .sa-modal-backdrop {
@@ -602,7 +619,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         .sa-modal-backdrop.active { display: flex; }
 
         .sa-modal {
-            background: #fff;
+            background: var(--bg-card);
             border-radius: 18px;
             width: 100%;
             max-width: 600px;
@@ -617,22 +634,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
 
         .sa-modal-header {
-            padding: 1.25rem 1.4rem;
-            background: #007EFF;
+            padding: 1.15rem 1.25rem;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
         }
-        .sa-modal-header h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+        .sa-modal-header h3 { font-size: 0.95rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
         .sa-modal-close {
             background: rgba(255, 255, 255, 0.2);
             border: 1px solid rgba(255, 255, 255, 0.3);
@@ -647,77 +657,86 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         .sa-modal-close:hover { background: rgba(255, 255, 255, 0.3); }
 
-        .sa-modal-body { padding: 1.5rem 1.4rem; }
+        .sa-modal-body { padding: 1.25rem; }
         .sa-modal-footer {
-            padding: 1rem 1.4rem;
-            border-top: 1px solid var(--slate-200);
-            background: var(--slate-50);
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--slate-100);
             display: flex;
             justify-content: flex-end;
-            gap: 0.75rem;
+            gap: 0.65rem;
         }
 
         /* ---- FORM ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
+            gap: 1.1rem;
         }
         .form-field { display: flex; flex-direction: column; gap: 0.35rem; }
         .form-field.full { grid-column: 1 / -1; }
         .form-field label {
             font-size: 0.78rem;
             font-weight: 600;
-            color: var(--slate-700);
+            color: var(--text-primary);
             display: flex;
             align-items: center;
             gap: 0.3rem;
         }
         .form-field label i { color: var(--primary); font-size: 0.7rem; }
+        body.dark-mode .form-field label i { color: var(--primary-lt); }
         .form-field label .required { color: var(--red-500); }
+
         .form-input, .form-select, .form-textarea {
             width: 100%;
+            height: 42px;
             padding: 0 12px;
             border-radius: 10px;
-            border: 1px solid var(--slate-200);
-            background: var(--slate-50);
-            color: var(--slate-800);
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
             font-size: 0.85rem;
             font-family: inherit;
             outline: none;
             transition: all 0.2s ease;
         }
-        .form-input, .form-select { height: 42px; }
-        .form-textarea { min-height: 100px; padding: 10px 12px; resize: vertical; }
+        .form-textarea {
+            height: auto;
+            min-height: 100px;
+            padding: 10px 12px;
+            resize: vertical;
+        }
+        .form-input::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
         .form-input:focus, .form-select:focus, .form-textarea:focus {
-            background: #fff;
+            background: var(--input-bg-focus);
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(5, 71, 42, 0.12);
+        }
+        body.dark-mode .form-input:focus,
+        body.dark-mode .form-select:focus,
+        body.dark-mode .form-textarea:focus {
+            border-color: var(--primary-lt);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
         }
 
-        /* ---- FOOTER (fallback) ---- */
+        /* ---- FOOTER ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
-        .sa-footer-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 600;
-            color: var(--slate-800);
-        }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--text-primary); }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-lt); }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
@@ -726,7 +745,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         @media (max-width: 767.98px) {
             .sa-content { padding: 1rem; }
             .sa-page-header { flex-direction: column; align-items: flex-start; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
             .sa-stats-mini { grid-template-columns: 1fr; }
             .form-grid { grid-template-columns: 1fr; }
         }
@@ -736,18 +755,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
             .sa-modal-footer { flex-direction: column-reverse; }
             .sa-modal-footer .sa-btn { width: 100%; justify-content: center; }
             .sa-action-btn::after { display: none; }
+            .sa-page-header-actions .sa-btn { width: 100%; justify-content: center; }
         }
     </style>
 </head>
 <body>
 
-    <!-- SHARED SIDEBAR -->
     <?php require __DIR__ . '/../includes/super-admin-sidebar.php'; ?>
-
-    <!-- SHARED HEADER -->
     <?php require __DIR__ . '/../includes/super-admin-header.php'; ?>
 
-    <!-- MAIN -->
     <main class="sa-main">
         <div class="sa-content">
 
@@ -880,7 +896,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                     <button type="button"
                                             class="sa-action-btn delete"
                                             title="Delete"
-                                            onclick="deleteAnnouncement(<?= (int)$a['id'] ?>, '<?= e(addslashes($a['title'])) ?>')">
+                                            data-id="<?= (int)$a['id'] ?>"
+                                            data-title="<?= e($a['title']) ?>"
+                                            onclick="deleteAnnouncement(this.dataset.id, this.dataset.title)">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -901,7 +919,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </div>
             <?php endif; ?>
 
-            <!-- SHARED FOOTER -->
             <?php require __DIR__ . '/../includes/super-admin-footer.php'; ?>
 
         </div>
@@ -988,7 +1005,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     </form>
 
     <script>
-        // Sidebar toggle
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 document.body.classList.toggle('sidebar-open');
@@ -1053,12 +1069,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             }
         }
 
-        // Close modal on backdrop click
         document.getElementById('announcementModal').addEventListener('click', function(e) {
             if (e.target === this) closeAnnouncementModal();
         });
 
-        // Close on ESC
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closeAnnouncementModal();
         });

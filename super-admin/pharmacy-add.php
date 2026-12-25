@@ -1,7 +1,12 @@
 <?php
 // ================================================================
 // FILE: super-admin/pharmacy-add.php
-// Self-contained CSS — hakuna dependency ya super-admin.css
+// GREEN THEME (#05472A) + Trial 14 Days kwa Modules
+// ✅ Trial 14 days kwa kila module (pharmacy_modules.trial_ends_at)
+// ✅ Package required (trial option imeondolewa)
+// ✅ Subscription record inaundwa (status = pending)
+// ✅ billing_cycle inalingana moja kwa moja na plan
+// ✅ Dark mode support
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -25,6 +30,23 @@ $old = [
     'username'      => '',
 ];
 
+// Allowed billing cycles (sawa na subscription_plans.billing_cycle)
+$allowed_cycles = ['monthly', 'quarterly', 'semi_annual', 'annual'];
+
+$cycle_labels = [
+    'monthly'     => 'Monthly',
+    'quarterly'   => '3 Months',
+    'semi_annual' => '6 Months',
+    'annual'      => 'Annual',
+];
+
+$cycle_period_days = [
+    'monthly'     => 30,
+    'quarterly'   => 90,
+    'semi_annual' => 180,
+    'annual'      => 365,
+];
+
 // ── Fetch plans ────────────────────────────────────────────
 $plans = DB::all("
     SELECT id, plan_name, plan_code, billing_cycle, price, trial_days,
@@ -33,6 +55,27 @@ $plans = DB::all("
     WHERE is_active = 1
     ORDER BY price ASC
 ");
+
+// ── Helper: Generate unique pharmacy code ──────────────────
+function generate_pharmacy_code(): string {
+    $row = DB::one("
+        SELECT MAX(CAST(SUBSTRING(pharmacy_code, 7) AS UNSIGNED)) AS max_num
+        FROM pharmacies
+        WHERE pharmacy_code LIKE 'PHARM-%'
+    ");
+    $next = ((int)($row['max_num'] ?? 0)) + 1;
+
+    do {
+        $code = 'PHARM-' . str_pad((string)$next, 3, '0', STR_PAD_LEFT);
+        $exists = DB::one("SELECT id FROM pharmacies WHERE pharmacy_code = ?", [$code]);
+        if ($exists) {
+            $next++;
+            $code = null;
+        }
+    } while ($code === null);
+
+    return $code;
+}
 
 // ── Handle POST ────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -61,6 +104,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($old['phone'] === '')         $errors[] = 'Phone number is required.';
         if ($old['region'] === '')        $errors[] = 'Region is required.';
         if ($old['district'] === '')      $errors[] = 'District is required.';
+
+        // ✅ Package ni required (trial imeondolewa)
+        if ($old['plan_id'] <= 0) {
+            $errors[] = 'Please select a subscription package.';
+        }
 
         if ($old['username'] === '') {
             $errors[] = 'Username is required.';
@@ -95,28 +143,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user_email_exists) $errors[] = 'Email is already used by another user account.';
         }
 
+        // Validate plan
+        if (empty($errors)) {
+            $plan = DB::one("SELECT id FROM subscription_plans WHERE id = ? AND is_active = 1", [$old['plan_id']]);
+            if (!$plan) {
+                $errors[] = 'Selected package is not valid or is inactive.';
+            }
+        }
+
         // Insert
         if (empty($errors)) {
             try {
                 DB::conn()->beginTransaction();
 
-                $count = (int) (DB::one("SELECT COUNT(*) AS c FROM pharmacies")['c'] ?? 0);
-                $code  = 'PHARM-' . str_pad((string)($count + 1), 3, '0', STR_PAD_LEFT);
-                $trial_ends = date('Y-m-d H:i:s', strtotime('+14 days'));
-                $plan_id_val = $old['plan_id'] > 0 ? $old['plan_id'] : null;
+                $code = generate_pharmacy_code();
+                $plan_id_val = $old['plan_id'];
+
+                // Billing cycle → subscription period
+                $plan_data = DB::one("SELECT plan_name, price, billing_cycle, trial_days FROM subscription_plans WHERE id = ?", [$plan_id_val]);
+                $billing_cycle = $plan_data['billing_cycle'] ?? 'monthly';
+                if (!in_array($billing_cycle, $allowed_cycles, true)) $billing_cycle = 'monthly';
+
+                $period_days = $cycle_period_days[$billing_cycle] ?? 30;
+
+                $sub_starts = date('Y-m-d H:i:s');
+                $sub_ends   = date('Y-m-d H:i:s', strtotime('+' . $period_days . ' days'));
+
+                // ✅ Trial 14 days kwa modules (kila module ina trial yake)
+                $module_trial_days = (int)($plan_data['trial_days'] ?? 14);
+                if ($module_trial_days <= 0) $module_trial_days = 14;
+                $module_trial_ends = date('Y-m-d H:i:s', strtotime('+' . $module_trial_days . ' days'));
 
                 // 1. Insert pharmacy
+                // ✅ Status = trial (subscription ni pending — ita-activate baada ya Mark Paid)
+                // ✅ trial_ends_at = module trial end (pharmacy-level trial)
                 DB::run("
                     INSERT INTO pharmacies
                     (pharmacy_code, pharmacy_name, owner_name, email, phone, alt_phone, whatsapp,
-                     region, district, address, status, trial_ends_at, subscription_plan_id,
+                     region, district, address, status, subscription_starts_at, subscription_ends_at,
+                     trial_ends_at, subscription_plan_id, last_payment_at,
                      created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'trial', ?, ?, NOW(), NOW())
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'trial', ?, ?, ?, ?, NULL, NOW(), NOW())
                 ", [
                     $code, $old['pharmacy_name'], $old['owner_name'], $old['email'],
                     $old['phone'], $old['alt_phone'] ?: null, $old['whatsapp'] ?: null,
                     $old['region'], $old['district'], $old['address'] ?: null,
-                    $trial_ends, $plan_id_val,
+                    $sub_starts, $sub_ends,
+                    $module_trial_ends,
+                    $plan_id_val,
                 ]);
 
                 $pharmacy_id = (int) DB::lastId();
@@ -159,27 +233,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // 5. Assign owner to branch
                 DB::run("UPDATE users SET branch_id = ? WHERE id = ?", [$branch_id, $owner_user_id]);
 
-                // 6. Assign modules
+                // 6. Assign modules — Plan-based + Trial 14 days kwa kila module
                 $module_ids = [];
-                if ($plan_id_val) {
-                    $plan_modules = DB::all("SELECT module_id FROM plan_modules WHERE plan_id = ? AND is_enabled = 1", [$plan_id_val]);
-                    foreach ($plan_modules as $pm) $module_ids[] = (int)$pm['module_id'];
-                } else {
-                    $default_mods = DB::all("SELECT id FROM modules WHERE default_enabled = 1");
-                    foreach ($default_mods as $dm) $module_ids[] = (int)$dm['id'];
+                $plan_modules = DB::all(
+                    "SELECT module_id FROM plan_modules WHERE plan_id = ? AND is_enabled = 1",
+                    [$plan_id_val]
+                );
+                foreach ($plan_modules as $pm) {
+                    $module_ids[] = (int)$pm['module_id'];
                 }
 
+                // Fallback: kama plan haina modules, tumia modules zote
+                if (empty($module_ids)) {
+                    $all_mods = DB::all("SELECT id FROM modules ORDER BY sort_order ASC");
+                    foreach ($all_mods as $am) {
+                        $module_ids[] = (int)$am['id'];
+                    }
+                }
+
+                // ✅ Insert pharmacy_modules — na trial_ends_at
                 foreach ($module_ids as $mid) {
                     DB::run("
                         INSERT INTO pharmacy_modules
-                        (pharmacy_id, module_id, is_enabled, enabled_at, enabled_by, created_at, updated_at)
-                        VALUES (?, ?, 1, NOW(), ?, NOW(), NOW())
-                    ", [$pharmacy_id, $mid, (int)$current_user['id']]);
+                        (pharmacy_id, module_id, is_enabled, enabled_at, trial_ends_at, enabled_by, created_at, updated_at)
+                        VALUES (?, ?, 1, NOW(), ?, ?, NOW(), NOW())
+                    ", [$pharmacy_id, $mid, $module_trial_ends, (int)$current_user['id']]);
                 }
+
+                // 7. Create initial subscription record (pending)
+                // ✅ billing_cycle inalingana moja kwa moja na plan
+                $invoice = 'INV-' . date('Ymd') . '-' . str_pad((string)$pharmacy_id, 4, '0', STR_PAD_LEFT);
+
+                // Hakikisha invoice unique
+                $inv_exists = DB::one("SELECT id FROM subscriptions WHERE invoice_number = ?", [$invoice]);
+                if ($inv_exists) {
+                    $invoice .= '-' . substr(uniqid(), -4);
+                }
+
+                DB::run("
+                    INSERT INTO subscriptions
+                    (pharmacy_id, plan_id, invoice_number, billing_cycle, amount, status,
+                     period_start, period_end, paid_at, verified_by,
+                     created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, NULL, NULL, NOW(), NOW())
+                ", [
+                    $pharmacy_id, $plan_id_val, $invoice,
+                    $billing_cycle,
+                    (float)($plan_data['price'] ?? 0),
+                    $sub_starts, $sub_ends,
+                ]);
 
                 DB::conn()->commit();
 
-                $_SESSION['flash_success'] = "Pharmacy '{$old['pharmacy_name']}' added. Owner username: {$old['username']} (Code: {$code}).";
+                $_SESSION['flash_success'] = "Pharmacy '{$old['pharmacy_name']}' added (Code: {$code}). "
+                    . "Owner username: {$old['username']}. "
+                    . "Plan: " . ($plan_data['plan_name'] ?? 'Package') . " — subscription imeundwa kama PENDING. "
+                    . "Nenda kwenye Subscriptions kui-activate (Mark Paid). "
+                    . "Modules trial: {$module_trial_days} days.";
                 redirect(APP_URL . '/super-admin/pharmacies.php');
 
             } catch (Exception $e) {
@@ -200,7 +310,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($page_title) ?> — PharmacyPro SaaS</title>
 
-    <!-- FAVICON -->
     <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
     <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
 
@@ -209,31 +318,20 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-        /* ============================================================
-           SELF-CONTAINED CSS — Blue #007EFF
-           ============================================================ */
-
         :root {
-            --primary:    #007EFF;
-            --primary-dk: #0066CC;
-
-            --blue-50:    #EFF6FF;
-            --blue-100:   #DBEAFE;
-            --blue-200:   #BFDBFE;
-            --blue-300:   #93C5FD;
-            --blue-400:   #60A5FA;
-            --blue-500:   #3B82F6;
-            --blue-600:   #2563EB;
-            --blue-700:   #1D4ED8;
-            --blue-800:   #1E40AF;
-            --blue-900:   #1E3A8A;
-            --blue-950:   #172554;
+            --primary:    #05472A;
+            --primary-dk: #043D24;
+            --primary-lt: #10B981;
 
             --green-50:   #ECFDF5;
+            --green-100:  #D1FAE5;
             --green-200:  #A7F3D0;
+            --green-300:  #6EE7B7;
             --green-500:  #10B981;
             --green-600:  #059669;
             --green-700:  #047857;
+            --green-800:  #065F46;
+            --green-900:  #064E3B;
 
             --red-50:     #FEF2F2;
             --red-200:    #FECACA;
@@ -257,9 +355,47 @@ $current_page = basename($_SERVER['PHP_SELF']);
             --slate-800:  #1E293B;
             --slate-900:  #0F172A;
 
-            --sidebar-w: 270px;
-            --sidebar-w-collapsed: 80px;
+            --bg-body: #F8FAFC;
+            --bg-card: #ffffff;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --input-bg: #F8FAFC;
+            --input-bg-focus: #ffffff;
+
+            --sidebar-w: 280px;
+            --sidebar-w-collapsed: 76px;
             --header-h:  70px;
+        }
+
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --input-bg: #0F172A;
+            --input-bg-focus: #1E293B;
+
+            --slate-50: #0F172A;
+            --slate-100: #1E293B;
+            --slate-200: #334155;
+            --slate-300: #475569;
+            --slate-400: #94A3B8;
+            --slate-500: #CBD5E1;
+            --slate-600: #E2E8F0;
+            --slate-700: #F1F5F9;
+            --slate-800: #F8FAFC;
+            --slate-900: #ffffff;
+
+            --green-50: rgba(16, 185, 129, 0.15);
+            --green-100: rgba(16, 185, 129, 0.2);
+            --green-200: rgba(16, 185, 129, 0.3);
+            --red-50: rgba(239, 68, 68, 0.15);
+            --red-200: rgba(239, 68, 68, 0.3);
+            --amber-50: rgba(245, 158, 11, 0.15);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -267,72 +403,74 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slate-50);
+            background: var(--bg-body);
             background-image:
-                radial-gradient(at 0% 0%, rgba(0, 126, 255, 0.06) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--slate-700);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         a { text-decoration: none; }
         button { font-family: inherit; }
 
-        /* ---- MAIN ---- */
         .sa-main {
             margin-left: var(--sidebar-w);
             padding-top: var(--header-h);
             min-height: 100vh;
             transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
         body.sidebar-collapsed .sa-main { margin-left: var(--sidebar-w-collapsed); }
-
         @media (max-width: 991.98px) {
             .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.75rem;
+            padding: 1.5rem;
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
         }
 
-        /* ---- PAGE HEADER ---- */
         .sa-page-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
-
         .sa-page-header h1 {
-            font-size: 1.6rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--slate-800);
-            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.3rem;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+        .sa-page-header h1 i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        body.dark-mode .sa-page-header h1 i { color: var(--primary-lt); }
+        .sa-page-header p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin: 0;
         }
 
-        .sa-page-header h1 i { color: var(--primary); }
-        .sa-page-header p { color: var(--slate-500); font-size: 0.875rem; }
-
-        /* ---- BUTTONS ---- */
         .sa-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.7rem 1.15rem;
-            border-radius: 11px;
-            font-size: 0.88rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             border: none;
@@ -340,150 +478,183 @@ $current_page = basename($_SERVER['PHP_SELF']);
             transition: all 0.2s ease;
             white-space: nowrap;
         }
-
         .sa-btn-primary {
-            background: #007EFF;
+            background: #05472A;
             color: #fff;
-            box-shadow: 0 4px 14px -2px rgba(0, 126, 255, 0.55);
+            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.5);
         }
-        .sa-btn-primary:hover { background: #0066CC; transform: translateY(-2px); color: #fff; }
-
+        .sa-btn-primary:hover {
+            background: #043D24;
+            transform: translateY(-2px);
+            color: #fff;
+        }
         .sa-btn-ghost {
-            background: #fff;
-            color: var(--slate-700);
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
-        .sa-btn-ghost:hover { border-color: var(--blue-300); background: var(--blue-50); color: var(--primary-dk); }
+        .sa-btn-ghost:hover {
+            border-color: var(--green-300);
+            background: var(--green-50);
+            color: var(--green-700);
+        }
 
-        /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.9rem 1.1rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.9rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.15rem;
+            font-size: 0.85rem;
             font-weight: 500;
             display: flex;
             align-items: flex-start;
-            gap: 0.7rem;
+            gap: 0.65rem;
             line-height: 1.5;
         }
-        .sa-alert.error { background: var(--red-50); color: var(--red-600); border-left: 4px solid var(--red-500); }
+        .sa-alert.error {
+            background: var(--red-50);
+            color: var(--red-600);
+            border-left: 4px solid var(--red-500);
+        }
         .sa-alert ul { margin: 0; padding-left: 1.2rem; }
         .sa-alert li { margin-bottom: 0.25rem; }
         .sa-alert i { flex-shrink: 0; margin-top: 2px; }
 
-        /* ---- FORM CARD ---- */
         .sa-form-card {
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid var(--slate-200);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .sa-form-header {
-            padding: 1.25rem 1.4rem;
-            background: #007EFF;
+            padding: 1.1rem 1.25rem;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 100%);
             color: #fff;
             display: flex;
             align-items: center;
-            gap: 0.85rem;
+            gap: 0.75rem;
         }
-
         .sa-form-header.accent {
-            background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 100%);
+            background: linear-gradient(135deg, #064E3B 0%, #05472A 100%);
+        }
+        .sa-form-header.packages {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
         }
 
         .sa-form-header-icon {
-            width: 44px; height: 44px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
+        .sa-form-header h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 0;
+        }
+        .sa-form-header p {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin: 2px 0 0;
+        }
 
-        .sa-form-header h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0; }
-        .sa-form-header p { font-size: 0.78rem; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0; }
+        .sa-form-body { padding: 1.25rem 1.25rem; }
 
-        .sa-form-body { padding: 1.5rem 1.4rem; }
-
-        /* ---- FORM FIELDS ---- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1.25rem;
+            gap: 1.1rem;
         }
-
         .form-field {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: 0.35rem;
         }
-
         .form-field.full { grid-column: 1 / -1; }
 
         .form-field label {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
-            color: var(--slate-700);
+            color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
         }
-
-        .form-field label i { color: var(--primary); font-size: 0.75rem; }
-        .form-field label .required { color: var(--red-500); font-weight: 700; }
+        .form-field label i {
+            color: var(--primary);
+            font-size: 0.7rem;
+        }
+        body.dark-mode .form-field label i { color: var(--primary-lt); }
+        .form-field label .required {
+            color: var(--red-500);
+            font-weight: 700;
+        }
 
         .form-input,
         .form-select,
         .form-textarea {
             width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border-radius: 11px;
-            border: 1px solid var(--slate-200);
-            background: var(--slate-50);
-            color: var(--slate-800);
-            font-size: 0.88rem;
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.85rem;
             font-family: inherit;
             outline: none;
             transition: all 0.2s ease;
         }
-
         .form-textarea {
             height: auto;
-            min-height: 90px;
-            padding: 12px 14px;
+            min-height: 85px;
+            padding: 10px 12px;
             resize: vertical;
         }
-
-        .form-input::placeholder, .form-textarea::placeholder { color: var(--slate-400); }
-        .form-input:hover, .form-textarea:hover { border-color: var(--slate-300); }
-        .form-input:focus, .form-textarea:focus {
-            background: #fff;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.12);
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--text-muted);
         }
-
-        .form-help { font-size: 0.75rem; color: var(--slate-500); margin-top: 2px; }
+        .form-input:hover, .form-textarea:hover {
+            border-color: var(--slate-300);
+        }
+        .form-input:focus, .form-textarea:focus {
+            background: var(--input-bg-focus);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(5, 71, 42, 0.12);
+        }
+        body.dark-mode .form-input:focus,
+        body.dark-mode .form-textarea:focus {
+            border-color: var(--primary-lt);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+        }
+        .form-help {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
 
         /* Password field */
         .password-wrap { position: relative; }
-        .password-wrap .form-input { padding-right: 44px; }
+        .password-wrap .form-input { padding-right: 42px; }
         .password-toggle {
             position: absolute;
-            right: 8px;
+            right: 6px;
             top: 50%;
             transform: translateY(-50%);
             width: 32px; height: 32px;
             border: none;
             background: transparent;
-            color: var(--slate-500);
+            color: var(--text-secondary);
             cursor: pointer;
             border-radius: 8px;
             display: flex;
@@ -491,50 +662,52 @@ $current_page = basename($_SERVER['PHP_SELF']);
             justify-content: center;
             font-size: 0.85rem;
         }
-        .password-toggle:hover { color: var(--primary); background: var(--blue-50); }
+        .password-toggle:hover {
+            color: var(--primary);
+            background: var(--green-50);
+        }
 
-        /* ---- PLAN CARDS — 4 per row ---- */
+        /* Plan cards */
         .plan-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 0.85rem;
+            gap: 0.75rem;
             margin-top: 0.25rem;
         }
-
         .plan-card {
             position: relative;
             cursor: pointer;
             border-radius: 12px;
-            border: 2px solid var(--slate-200);
-            background: #fff;
-            padding: 1rem 0.75rem;
+            border: 2px solid var(--border-color);
+            background: var(--bg-card);
+            padding: 0.9rem 0.65rem;
             text-align: center;
             transition: all 0.2s ease;
         }
-
         .plan-card:hover {
             border-color: var(--primary);
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 126, 255, 0.1);
+            box-shadow: 0 8px 20px rgba(5, 71, 42, 0.1);
         }
-
         .plan-card.selected {
             border-color: var(--primary);
-            background: var(--blue-50);
-            box-shadow: 0 0 0 3px rgba(0, 126, 255, 0.15);
+            background: var(--green-50);
+            box-shadow: 0 0 0 3px rgba(5, 71, 42, 0.15);
         }
-
+        body.dark-mode .plan-card.selected {
+            border-color: var(--primary-lt);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
         .plan-card input {
             position: absolute;
             opacity: 0;
             pointer-events: none;
         }
-
         .plan-card-icon {
             width: 40px; height: 40px;
             margin: 0 auto 0.5rem;
             border-radius: 10px;
-            background: var(--blue-50);
+            background: var(--green-50);
             color: var(--primary);
             display: flex;
             align-items: center;
@@ -542,65 +715,90 @@ $current_page = basename($_SERVER['PHP_SELF']);
             font-size: 1rem;
             transition: all 0.2s ease;
         }
-
+        body.dark-mode .plan-card-icon { color: var(--primary-lt); }
         .plan-card.selected .plan-card-icon {
             background: var(--primary);
             color: #fff;
         }
-
+        body.dark-mode .plan-card.selected .plan-card-icon {
+            background: var(--primary-lt);
+            color: #fff;
+        }
         .plan-card-title {
             font-size: 0.8rem;
             font-weight: 700;
-            color: var(--slate-800);
+            color: var(--text-primary);
             margin-bottom: 0.25rem;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
         .plan-card-price {
             font-size: 0.92rem;
             font-weight: 800;
             color: var(--primary);
             margin-bottom: 0.15rem;
         }
-
+        body.dark-mode .plan-card-price { color: var(--primary-lt); }
         .plan-card-sub {
             font-size: 0.68rem;
-            color: var(--slate-500);
+            color: var(--text-secondary);
+        }
+        .plan-card-limits {
+            margin-top: 0.35rem;
+            padding-top: 0.35rem;
+            border-top: 1px dashed var(--border-color);
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .plan-card-limits span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        .plan-card-limits i {
+            color: var(--green-600);
+            font-size: 0.6rem;
         }
 
-        /* ---- FORM ACTIONS ---- */
         .form-actions {
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 0.75rem;
-            padding: 1.25rem 1.4rem;
-            border-top: 1px solid var(--slate-200);
-            background: var(--slate-50);
-            border-radius: 0 0 18px 18px;
+            gap: 0.65rem;
+            padding: 1.1rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--slate-100);
         }
 
-        /* ---- FOOTER (fallback) ---- */
         .sa-footer {
             margin-top: 2rem;
             padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--slate-200);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: var(--slate-500);
-            background: #fff;
+            color: var(--text-secondary);
+            background: var(--bg-card);
             border-radius: 18px;
         }
-        .sa-footer-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--slate-800); }
-        .sa-footer-brand i { color: #007EFF; }
+        .sa-footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .sa-footer-brand i { color: var(--primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--primary-lt); }
 
-        /* ---- RESPONSIVE ---- */
         @media (max-width: 991.98px) {
             .plan-grid { grid-template-columns: repeat(2, 1fr); }
         }
@@ -609,23 +807,19 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
         @media (max-width: 575.98px) {
             .sa-content { padding: 1rem; }
-            .sa-page-header h1 { font-size: 1.35rem; }
+            .sa-page-header h1 { font-size: 1.1rem; }
             .sa-page-header { flex-direction: column; align-items: flex-start; }
             .form-actions { flex-direction: column-reverse; }
             .form-actions .sa-btn { width: 100%; justify-content: center; }
-            .plan-grid { grid-template-columns: repeat(2, 1fr); }
+            .plan-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- SHARED SIDEBAR -->
     <?php require __DIR__ . '/../includes/super-admin-sidebar.php'; ?>
-
-    <!-- SHARED HEADER -->
     <?php require __DIR__ . '/../includes/super-admin-header.php'; ?>
 
-    <!-- MAIN -->
     <main class="sa-main">
         <div class="sa-content">
 
@@ -633,7 +827,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <div class="sa-page-header">
                 <div>
                     <h1><i class="fas fa-plus-circle"></i> Add Pharmacy</h1>
-                    <p>Register a new pharmacy + owner account.</p>
+                    <p>Register a new pharmacy + owner account + package.</p>
                 </div>
                 <a href="<?= APP_URL ?>/super-admin/pharmacies.php" class="sa-btn sa-btn-ghost">
                     <i class="fas fa-arrow-left"></i> Back to Pharmacies
@@ -838,52 +1032,59 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     </div>
                 </div>
 
-                <!-- CARD 3: Subscription Plan -->
+                <!-- CARD 3: Subscription Package (Required) -->
                 <div class="sa-form-card">
-                    <div class="sa-form-header">
+                    <div class="sa-form-header packages">
                         <div class="sa-form-header-icon"><i class="fas fa-box-open"></i></div>
                         <div>
-                            <h3>Subscription Plan</h3>
-                            <p>Choose a plan or leave empty for free trial.</p>
+                            <h3>Subscription Package</h3>
+                            <p>Select a package for the pharmacy. <strong>Required.</strong></p>
                         </div>
                     </div>
 
                     <div class="sa-form-body">
                         <div class="plan-grid">
-                            <!-- Trial option -->
-                            <label class="plan-card <?= empty($old['plan_id']) ? 'selected' : '' ?>">
-                                <input type="radio" name="plan_id" value=""
-                                       <?= empty($old['plan_id']) ? 'checked' : '' ?>>
-                                <div class="plan-card-body">
-                                    <div class="plan-card-icon"><i class="fas fa-gift"></i></div>
-                                    <div class="plan-card-title">Trial</div>
-                                    <div class="plan-card-price">Free</div>
-                                    <div class="plan-card-sub">14 days</div>
-                                </div>
-                            </label>
-
                             <?php foreach ($plans as $plan): ?>
                                 <label class="plan-card <?= $old['plan_id'] == $plan['id'] ? 'selected' : '' ?>">
                                     <input type="radio" name="plan_id" value="<?= (int)$plan['id'] ?>"
-                                           <?= $old['plan_id'] == $plan['id'] ? 'checked' : '' ?>>
+                                           <?= $old['plan_id'] == $plan['id'] ? 'checked' : '' ?>
+                                           required>
                                     <div class="plan-card-body">
                                         <div class="plan-card-icon"><i class="fas fa-box-open"></i></div>
                                         <div class="plan-card-title"><?= e($plan['plan_name']) ?></div>
                                         <div class="plan-card-price">TSh <?= number_format($plan['price']) ?></div>
-                                        <div class="plan-card-sub">/ <?= ucfirst($plan['billing_cycle']) ?></div>
+                                        <div class="plan-card-sub">/ <?= e($cycle_labels[$plan['billing_cycle']] ?? ucfirst($plan['billing_cycle'])) ?></div>
+                                        <div class="plan-card-limits">
+                                            <span><i class="fas fa-code-branch"></i> <?= $plan['max_branches'] >= 999 ? '∞' : $plan['max_branches'] ?> branches</span>
+                                            <span><i class="fas fa-users"></i> <?= $plan['max_employees'] >= 999 ? '∞' : $plan['max_employees'] ?> employees</span>
+                                        </div>
                                     </div>
                                 </label>
                             <?php endforeach; ?>
                         </div>
 
-                        <span class="form-help" style="margin-top:0.75rem;display:block;">Leave empty to start with a 14-day free trial.</span>
+                        <?php if (empty($plans)): ?>
+                            <div style="text-align:center;padding:1.5rem;color:var(--text-secondary);">
+                                <i class="fas fa-box-open" style="font-size:2rem;margin-bottom:0.5rem;display:block;"></i>
+                                <p style="margin:0;font-size:0.85rem;">No active packages available. Please create packages first.</p>
+                                <a href="<?= APP_URL ?>/super-admin/plans.php" class="sa-btn sa-btn-primary" style="margin-top:0.75rem;">
+                                    <i class="fas fa-plus"></i> Manage Packages
+                                </a>
+                            </div>
+                        <?php else: ?>
+                            <span class="form-help" style="margin-top:0.75rem;display:block;">
+                                <i class="fas fa-info-circle"></i>
+                                Pharmacy itaanza kama <strong>trial</strong>, subscription record itaundwa kama <strong>pending</strong>
+                                (ita-activate baada ya Mark Paid kwenye Subscriptions), na modules zitaanza na <strong>trial 14 days</strong>.
+                            </span>
+                        <?php endif; ?>
                     </div>
 
                     <div class="form-actions">
                         <a href="<?= APP_URL ?>/super-admin/pharmacies.php" class="sa-btn sa-btn-ghost">
                             <i class="fas fa-times"></i> Cancel
                         </a>
-                        <button type="submit" class="sa-btn sa-btn-primary">
+                        <button type="submit" class="sa-btn sa-btn-primary" <?= empty($plans) ? 'disabled' : '' ?>>
                             <i class="fas fa-save"></i> Save Pharmacy
                         </button>
                     </div>
@@ -891,14 +1092,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
             </form>
 
-            <!-- SHARED FOOTER -->
             <?php require __DIR__ . '/../includes/super-admin-footer.php'; ?>
 
         </div>
     </main>
 
     <script>
-        // Sidebar toggle
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 document.body.classList.toggle('sidebar-open');
@@ -921,7 +1120,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
             }
         });
 
-        // Plan cards
         document.querySelectorAll('.plan-card').forEach(card => {
             card.addEventListener('click', () => {
                 document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
@@ -929,7 +1127,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
             });
         });
 
-        // Toggle password
         function togglePwd(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);

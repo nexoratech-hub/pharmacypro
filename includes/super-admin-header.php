@@ -1,8 +1,10 @@
 <?php
 // ================================================================
 // FILE: includes/super-admin-header.php
-// Super Admin Header — Blue Search Bar + Profile Picture
-// Inahitaji: $page_title, $super_admin_name, $current_user
+// Super Admin Header — Green accents + Search label + DARK MODE
+// ✅ Green #05472A accents
+// ✅ Search bar ina label
+// ✅ Dark mode toggle icon (moon ↔ sun)
 // ================================================================
 
 if (!isset($profile_pic)) {
@@ -13,13 +15,73 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
 ?>
 
 <style>
+    :root {
+        /* Green theme */
+        --pp-green: #05472A;
+        --pp-green-bright: #10B981;
+        --pp-green-light: #A7F3D0;
+        --pp-green-50: #ECFDF5;
+        --pp-green-100: #D1FAE5;
+
+        --pp-red: #E60000;
+        --header-height: 70px;
+
+        /* Dark mode vars (light default) */
+        --header-bg: rgba(255, 255, 255, 0.92);
+        --header-border: #E2E8F0;
+        --header-text: #1E293B;
+        --header-text-muted: #64748B;
+        --header-btn-bg: #F1F5F9;
+        --header-btn-border: #E2E8F0;
+        --header-btn-color: #475569;
+        --search-bg: #fff;
+        --search-border: #E2E8F0;
+        --search-text: #334155;
+        --search-placeholder: #64748B;
+        --panel-bg: #fff;
+        --panel-border: #E2E8F0;
+        --panel-hover: #ECFDF5;
+        --panel-text: #1E293B;
+        --panel-text-muted: #64748B;
+        --clock-bg-1: #ECFDF5;
+        --clock-bg-2: #F0FDF4;
+        --clock-border: #D1FAE5;
+        --clock-text: #05472A;
+        --clock-date: #64748B;
+    }
+
+    /* DARK MODE */
+    body.dark-mode {
+        --header-bg: rgba(15, 23, 42, 0.92);
+        --header-border: #1E293B;
+        --header-text: #F1F5F9;
+        --header-text-muted: #94A3B8;
+        --header-btn-bg: #1E293B;
+        --header-btn-border: #334155;
+        --header-btn-color: #CBD5E1;
+        --search-bg: #1E293B;
+        --search-border: #334155;
+        --search-text: #E2E8F0;
+        --search-placeholder: #94A3B8;
+        --panel-bg: #1E293B;
+        --panel-border: #334155;
+        --panel-hover: rgba(16, 185, 129, 0.15);
+        --panel-text: #F1F5F9;
+        --panel-text-muted: #94A3B8;
+        --clock-bg-1: rgba(16, 185, 129, 0.15);
+        --clock-bg-2: rgba(16, 185, 129, 0.05);
+        --clock-border: rgba(16, 185, 129, 0.3);
+        --clock-text: #6EE7B7;
+        --clock-date: #94A3B8;
+    }
+
     .sa-header {
         position: fixed;
         top: 0;
-        left: 270px;
+        left: 280px;
         right: 0;
-        height: 70px;
-        background: rgba(255, 255, 255, 0.88);
+        height: var(--header-height);
+        background: var(--header-bg);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         display: flex;
@@ -27,27 +89,29 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         justify-content: space-between;
         padding: 0 1.5rem;
         z-index: 999;
-        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                    background 0.3s ease,
+                    border-color 0.3s ease;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 20px rgba(15, 23, 42, 0.04);
-        border-bottom: 1px solid #E2E8F0;
+        border-bottom: 1px solid var(--header-border);
     }
 
-    body.sidebar-collapsed .sa-header { left: 80px; }
+    body.sidebar-collapsed .sa-header { left: 76px; }
 
     .sa-header-left {
         display: flex;
         align-items: center;
         gap: 1rem;
-        flex: 1;
+        flex: 0 0 auto;
         min-width: 0;
     }
 
     .sa-toggle-btn {
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
         width: 40px; height: 40px;
         border-radius: 11px;
-        color: #334155;
+        color: var(--header-btn-color);
         font-size: 1.05rem;
         cursor: pointer;
         display: flex;
@@ -57,99 +121,161 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         flex-shrink: 0;
     }
     .sa-toggle-btn:hover {
-        background: #EFF6FF;
-        color: #0066CC;
-        border-color: #BFDBFE;
+        background: var(--pp-green-50);
+        color: var(--pp-green);
+        border-color: var(--pp-green-light);
+    }
+    body.dark-mode .sa-toggle-btn:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+        border-color: rgba(16, 185, 129, 0.3);
     }
 
     .sa-page-title {
-        font-size: 1.12rem;
+        font-size: 1.08rem;
         font-weight: 700;
-        color: #1E293B;
+        color: var(--header-text);
         margin: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-    .sa-page-title small {
-        display: block;
-        font-size: 0.74rem;
-        color: #64748B;
-        margin-top: 2px;
-        font-weight: 500;
+        transition: color 0.3s ease;
     }
 
     /* ============================================================
-       GLOBAL SEARCH — BLUE (kama sidebar #007EFF)
+       LIVE CLOCK — GREEN ACCENT
+       ============================================================ */
+    .sa-clock {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.45rem 0.9rem;
+        background: linear-gradient(135deg, var(--clock-bg-1), var(--clock-bg-2));
+        border: 1px solid var(--clock-border);
+        border-radius: 12px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(5, 71, 42, 0.08);
+        transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .sa-clock-icon {
+        width: 32px; height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--pp-green), var(--pp-green-bright));
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        box-shadow: 0 3px 8px rgba(5, 71, 42, 0.35);
+        flex-shrink: 0;
+    }
+
+    .sa-clock-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    .sa-clock-time {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--clock-text);
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        transition: color 0.3s ease;
+    }
+
+    .sa-clock-date {
+        font-size: 0.66rem;
+        font-weight: 600;
+        color: var(--clock-date);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        transition: color 0.3s ease;
+    }
+
+    /* ============================================================
+       GLOBAL SEARCH — GREEN + LABEL
        ============================================================ */
     .sa-global-search {
         position: relative;
-        flex: 1;
-        max-width: 480px;
-        margin: 0 1rem;
+        flex: 0 1 300px;
+        max-width: 320px;
+        min-width: 180px;
+        margin: 0 0.75rem;
     }
 
     .sa-search-trigger {
         display: flex;
         align-items: center;
-        gap: 0.7rem;
+        gap: 0.55rem;
         width: 100%;
-        height: 44px;
-        padding: 0 6px 0 16px;
-        background: #007EFF;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 12px;
-        color: #fff;
-        font-size: 0.88rem;
+        height: 40px;
+        padding: 0 6px 0 12px;
+        background: var(--search-bg);
+        border: 1.5px solid var(--search-border);
+        border-radius: 10px;
+        color: var(--search-placeholder);
+        font-size: 0.82rem;
         font-family: inherit;
         cursor: pointer;
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                    background 0.3s ease,
+                    border-color 0.3s ease;
         text-align: left;
-        box-shadow:
-            0 4px 12px -2px rgba(0, 126, 255, 0.4),
-            inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
+
     .sa-search-trigger:hover {
-        background: #0066CC;
+        background: var(--search-bg);
+        border-color: var(--pp-green-bright);
+        box-shadow: 0 4px 14px -2px rgba(5, 71, 42, 0.15);
         transform: translateY(-1px);
-        box-shadow:
-            0 6px 18px -2px rgba(0, 126, 255, 0.55),
-            inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .sa-search-trigger:active {
-        transform: translateY(0);
-        box-shadow: 0 2px 8px -2px rgba(0, 126, 255, 0.4);
+
+    .sa-search-trigger:focus-visible {
+        outline: none;
+        border-color: var(--pp-green);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+    }
+
+    .sa-search-trigger .search-leading-icon {
+        color: var(--pp-green);
+        font-size: 0.85rem;
+        flex-shrink: 0;
     }
 
     .sa-search-trigger .placeholder {
         flex: 1;
-        color: rgba(255, 255, 255, 0.9);
-        font-weight: 500;
+        color: var(--search-text);
+        font-weight: 600;
+        font-size: 0.82rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        transition: color 0.3s ease;
     }
 
-    /* Search button (kulia) — ICON MOJA TU */
     .sa-search-trigger .search-btn-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        background: rgba(255, 255, 255, 0.22);
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--pp-green), var(--pp-green-bright));
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
         transition: all 0.2s ease;
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 3px 10px rgba(5, 71, 42, 0.35);
     }
     .sa-search-trigger:hover .search-btn-icon {
-        background: rgba(255, 255, 255, 0.35);
-        transform: scale(1.05);
+        transform: scale(1.08);
+        box-shadow: 0 4px 14px rgba(5, 71, 42, 0.5);
     }
     .sa-search-trigger .search-btn-icon i {
         color: #fff;
-        font-size: 0.85rem;
+        font-size: 0.72rem;
     }
 
     /* Search panel */
@@ -158,15 +284,16 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         top: calc(100% + 8px);
         left: 0;
         right: 0;
-        background: #fff;
+        background: var(--panel-bg);
         border-radius: 14px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid var(--panel-border);
         box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.03);
         max-height: 500px;
         overflow: hidden;
         display: none;
         z-index: 2000;
         animation: searchPanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: background 0.3s ease, border-color 0.3s ease;
     }
     .sa-search-panel.active { display: block; }
 
@@ -178,7 +305,7 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
     .sa-search-input-wrap {
         position: relative;
         padding: 0.85rem;
-        border-bottom: 1px solid #F1F5F9;
+        border-bottom: 1px solid var(--header-border);
     }
 
     .sa-search-input {
@@ -186,22 +313,22 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         height: 44px;
         padding: 0 44px 0 40px;
         border-radius: 11px;
-        border: 2px solid #007EFF;
-        background: #fff;
-        color: #1E293B;
+        border: 2px solid var(--pp-green-bright);
+        background: var(--search-bg);
+        color: var(--search-text);
         font-size: 0.9rem;
         font-family: inherit;
         outline: none;
-        box-shadow: 0 0 0 4px rgba(0, 126, 255, 0.1);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
     }
-    .sa-search-input::placeholder { color: #94A3B8; }
+    .sa-search-input::placeholder { color: var(--search-placeholder); }
 
     .sa-search-input-icon {
         position: absolute;
         left: 1.6rem;
         top: 50%;
         transform: translateY(-50%);
-        color: #007EFF;
+        color: var(--pp-green);
         font-size: 0.95rem;
         pointer-events: none;
     }
@@ -211,7 +338,7 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         right: 1.6rem;
         top: 50%;
         transform: translateY(-50%);
-        color: #007EFF;
+        color: var(--pp-green);
         font-size: 0.85rem;
         display: none;
     }
@@ -232,13 +359,13 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #64748B;
+        color: var(--panel-text-muted);
         padding: 0.5rem 0.75rem 0.35rem;
         display: flex;
         align-items: center;
         gap: 0.4rem;
     }
-    .sa-search-section-title i { color: #007EFF; font-size: 0.72rem; }
+    .sa-search-section-title i { color: var(--pp-green); font-size: 0.72rem; }
 
     .sa-search-result {
         display: flex;
@@ -247,12 +374,12 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         padding: 0.65rem 0.75rem;
         border-radius: 9px;
         text-decoration: none;
-        color: #334155;
+        color: var(--panel-text);
         transition: all 0.15s ease;
         cursor: pointer;
     }
     .sa-search-result:hover, .sa-search-result.active {
-        background: #EFF6FF;
+        background: var(--panel-hover);
     }
 
     .sa-search-result-icon {
@@ -264,25 +391,38 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         font-size: 0.9rem;
         flex-shrink: 0;
     }
-    .sa-search-result-icon.pharmacy     { background: rgba(0, 126, 255, 0.1); color: #007EFF; }
-    .sa-search-result-icon.plan         { background: #ECFDF5; color: #059669; }
+    .sa-search-result-icon.pharmacy     { background: rgba(5, 71, 42, 0.1); color: var(--pp-green); }
+    .sa-search-result-icon.plan         { background: var(--pp-green-50); color: var(--pp-green-bright); }
     .sa-search-result-icon.subscription { background: #FFFBEB; color: #D97706; }
     .sa-search-result-icon.ticket       { background: #FEF2F2; color: #DC2626; }
     .sa-search-result-icon.user         { background: #F5F3FF; color: #7C3AED; }
     .sa-search-result-icon.page         { background: #F1F5F9; color: #475569; }
 
+    body.dark-mode .sa-search-result-icon.page {
+        background: #334155;
+        color: #CBD5E1;
+    }
+    body.dark-mode .sa-search-result-icon.pharmacy {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+    }
+    body.dark-mode .sa-search-result-icon.plan {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+    }
+
     .sa-search-result-body { flex: 1; min-width: 0; }
     .sa-search-result-title {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #1E293B;
+        color: var(--panel-text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .sa-search-result-subtitle {
         font-size: 0.72rem;
-        color: #64748B;
+        color: var(--panel-text-muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -300,7 +440,7 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
     .sa-search-empty {
         padding: 2rem 1rem;
         text-align: center;
-        color: #64748B;
+        color: var(--panel-text-muted);
     }
     .sa-search-empty i {
         font-size: 2rem;
@@ -312,9 +452,9 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
 
     .sa-search-hint {
         padding: 0.5rem 0.75rem;
-        border-top: 1px solid #F1F5F9;
+        border-top: 1px solid var(--header-border);
         font-size: 0.7rem;
-        color: #94A3B8;
+        color: var(--panel-text-muted);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -322,8 +462,8 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
     .sa-search-hint kbd {
         display: inline-block;
         padding: 1px 5px;
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
         border-radius: 4px;
         font-size: 0.65rem;
         font-family: monospace;
@@ -342,30 +482,35 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         position: relative;
         width: 42px; height: 42px;
         border-radius: 12px;
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
-        color: #475569;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
+        color: var(--header-btn-color);
         font-size: 0.95rem;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: all 0.2s ease, background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
     .sa-header-btn:hover {
-        background: #EFF6FF;
-        color: #0066CC;
-        border-color: #BFDBFE;
+        background: var(--pp-green-50);
+        color: var(--pp-green);
+        border-color: var(--pp-green-light);
+    }
+    body.dark-mode .sa-header-btn:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+        border-color: rgba(16, 185, 129, 0.3);
     }
 
     .sa-header-btn .sa-dot {
         position: absolute;
         top: 8px; right: 10px;
         width: 8px; height: 8px;
-        background: #EF4444;
+        background: var(--pp-red);
         border-radius: 50%;
-        border: 2px solid #fff;
+        border: 2px solid var(--header-bg);
         animation: pulseDot 2s infinite;
     }
     @keyframes pulseDot {
@@ -376,44 +521,115 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
     .sa-header-divider {
         width: 1px;
         height: 28px;
-        background: #E2E8F0;
+        background: var(--header-border);
+        transition: background 0.3s ease;
     }
 
-    /* ---- User with profile picture ---- */
-    .sa-header-user {
+    /* ============================================================
+       DARK MODE TOGGLE — MOON / SUN
+       ============================================================ */
+    .sa-dark-toggle {
+        position: relative;
+        width: 42px; height: 42px;
+        border-radius: 12px;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
+        color: var(--header-btn-color);
+        font-size: 0.95rem;
+        cursor: pointer;
         display: flex;
         align-items: center;
-        gap: 0.55rem;
-        padding: 0.3rem 0.75rem 0.3rem 0.3rem;
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        text-decoration: none;
-        transition: all 0.2s ease;
+        justify-content: center;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+        overflow: hidden;
     }
-    .sa-header-user:hover {
-        background: #EFF6FF;
-        border-color: #BFDBFE;
+    .sa-dark-toggle:hover {
+        background: var(--pp-green-50);
+        color: var(--pp-green);
+        border-color: var(--pp-green-light);
+        transform: rotate(15deg);
+    }
+    body.dark-mode .sa-dark-toggle:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+        border-color: rgba(16, 185, 129, 0.3);
     }
 
-    .sa-header-user .sa-user-avatar {
-        width: 36px;
-        height: 36px;
+    .sa-dark-toggle .icon-sun,
+    .sa-dark-toggle .icon-moon {
+        position: absolute;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Light mode: moon inaonekana */
+    .sa-dark-toggle .icon-moon {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+    .sa-dark-toggle .icon-sun {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.5);
+    }
+
+    /* Dark mode: sun inaonekana */
+    body.dark-mode .sa-dark-toggle .icon-moon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+    }
+    body.dark-mode .sa-dark-toggle .icon-sun {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+        color: #FBBF24;
+    }
+
+    /* ============================================================
+       PROFILE AVATAR — GREEN
+       ============================================================ */
+    .sa-profile-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
-        background: #007EFF;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .sa-profile-link:hover {
+        transform: scale(1.05);
+    }
+
+    .sa-profile-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--pp-green), var(--pp-green-bright));
         color: #fff;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        font-size: 0.8rem;
-        box-shadow: 0 2px 8px rgba(0, 126, 255, 0.4);
+        font-size: 0.9rem;
         overflow: hidden;
-        flex-shrink: 0;
-        border: 2px solid #fff;
-        padding: 0;
+        border: 2.5px solid #fff;
+        box-shadow: 0 0 0 2px var(--pp-green-bright),
+                    0 4px 12px rgba(5, 71, 42, 0.35);
+        transition: box-shadow 0.2s ease;
     }
-    .sa-header-user .sa-user-avatar img {
+    body.dark-mode .sa-profile-avatar {
+        border-color: #1E293B;
+    }
+
+    .sa-profile-link:hover .sa-profile-avatar {
+        box-shadow: 0 0 0 2px var(--pp-green),
+                    0 6px 18px rgba(5, 71, 42, 0.45);
+    }
+
+    .sa-profile-avatar img {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -421,31 +637,45 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         border-radius: 50%;
     }
 
-    .sa-header-user span {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #334155;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 140px;
+    .sa-profile-link::after {
+        content: '';
+        position: absolute;
+        bottom: 1px;
+        right: 1px;
+        width: 11px;
+        height: 11px;
+        background: var(--pp-green-bright);
+        border: 2px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+    body.dark-mode .sa-profile-link::after {
+        border-color: #1E293B;
     }
 
     /* Mobile */
+    @media (max-width: 1199.98px) {
+        .sa-clock-date { display: none; }
+        .sa-clock { padding: 0.45rem 0.6rem; }
+        .sa-global-search { flex: 0 1 220px; max-width: 220px; }
+    }
     @media (max-width: 991.98px) {
         .sa-header { left: 0 !important; }
         .sa-global-search { display: none; }
     }
     @media (max-width: 767.98px) {
-        .sa-page-title small { display: none; }
-        .sa-header-user span { display: none; }
+        .sa-clock-text { display: none; }
     }
     @media (max-width: 575.98px) {
         .sa-header { padding: 0 0.85rem; }
         .sa-header-right { gap: 0.35rem; }
         .sa-header-btn { width: 38px; height: 38px; font-size: 0.85rem; }
+        .sa-dark-toggle { width: 38px; height: 38px; font-size: 0.85rem; }
         .sa-header-divider { display: none; }
-        .sa-page-title { font-size: 1rem; }
+        .sa-page-title { font-size: 0.95rem; }
+        .sa-clock { display: none; }
+        .sa-profile-link,
+        .sa-profile-avatar { width: 38px; height: 38px; }
     }
 </style>
 
@@ -454,20 +684,16 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         <button class="sa-toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
             <i class="fas fa-bars"></i>
         </button>
-        <div style="min-width:0;">
-            <h2 class="sa-page-title">
-                <?= e($page_title) ?>
-                <small>Welcome, <?= e($super_admin_name) ?> 👑</small>
-            </h2>
-        </div>
+        <h2 class="sa-page-title"><?= e($page_title) ?></h2>
     </div>
 
-    <!-- GLOBAL SEARCH — BLUE (icon moja tu kwenye button) -->
+    <!-- GLOBAL SEARCH — GREEN + LABEL -->
     <div class="sa-global-search">
         <button type="button" class="sa-search-trigger" onclick="openGlobalSearch()">
+            <i class="fas fa-magnifying-glass search-leading-icon"></i>
             <span class="placeholder">Search pharmacies, plans, tickets...</span>
             <span class="search-btn-icon">
-                <i class="fas fa-magnifying-glass"></i>
+                <i class="fas fa-arrow-right"></i>
             </span>
         </button>
 
@@ -481,9 +707,7 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
                        autocomplete="off">
                 <i class="fas fa-circle-notch fa-spin sa-search-spinner" id="globalSearchSpinner"></i>
             </div>
-            <div class="sa-search-results" id="globalSearchResults">
-                <!-- Filled by JS -->
-            </div>
+            <div class="sa-search-results" id="globalSearchResults"></div>
             <div class="sa-search-hint">
                 <span><kbd>↑</kbd><kbd>↓</kbd> navigate &nbsp; <kbd>↵</kbd> open &nbsp; <kbd>esc</kbd> close</span>
                 <span id="searchResultCount"></span>
@@ -492,23 +716,45 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
     </div>
 
     <div class="sa-header-right">
+
+        <!-- LIVE CLOCK -->
+        <div class="sa-clock" title="Current time and date">
+            <div class="sa-clock-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="sa-clock-text">
+                <span class="sa-clock-time" id="saClockTime">--:--:--</span>
+                <span class="sa-clock-date" id="saClockDate">--</span>
+            </div>
+        </div>
+
+        <!-- DARK MODE TOGGLE -->
+        <button class="sa-dark-toggle" id="darkModeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <i class="fas fa-moon icon-moon"></i>
+            <i class="fas fa-sun icon-sun"></i>
+        </button>
+
+        <!-- NOTIFICATIONS -->
         <button class="sa-header-btn" title="Notifications">
             <i class="fas fa-bell"></i>
             <span class="sa-dot"></span>
         </button>
         <div class="sa-header-divider"></div>
 
-        <a href="<?= APP_URL ?>/super-admin/settings.php" class="sa-header-user" title="My Profile">
-            <div class="sa-user-avatar">
+        <!-- PROFILE -->
+        <a href="<?= APP_URL ?>/super-admin/profile.php"
+           class="sa-profile-link"
+           title="My Profile — <?= e($super_admin_name) ?>">
+            <div class="sa-profile-avatar">
                 <?php if (!empty($profile_pic) && file_exists(__DIR__ . '/../' . $profile_pic)): ?>
                     <img src="<?= APP_URL ?>/<?= e($profile_pic) ?>?v=<?= time() ?>" alt="<?= e($super_admin_name) ?>">
                 <?php else: ?>
                     <?= $user_initial ?>
                 <?php endif; ?>
             </div>
-            <span><?= e($super_admin_name) ?></span>
         </a>
 
+        <!-- LOGOUT -->
         <a href="<?= APP_URL ?>/auth/logout.php" class="sa-header-btn" title="Logout">
             <i class="fas fa-sign-out-alt"></i>
         </a>
@@ -516,6 +762,58 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
 </header>
 
 <script>
+// ============================================================
+// DARK MODE TOGGLE
+// ============================================================
+(function() {
+    const toggle = document.getElementById('darkModeToggle');
+    if (!toggle) return;
+
+    // Load saved preference
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark-mode');
+    }
+
+    toggle.addEventListener('click', function() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+    });
+})();
+
+// ============================================================
+// LIVE CLOCK & DATE
+// ============================================================
+(function () {
+    const timeEl = document.getElementById('saClockTime');
+    const dateEl = document.getElementById('saClockDate');
+    if (!timeEl || !dateEl) return;
+
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function updateClock() {
+        const now = new Date();
+        let h = now.getHours();
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        const hh = String(h).padStart(2, '0');
+
+        timeEl.textContent = `${hh}:${m}:${s} ${ampm}`;
+
+        const dayName = days[now.getDay()];
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = months[now.getMonth()];
+        const year = now.getFullYear();
+        dateEl.textContent = `${dayName}, ${day} ${month} ${year}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+})();
+
 // ============================================================
 // GLOBAL SEARCH JS
 // ============================================================
@@ -563,15 +861,10 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
     document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
-            if (panel.classList.contains('active')) {
-                closeSearch();
-            } else {
-                openSearch();
-            }
+            if (panel.classList.contains('active')) closeSearch();
+            else openSearch();
         }
-        if (e.key === 'Escape') {
-            closeSearch();
-        }
+        if (e.key === 'Escape') closeSearch();
     });
 
     document.addEventListener('click', function (e) {
@@ -646,7 +939,6 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
 
     function renderServerResults(data, query) {
         const sections = [];
-
         if (data.pharmacies && data.pharmacies.length) {
             sections.push(renderSection('Pharmacies', 'fa-hospital', 'pharmacy', data.pharmacies, '<?= APP_URL ?>/super-admin/pharmacy-view.php?id=', 'pharmacy_name', 'pharmacy_code', query));
         }
@@ -659,24 +951,16 @@ $user_initial = strtoupper(substr($super_admin_name, 0, 1));
         if (data.users && data.users.length) {
             sections.push(renderSection('Users', 'fa-user', 'user', data.users, '<?= APP_URL ?>/super-admin/users.php?id=', 'full_name', 'email', query));
         }
-
         const pageMatches = quickLinks.filter(l => l.title.toLowerCase().includes(query));
         if (pageMatches.length) {
             sections.push(renderSection('Pages', 'fa-bolt', 'page', pageMatches, '', 'title', 'subtitle', query));
         }
-
         if (sections.length === 0) {
-            results.innerHTML = `
-                <div class="sa-search-empty">
-                    <i class="fas fa-search"></i>
-                    <p>No results for "<strong>${escapeHtml(query)}</strong>"</p>
-                </div>
-            `;
+            results.innerHTML = `<div class="sa-search-empty"><i class="fas fa-search"></i><p>No results for "<strong>${escapeHtml(query)}</strong>"</p></div>`;
             currentItems = [];
             countEl.textContent = '0 results';
             return;
         }
-
         results.innerHTML = sections.join('');
         currentItems = Array.from(results.querySelectorAll('.sa-search-result'));
         countEl.textContent = currentItems.length + ' results';
