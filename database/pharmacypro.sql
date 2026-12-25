@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 25, 2026 at 09:42 PM
+-- Generation Time: Dec 25, 2026 at 10:23 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -282,7 +282,7 @@ CREATE TABLE `pharmacies` (
 
 INSERT INTO `pharmacies` (`id`, `pharmacy_code`, `pharmacy_name`, `owner_name`, `email`, `phone`, `alt_phone`, `whatsapp`, `website`, `region`, `district`, `address`, `logo`, `status`, `trial_ends_at`, `subscription_plan_id`, `subscription_starts_at`, `subscription_ends_at`, `last_payment_at`, `total_paid`, `is_verified`, `created_at`, `updated_at`) VALUES
 (2, 'PHARM-002', 'mkombozi', 'JOHN MITOMING', 'johnmitoming@gmail.com', '0717672982', NULL, NULL, NULL, 'Rukwa', 'Sumbawanga Mjini', 'Rukwa\r\nMtakumbuka', 'storage/uploads/logos/logo_2_1797427264.png', 'trial', '2026-12-30 15:22:17', 1, NULL, NULL, NULL, 0.00, 0, '2026-12-16 12:22:17', '2026-12-25 20:23:12'),
-(5, 'PHARM-003', 'myula', 'JACKSON MYULA', 'jacksonmyula773@gmail.com', '+255623693303', NULL, NULL, NULL, 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 'trial', '2027-01-08 17:03:00', 5, NULL, NULL, NULL, 0.00, 0, '2026-12-25 14:03:00', '2026-12-25 20:29:31');
+(5, 'PHARM-003', 'myula', 'JACKSON MYULA', 'jacksonmyula773@gmail.com', '+255623693303', NULL, NULL, NULL, 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 'trial', '2027-01-08 17:03:00', 5, NULL, NULL, NULL, 0.00, 0, '2026-12-25 14:03:00', '2026-12-25 20:48:57');
 
 -- --------------------------------------------------------
 
@@ -791,7 +791,7 @@ CREATE TABLE `subscriptions` (
   `pharmacy_id` int(10) UNSIGNED NOT NULL,
   `plan_id` int(10) UNSIGNED NOT NULL,
   `invoice_number` varchar(100) NOT NULL,
-  `billing_cycle` enum('monthly','annual') NOT NULL,
+  `billing_cycle` enum('monthly','quarterly','semi_annual','annual') NOT NULL DEFAULT 'monthly',
   `amount` decimal(12,2) NOT NULL,
   `status` enum('pending','paid','failed','cancelled','refunded') NOT NULL DEFAULT 'pending',
   `payment_method` enum('mobile_money','bank_transfer','cash','manual') DEFAULT NULL,
@@ -804,6 +804,13 @@ CREATE TABLE `subscriptions` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `subscriptions`
+--
+
+INSERT INTO `subscriptions` (`id`, `pharmacy_id`, `plan_id`, `invoice_number`, `billing_cycle`, `amount`, `status`, `payment_method`, `payment_reference`, `period_start`, `period_end`, `paid_at`, `verified_by`, `notes`, `created_at`, `updated_at`) VALUES
+(1, 5, 5, 'INV-20261226-0005', 'monthly', 120000.00, 'pending', NULL, NULL, '2026-12-26 00:06:46', '2027-01-25 00:06:46', NULL, NULL, NULL, '2026-12-25 21:06:46', '2026-12-25 21:06:46');
 
 -- --------------------------------------------------------
 
@@ -1235,7 +1242,7 @@ ALTER TABLE `sale_items`
 -- AUTO_INCREMENT for table `subscriptions`
 --
 ALTER TABLE `subscriptions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `subscription_plans`
