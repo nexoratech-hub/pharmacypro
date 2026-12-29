@@ -1,11 +1,14 @@
 <?php
 // ================================================================
 // FILE: auth/register.php
-// GREEN THEME (#05472A)
-// ✅ Self-registration ya pharmacy
-// ✅ Subscription inaundwa kama PENDING
-// ✅ Pharmacy inaanza kama TRIAL (trial_ends_at = now + plan.trial_days)
-// ✅ Plan cards vertical — Name, Cycle, Trial, Price
+// REDESIGNED — Better graphics, sectioned form, step indicator
+// ✅ Trial = 14 days (forced, consistent)
+// ✅ Sectioned form (Pharmacy / Owner / Package)
+// ✅ Step indicator
+// ✅ Better plan cards (gradient, badge, icon)
+// ✅ Better submit button (gradient, hover, loading)
+// ✅ Trust badges
+// ✅ DARK MODE SUPPORT — toggle button + CSS vars + localStorage
 // ================================================================
 
 require_once __DIR__ . '/../core/auth.php';
@@ -41,6 +44,9 @@ $cycle_period_days = [
     'annual'      => 365,
 ];
 
+// ✅ TRIAL = 14 DAYS (forced, consistent)
+$TRIAL_DAYS = 14;
+
 // ── Fetch plans ────────────────────────────────────────────
 $plans = DB::all("
     SELECT id, plan_name, plan_code, billing_cycle, price, trial_days,
@@ -50,7 +56,6 @@ $plans = DB::all("
     ORDER BY price ASC
 ");
 
-// Default plan = cheapest
 $default_plan_id = !empty($plans) ? (int)$plans[0]['id'] : 0;
 
 // ── Helper: generate pharmacy code ─────────────────────────
@@ -147,12 +152,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $code = generate_pharmacy_code_register();
                 $plan_id_val = $old['plan_id'];
 
-                $plan_data = DB::one("SELECT plan_name, price, billing_cycle, trial_days FROM subscription_plans WHERE id = ?", [$plan_id_val]);
+                $plan_data = DB::one("SELECT plan_name, price, billing_cycle FROM subscription_plans WHERE id = ?", [$plan_id_val]);
                 $billing_cycle = $plan_data['billing_cycle'] ?? 'monthly';
                 if (!in_array($billing_cycle, $allowed_cycles, true)) $billing_cycle = 'monthly';
 
-                $trial_days = (int)($plan_data['trial_days'] ?? 14);
-                if ($trial_days <= 0) $trial_days = 14;
+                // ✅ TRIAL = 14 DAYS (forced, consistent)
+                $trial_days = $TRIAL_DAYS;
 
                 $now = date('Y-m-d H:i:s');
                 $trial_ends = date('Y-m-d H:i:s', strtotime("+{$trial_days} days"));
@@ -276,17 +281,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
     <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
-    <link rel="shortcut icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --primary: #05472A;
             --primary-dark: #043D24;
             --primary-light: #10B981;
+            --primary-glow: rgba(16, 185, 129, 0.4);
             --dark: #0f172a;
             --dark-2: #1e293b;
             --text-muted: #64748b;
@@ -299,6 +304,90 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             --green-500: #10B981;
             --green-600: #059669;
             --green-700: #047857;
+
+            /* Dark mode vars (light default) */
+            --bg-body-1: #032E1B;
+            --bg-body-2: #05472A;
+            --bg-body-3: #043D24;
+            --card-bg: #ffffff;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --title-color: #0f172a;
+            --subtitle-color: #64748b;
+            --label-color: #1e293b;
+            --input-bg: #f8fafc;
+            --input-border: #e2e8f0;
+            --input-text: #0f172a;
+            --input-placeholder: #94a3b8;
+            --input-focus-bg: #ffffff;
+            --section-border: #e2e8f0;
+            --section-icon-bg-1: #ECFDF5;
+            --section-icon-bg-2: #D1FAE5;
+            --section-icon-color: #05472A;
+            --section-icon-border: #A7F3D0;
+            --step-circle-bg: #f1f5f9;
+            --step-circle-border: #e2e8f0;
+            --step-circle-color: #94a3b8;
+            --step-label-color: #94a3b8;
+            --step-line-bg: #e2e8f0;
+            --plan-bg-1: #ffffff;
+            --plan-bg-2: #f8fafc;
+            --plan-border: #e2e8f0;
+            --plan-name-color: #0f172a;
+            --plan-cycle-color: #64748b;
+            --plan-divider: #e2e8f0;
+            --plan-price-color: #05472A;
+            --plan-price-sub: #64748b;
+            --plan-trial-bg-1: #D1FAE5;
+            --plan-trial-bg-2: #A7F3D0;
+            --plan-trial-color: #047857;
+            --plan-trial-border: #6EE7B7;
+            --alert-bg-1: #FEF2F2;
+            --alert-bg-2: #FEE2E2;
+            --alert-text: #991b1b;
+            --help-color: #64748b;
+        }
+
+        /* DARK MODE */
+        body.dark-mode {
+            --bg-body-1: #0a0f1a;
+            --bg-body-2: #0f172a;
+            --bg-body-3: #1a2332;
+            --card-bg: #1E293B;
+            --card-border: rgba(255, 255, 255, 0.06);
+            --title-color: #F1F5F9;
+            --subtitle-color: #94A3B8;
+            --label-color: #E2E8F0;
+            --input-bg: #0F172A;
+            --input-border: #334155;
+            --input-text: #F1F5F9;
+            --input-placeholder: #64748B;
+            --input-focus-bg: #1E293B;
+            --section-border: #334155;
+            --section-icon-bg-1: rgba(16, 185, 129, 0.15);
+            --section-icon-bg-2: rgba(16, 185, 129, 0.1);
+            --section-icon-color: #6EE7B7;
+            --section-icon-border: rgba(16, 185, 129, 0.3);
+            --step-circle-bg: #1E293B;
+            --step-circle-border: #334155;
+            --step-circle-color: #64748B;
+            --step-label-color: #64748B;
+            --step-line-bg: #334155;
+            --plan-bg-1: #1E293B;
+            --plan-bg-2: #172033;
+            --plan-border: #334155;
+            --plan-name-color: #F1F5F9;
+            --plan-cycle-color: #94A3B8;
+            --plan-divider: #334155;
+            --plan-price-color: #6EE7B7;
+            --plan-price-sub: #94A3B8;
+            --plan-trial-bg-1: rgba(16, 185, 129, 0.2);
+            --plan-trial-bg-2: rgba(16, 185, 129, 0.15);
+            --plan-trial-color: #6EE7B7;
+            --plan-trial-border: rgba(16, 185, 129, 0.4);
+            --alert-bg-1: rgba(239, 68, 68, 0.15);
+            --alert-bg-2: rgba(239, 68, 68, 0.1);
+            --alert-text: #FCA5A5;
+            --help-color: #94A3B8;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -306,15 +395,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         body.register-page {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100vh;
-            background: linear-gradient(135deg, #032E1B 0%, #05472A 40%, #043D24 100%);
+            background: linear-gradient(135deg, var(--bg-body-1) 0%, var(--bg-body-2) 40%, var(--bg-body-3) 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px 16px;
+            padding: 24px 16px;
             position: relative;
             overflow-x: hidden;
+            transition: background 0.3s ease;
         }
 
+        /* Background decorations */
         .bg-decoration {
             position: fixed;
             inset: 0;
@@ -325,54 +416,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .bg-circle {
             position: absolute;
             border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.35;
-            animation: floatCircle 20s infinite ease-in-out;
+            filter: blur(90px);
+            opacity: 0.4;
+            animation: floatCircle 22s infinite ease-in-out;
         }
-        .bg-circle-1 { width: 400px; height: 400px; background: radial-gradient(circle, #10B981, transparent); top: -120px; left: -120px; }
-        .bg-circle-2 { width: 320px; height: 320px; background: radial-gradient(circle, #059669, transparent); bottom: -100px; right: -100px; animation-delay: 5s; }
-        .bg-circle-3 { width: 240px; height: 240px; background: radial-gradient(circle, #34D399, transparent); top: 40%; left: 45%; animation-delay: 10s; }
+        .bg-circle-1 { width: 460px; height: 460px; background: radial-gradient(circle, #10B981, transparent); top: -140px; left: -140px; }
+        .bg-circle-2 { width: 380px; height: 380px; background: radial-gradient(circle, #059669, transparent); bottom: -120px; right: -120px; animation-delay: 5s; }
+        .bg-circle-3 { width: 280px; height: 280px; background: radial-gradient(circle, #34D399, transparent); top: 35%; left: 48%; animation-delay: 10s; }
+
+        body.dark-mode .bg-circle { opacity: 0.25; }
 
         @keyframes floatCircle {
             0%, 100% { transform: translate(0, 0) scale(1); }
-            33%      { transform: translate(30px, -30px) scale(1.1); }
-            66%      { transform: translate(-20px, 20px) scale(0.95); }
+            33%      { transform: translate(40px, -40px) scale(1.12); }
+            66%      { transform: translate(-30px, 30px) scale(0.92); }
         }
 
         .bg-grid {
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
+                linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
             pointer-events: none;
             z-index: 0;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+        }
+        body.dark-mode .bg-grid {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
         }
 
+        /* Main card */
         .register-card {
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 720px;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
+            max-width: 780px;
+            background: var(--card-bg);
+            border-radius: 24px;
             overflow: hidden;
             box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.4),
-                0 0 0 1px rgba(255, 255, 255, 0.05);
-            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+                0 30px 70px rgba(0, 0, 0, 0.45),
+                0 0 0 1px var(--card-border),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(40px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+        /* ============================================================
+           HEADER
+           ============================================================ */
         .register-header {
             background: linear-gradient(135deg, #05472A 0%, #043D24 50%, #032E1B 100%);
-            padding: 1.5rem 2rem;
+            padding: 1.75rem 2rem;
             color: #fff;
             position: relative;
             overflow: hidden;
@@ -382,9 +486,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.3), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.2), transparent 50%);
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.35), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(52, 211, 153, 0.25), transparent 45%);
             pointer-events: none;
+        }
+        .register-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.6), transparent);
         }
         .register-header-content {
             position: relative;
@@ -398,65 +511,289 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .register-brand {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.85rem;
         }
         .register-brand-icon {
-            width: 44px; height: 44px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.1));
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
-            border: 1px solid rgba(255,255,255,0.25);
+            font-size: 1.2rem;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
         }
         .register-brand-text h1 {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: 800;
             margin: 0;
             letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff, #A7F3D0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
         .register-brand-text p {
             font-size: 0.72rem;
-            color: rgba(255, 255, 255, 0.8);
+            color: rgba(255, 255, 255, 0.75);
             margin: 0;
         }
+
+        /* Header right — dark mode toggle + login link */
+        .register-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        /* ============================================================
+           DARK MODE TOGGLE — MOON / SUN
+           ============================================================ */
+        .register-dark-toggle {
+            position: relative;
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        .register-dark-toggle:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: rotate(15deg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .register-dark-toggle .icon-sun,
+        .register-dark-toggle .icon-moon {
+            position: absolute;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Light mode: moon inaonekana */
+        .register-dark-toggle .icon-moon {
+            opacity: 1;
+            transform: rotate(0) scale(1);
+        }
+        .register-dark-toggle .icon-sun {
+            opacity: 0;
+            transform: rotate(90deg) scale(0.5);
+        }
+        /* Dark mode: sun inaonekana */
+        body.dark-mode .register-dark-toggle .icon-moon {
+            opacity: 0;
+            transform: rotate(-90deg) scale(0.5);
+        }
+        body.dark-mode .register-dark-toggle .icon-sun {
+            opacity: 1;
+            transform: rotate(0) scale(1);
+            color: #FBBF24;
+        }
+
         .login-link {
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            padding: 0.5rem 1rem;
-            border-radius: 9px;
+            padding: 0.55rem 1.1rem;
+            border-radius: 10px;
             font-size: 0.8rem;
             font-weight: 600;
             color: #fff;
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             text-decoration: none;
-            transition: all 0.2s ease;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(10px);
         }
         .login-link:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.22);
             color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
 
+        /* Trust badges */
+        .trust-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        .trust-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .trust-badge i {
+            color: #6EE7B7;
+            font-size: 0.65rem;
+        }
+
+        /* ============================================================
+           BODY
+           ============================================================ */
         .register-body {
-            padding: 2rem;
+            padding: 2rem 2rem 2.25rem;
+            background: var(--card-bg);
+            transition: background 0.3s ease;
         }
 
         .register-title {
-            font-size: 1.4rem;
+            font-size: 1.45rem;
             font-weight: 800;
-            color: var(--dark);
+            color: var(--title-color);
             letter-spacing: -0.02em;
             margin-bottom: 0.3rem;
+            transition: color 0.3s ease;
         }
         .register-subtitle {
             font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 1.5rem;
+            color: var(--subtitle-color);
+            margin-bottom: 1.75rem;
+            transition: color 0.3s ease;
         }
 
+        /* ============================================================
+           STEP INDICATOR
+           ============================================================ */
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.75rem;
+            padding: 0 0.25rem;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+        .step-circle {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--step-circle-bg);
+            border: 2px solid var(--step-circle-border);
+            color: var(--step-circle-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #05472A, #043D24);
+            border-color: #05472A;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(5, 71, 42, 0.35);
+        }
+        body.dark-mode .step.active .step-circle {
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-color: #10B981;
+        }
+        .step.completed .step-circle {
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-color: #10B981;
+            color: #fff;
+        }
+        .step-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--step-label-color);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            transition: color 0.3s ease;
+        }
+        .step.active .step-label { color: var(--title-color); }
+        .step.completed .step-label { color: var(--green-700); }
+        body.dark-mode .step.completed .step-label { color: #6EE7B7; }
+
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: var(--step-line-bg);
+            margin: 0 0.5rem;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+        .step-line.completed::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #10B981, #059669);
+            animation: lineFill 0.5s ease;
+        }
+        @keyframes lineFill {
+            from { transform: scaleX(0); transform-origin: left; }
+            to   { transform: scaleX(1); transform-origin: left; }
+        }
+
+        /* ============================================================
+           SECTIONS
+           ============================================================ */
+        .form-section {
+            margin-bottom: 1.75rem;
+        }
+        .form-section:last-of-type { margin-bottom: 0; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px dashed var(--section-border);
+            transition: border-color 0.3s ease;
+        }
+        .section-icon {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--section-icon-bg-1), var(--section-icon-bg-2));
+            color: var(--section-icon-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            border: 1px solid var(--section-icon-border);
+            transition: all 0.3s ease;
+        }
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--title-color);
+            margin: 0;
+            transition: color 0.3s ease;
+        }
+        .section-sub {
+            font-size: 0.72rem;
+            color: var(--subtitle-color);
+            margin: 0;
+            transition: color 0.3s ease;
+        }
+
+        /* ============================================================
+           FORM GRID
+           ============================================================ */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -466,53 +803,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-field.full { grid-column: 1 / -1; }
         .form-field label {
             font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--dark-2);
+            font-weight: 700;
+            color: var(--label-color);
             display: flex;
             align-items: center;
-            gap: 0.3rem;
+            gap: 0.35rem;
+            transition: color 0.3s ease;
         }
-        .form-field label i { color: var(--primary); font-size: 0.7rem; }
+        .form-field label i {
+            color: var(--primary);
+            font-size: 0.7rem;
+        }
+        body.dark-mode .form-field label i { color: var(--primary-light); }
         .form-field label .required { color: var(--danger); }
 
-        .form-input, .form-select, .form-textarea {
+        .form-input, .form-textarea {
             width: 100%;
-            height: 42px;
-            padding: 0 12px;
-            border-radius: 10px;
-            border: 2px solid #e2e8f0;
-            background: #f8fafc;
-            color: var(--dark);
-            font-size: 0.85rem;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 11px;
+            border: 2px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--input-text);
+            font-size: 0.86rem;
             font-family: inherit;
             outline: none;
-            transition: all 0.2s ease;
+            transition: all 0.2s ease, background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
         .form-textarea {
             height: auto;
-            min-height: 70px;
-            padding: 10px 12px;
+            min-height: 72px;
+            padding: 10px 14px;
             resize: vertical;
         }
-        .form-input:focus, .form-select:focus, .form-textarea:focus {
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--input-placeholder);
+        }
+        .form-input:focus, .form-textarea:focus {
             border-color: var(--primary);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(5, 71, 42, 0.12);
+            background: var(--input-focus-bg);
+            box-shadow: 0 0 0 4px rgba(5, 71, 42, 0.1);
+        }
+        body.dark-mode .form-input:focus,
+        body.dark-mode .form-textarea:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
         }
         .form-help {
             font-size: 0.72rem;
-            color: var(--text-muted);
+            color: var(--help-color);
             margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: color 0.3s ease;
         }
+        .form-help i { font-size: 0.65rem; }
 
+        /* Password field */
         .password-wrap { position: relative; }
-        .password-wrap .form-input { padding-right: 42px; }
+        .password-wrap .form-input { padding-right: 44px; }
         .password-toggle {
             position: absolute;
             right: 6px;
             top: 50%;
             transform: translateY(-50%);
-            width: 32px; height: 32px;
+            width: 34px; height: 34px;
             border: none;
             background: transparent;
             color: var(--text-muted);
@@ -522,89 +878,137 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             justify-content: center;
             font-size: 0.85rem;
+            transition: all 0.2s ease;
         }
-        .password-toggle:hover { color: var(--primary); background: var(--green-50); }
+        .password-toggle:hover {
+            color: var(--primary);
+            background: var(--green-50);
+        }
+        body.dark-mode .password-toggle:hover {
+            color: var(--primary-light);
+            background: rgba(16, 185, 129, 0.15);
+        }
 
         /* ============================================================
-           PLAN CARDS — VERTICAL
+           PLAN CARDS — REDESIGNED
            ============================================================ */
         .plan-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 0.85rem;
-            margin-top: 0.25rem;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 0.9rem;
+            margin-top: 0.5rem;
         }
         .plan-card {
             position: relative;
             cursor: pointer;
-            border-radius: 14px;
-            border: 2px solid #e2e8f0;
-            background: #fff;
-            padding: 1rem 0.85rem;
+            border-radius: 16px;
+            border: 2px solid var(--plan-border);
+            background: linear-gradient(180deg, var(--plan-bg-1) 0%, var(--plan-bg-2) 100%);
+            padding: 1.1rem 0.85rem 1rem;
             text-align: center;
-            transition: all 0.2s ease;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 0.15rem;
-            min-height: 190px;
+            min-height: 210px;
+            overflow: hidden;
+        }
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10B981, #059669);
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
         .plan-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(5, 71, 42, 0.12);
+            border-color: var(--green-200);
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(5, 71, 42, 0.15);
         }
+        body.dark-mode .plan-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+        }
+        .plan-card:hover::before { opacity: 1; }
         .plan-card.selected {
             border-color: var(--primary);
-            background: var(--green-50);
-            box-shadow: 0 0 0 3px rgba(5, 71, 42, 0.15);
+            background: linear-gradient(180deg, var(--green-50) 0%, var(--plan-bg-1) 100%);
+            box-shadow: 0 0 0 3px rgba(5, 71, 42, 0.15), 0 10px 26px rgba(5, 71, 42, 0.15);
         }
+        body.dark-mode .plan-card.selected {
+            border-color: var(--primary-light);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, var(--plan-bg-1) 100%);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 10px 26px rgba(0, 0, 0, 0.4);
+        }
+        .plan-card.selected::before { opacity: 1; }
         .plan-card input {
             position: absolute;
             opacity: 0;
             pointer-events: none;
         }
 
-        /* Selected checkmark */
+        /* Checkmark */
         .plan-card-check {
             position: absolute;
-            top: 8px;
-            right: 8px;
-            width: 22px; height: 22px;
+            top: 10px;
+            right: 10px;
+            width: 24px; height: 24px;
             border-radius: 50%;
-            background: var(--primary);
+            background: linear-gradient(135deg, #10B981, #059669);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.65rem;
             opacity: 0;
-            transform: scale(0.7);
-            transition: all 0.2s ease;
+            transform: scale(0.6) rotate(-45deg);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
         }
         .plan-card.selected .plan-card-check {
             opacity: 1;
-            transform: scale(1);
+            transform: scale(1) rotate(0);
+        }
+
+        /* Popular badge */
+        .plan-card-popular {
+            position: absolute;
+            top: 10px;
+            left: -28px;
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #fff;
+            font-size: 0.55rem;
+            font-weight: 800;
+            padding: 0.22rem 2.2rem;
+            transform: rotate(-45deg);
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
         }
 
         /* Row 1: Name */
         .plan-card-name {
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-weight: 800;
-            color: var(--dark);
+            color: var(--plan-name-color);
             line-height: 1.2;
             margin-bottom: 0.15rem;
             word-break: break-word;
+            padding-right: 0.5rem;
+            transition: color 0.3s ease;
         }
 
-        /* Row 2: Cycle label */
+        /* Row 2: Cycle */
         .plan-card-cycle {
             font-size: 0.68rem;
-            font-weight: 600;
-            color: var(--text-muted);
+            font-weight: 700;
+            color: var(--plan-cycle-color);
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.5rem;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.55rem;
+            transition: color 0.3s ease;
         }
 
         /* Divider */
@@ -613,44 +1017,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             height: 1px;
             background: repeating-linear-gradient(
                 to right,
-                #e2e8f0 0,
-                #e2e8f0 4px,
+                var(--plan-divider) 0,
+                var(--plan-divider) 4px,
                 transparent 4px,
                 transparent 8px
             );
-            margin: 0.35rem 0 0.55rem;
+            margin: 0.35rem 0 0.6rem;
+            transition: background 0.3s ease;
         }
 
-        /* Row 3: Trial info */
+        /* Row 3: Trial */
         .plan-card-trial {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.15rem;
-            margin-bottom: 0.55rem;
+            gap: 0.2rem;
+            margin-bottom: 0.65rem;
         }
         .plan-card-trial-badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.3rem;
-            padding: 0.2rem 0.55rem;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
             border-radius: 20px;
-            background: var(--green-100);
-            color: var(--green-700);
-            font-size: 0.65rem;
-            font-weight: 700;
+            background: linear-gradient(135deg, var(--plan-trial-bg-1), var(--plan-trial-bg-2));
+            color: var(--plan-trial-color);
+            font-size: 0.66rem;
+            font-weight: 800;
             white-space: nowrap;
+            border: 1px solid var(--plan-trial-border);
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+            transition: all 0.3s ease;
         }
-        .plan-card-trial-badge i {
-            font-size: 0.6rem;
-        }
-        .plan-card-trial-days {
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
+        .plan-card-trial-badge i { font-size: 0.6rem; }
 
-        /* Row 4: Price after trial */
+        /* Row 4: Price */
         .plan-card-price {
             display: flex;
             flex-direction: column;
@@ -659,57 +1060,115 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: auto;
         }
         .plan-card-price-value {
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--plan-price-color);
             line-height: 1.1;
             letter-spacing: -0.02em;
+            transition: color 0.3s ease;
         }
         .plan-card-price-sub {
-            font-size: 0.65rem;
-            color: var(--text-muted);
+            font-size: 0.62rem;
+            color: var(--plan-price-sub);
             font-weight: 600;
+            transition: color 0.3s ease;
         }
 
+        /* ============================================================
+           ALERTS
+           ============================================================ */
         .alert-error {
-            background: #fef2f2;
-            color: #991b1b;
+            background: linear-gradient(135deg, var(--alert-bg-1), var(--alert-bg-2));
+            color: var(--alert-text);
             border-left: 4px solid var(--danger);
-            border-radius: 10px;
-            padding: 0.9rem 1rem;
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
             font-size: 0.85rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);
+            transition: background 0.3s ease, color 0.3s ease;
         }
         .alert-error ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
         .alert-error li { margin-bottom: 0.25rem; }
 
+        /* ============================================================
+           SUBMIT BUTTON — REDESIGNED
+           ============================================================ */
         .btn-register-submit {
+            position: relative;
             width: 100%;
-            padding: 0.8rem 1.25rem;
-            font-size: 0.92rem;
-            font-weight: 700;
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 800;
             color: #fff;
-            background: #05472A;
+            background: linear-gradient(135deg, #05472A 0%, #043D24 50%, #032E1B 100%);
             border: none;
-            border-radius: 10px;
+            border-radius: 14px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            box-shadow: 0 6px 16px rgba(5, 71, 42, 0.4);
-            margin-top: 1.25rem;
+            gap: 0.6rem;
+            box-shadow: 0 8px 24px rgba(5, 71, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            margin-top: 1.5rem;
+            overflow: hidden;
+            letter-spacing: 0.02em;
+        }
+        body.dark-mode .btn-register-submit {
+            background: linear-gradient(135deg, #10B981 0%, #059669 50%, #047857 100%);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        .btn-register-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
         .btn-register-submit:hover {
-            background: #043D24;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(5, 71, 42, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px rgba(5, 71, 42, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+        body.dark-mode .btn-register-submit:hover {
+            box-shadow: 0 14px 32px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+        .btn-register-submit:hover::before { opacity: 1; }
+        .btn-register-submit:active {
+            transform: translateY(-1px);
+        }
+        .btn-register-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-register-submit i {
+            font-size: 1rem;
+            transition: transform 0.3s ease;
+        }
+        .btn-register-submit:hover i {
+            transform: translateX(4px) scale(1.1);
+        }
+        .btn-register-submit.loading i {
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
+        /* Loading state */
+        .btn-register-submit .btn-text { position: relative; z-index: 1; }
+        .btn-register-submit .btn-icon { position: relative; z-index: 1; }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
         @media (max-width: 767.98px) {
             .form-grid { grid-template-columns: 1fr; }
             .register-body { padding: 1.5rem; }
+            .register-header { padding: 1.5rem; }
+            .steps { display: none; }
         }
         @media (max-width: 575.98px) {
             .register-body { padding: 1.25rem; }
@@ -717,6 +1176,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             .register-header { padding: 1.25rem; }
             .plan-grid { grid-template-columns: 1fr; }
             body.register-page { padding: 10px; }
+            .trust-badges { gap: 0.35rem; }
+            .trust-badge { font-size: 0.62rem; padding: 0.3rem 0.55rem; }
+            .register-dark-toggle { width: 38px; height: 38px; font-size: 0.85rem; }
+            .login-link { padding: 0.5rem 0.85rem; font-size: 0.75rem; }
         }
     </style>
 </head>
@@ -730,6 +1193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="bg-grid"></div>
 
     <div class="register-card">
+        <!-- HEADER -->
         <div class="register-header">
             <div class="register-header-content">
                 <div class="register-brand">
@@ -741,15 +1205,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p>Register your pharmacy</p>
                     </div>
                 </div>
-                <a href="<?= APP_URL ?>/auth/login.php" class="login-link">
-                    <i class="fas fa-sign-in-alt"></i> Sign In
-                </a>
+                <div class="register-header-right">
+                    <!-- DARK MODE TOGGLE -->
+                    <button class="register-dark-toggle" id="darkModeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+                        <i class="fas fa-moon icon-moon"></i>
+                        <i class="fas fa-sun icon-sun"></i>
+                    </button>
+                    <!-- LOGIN LINK -->
+                    <a href="<?= APP_URL ?>/auth/login.php" class="login-link">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </a>
+                </div>
+            </div>
+            <div class="trust-badges">
+                <span class="trust-badge"><i class="fas fa-gift"></i> 14 days free trial</span>
+                <span class="trust-badge"><i class="fas fa-credit-card"></i> No credit card</span>
+                <span class="trust-badge"><i class="fas fa-ban"></i> Cancel anytime</span>
             </div>
         </div>
 
+        <!-- BODY -->
         <div class="register-body">
             <h2 class="register-title">Create your pharmacy account</h2>
-            <p class="register-subtitle">Anza na trial ya bure — lipia baadaye.</p>
+            <p class="register-subtitle">Anza na trial ya bure ya siku 14 — lipia baadaye.</p>
+
+            <!-- STEP INDICATOR -->
+            <div class="steps">
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Pharmacy</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Owner</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Package</div>
+                </div>
+            </div>
 
             <?php if (!empty($errors)): ?>
                 <div class="alert-error">
@@ -762,150 +1258,185 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <form method="post" novalidate>
+            <form method="post" novalidate id="registerForm">
                 <?= csrf_field() ?>
 
-                <div class="form-grid">
-
-                    <div class="form-field">
-                        <label><i class="fas fa-store"></i> Pharmacy Name <span class="required">*</span></label>
-                        <input type="text" name="pharmacy_name" class="form-input" required
-                               placeholder="e.g., PharmacyPro Demo"
-                               value="<?= e($old['pharmacy_name']) ?>">
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-user-tie"></i> Owner Name <span class="required">*</span></label>
-                        <input type="text" name="owner_name" class="form-input" required
-                               placeholder="e.g., John Doe"
-                               value="<?= e($old['owner_name']) ?>">
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-envelope"></i> Email <span class="required">*</span></label>
-                        <input type="email" name="email" class="form-input" required
-                               placeholder="owner@pharmacy.co.tz"
-                               value="<?= e($old['email']) ?>">
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-phone"></i> Phone <span class="required">*</span></label>
-                        <input type="tel" name="phone" class="form-input" required
-                               placeholder="+255712345678"
-                               value="<?= e($old['phone']) ?>">
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-map"></i> Region <span class="required">*</span></label>
-                        <input type="text" name="region" class="form-input" required
-                               placeholder="e.g., Dar es Salaam"
-                               value="<?= e($old['region']) ?>">
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-location-dot"></i> District <span class="required">*</span></label>
-                        <input type="text" name="district" class="form-input" required
-                               placeholder="e.g., Kinondoni"
-                               value="<?= e($old['district']) ?>">
-                    </div>
-
-                    <div class="form-field full">
-                        <label><i class="fas fa-map-pin"></i> Physical Address</label>
-                        <textarea name="address" class="form-textarea"
-                                  placeholder="e.g., Mikocheni, Dar es Salaam"><?= e($old['address']) ?></textarea>
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-user"></i> Username <span class="required">*</span></label>
-                        <input type="text" name="username" class="form-input" required
-                               pattern="[a-zA-Z0-9_]+"
-                               placeholder="e.g., john_doe"
-                               value="<?= e($old['username']) ?>">
-                        <span class="form-help">Letters, numbers, underscores. Min 3 characters.</span>
-                    </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-lock"></i> Password <span class="required">*</span></label>
-                        <div class="password-wrap">
-                            <input type="password" name="password" id="regPassword" class="form-input" required
-                                   minlength="6" placeholder="Enter password">
-                            <button type="button" class="password-toggle" onclick="toggleRegPwd('regPassword', 'regIcon1')">
-                                <i class="fas fa-eye" id="regIcon1"></i>
-                            </button>
+                <!-- SECTION 1: PHARMACY INFO -->
+                <div class="form-section" data-section="1">
+                    <div class="section-header">
+                        <div class="section-icon"><i class="fas fa-store"></i></div>
+                        <div>
+                            <h3 class="section-title">Pharmacy Information</h3>
+                            <p class="section-sub">Basic details about your pharmacy.</p>
                         </div>
-                        <span class="form-help">Minimum 6 characters.</span>
                     </div>
-
-                    <div class="form-field">
-                        <label><i class="fas fa-lock"></i> Confirm Password <span class="required">*</span></label>
-                        <div class="password-wrap">
-                            <input type="password" name="password_confirm" id="regPasswordConfirm" class="form-input" required
-                                   minlength="6" placeholder="Re-enter password">
-                            <button type="button" class="password-toggle" onclick="toggleRegPwd('regPasswordConfirm', 'regIcon2')">
-                                <i class="fas fa-eye" id="regIcon2"></i>
-                            </button>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label><i class="fas fa-store"></i> Pharmacy Name <span class="required">*</span></label>
+                            <input type="text" name="pharmacy_name" class="form-input" required
+                                   placeholder="e.g., PharmacyPro Demo"
+                                   value="<?= e($old['pharmacy_name']) ?>">
                         </div>
-                        <span class="form-help">Must match the password above.</span>
-                    </div>
-
-                    <div class="form-field full">
-                        <label><i class="fas fa-box-open"></i> Subscription Package <span class="required">*</span></label>
-                        <div class="plan-grid">
-                            <?php foreach ($plans as $plan):
-                                $is_selected = ($old['plan_id'] == $plan['id']) || (empty($old['plan_id']) && $default_plan_id == $plan['id']);
-                                $cycle_label = $cycle_labels[$plan['billing_cycle']] ?? ucfirst($plan['billing_cycle']);
-                                $trial_days  = (int)$plan['trial_days'];
-                            ?>
-                                <label class="plan-card <?= $is_selected ? 'selected' : '' ?>">
-                                    <input type="radio" name="plan_id" value="<?= (int)$plan['id'] ?>"
-                                           <?= $is_selected ? 'checked' : '' ?> required>
-
-                                    <!-- Checkmark (inaonekana kama selected) -->
-                                    <span class="plan-card-check">
-                                        <i class="fas fa-check"></i>
-                                    </span>
-
-                                    <!-- Row 1: Name -->
-                                    <div class="plan-card-name"><?= e($plan['plan_name']) ?></div>
-
-                                    <!-- Row 2: Cycle -->
-                                    <div class="plan-card-cycle"><?= e($cycle_label) ?></div>
-
-                                    <!-- Divider -->
-                                    <div class="plan-card-divider"></div>
-
-                                    <!-- Row 3: Trial -->
-                                    <div class="plan-card-trial">
-                                        <span class="plan-card-trial-badge">
-                                            <i class="fas fa-gift"></i>
-                                            <?= $trial_days ?> days free
-                                        </span>
-                                        <span class="plan-card-trial-days">bila malipo</span>
-                                    </div>
-
-                                    <!-- Row 4: Price after trial -->
-                                    <div class="plan-card-price">
-                                        <span class="plan-card-price-value">TSh <?= number_format($plan['price']) ?></span>
-                                        <span class="plan-card-price-sub">baada ya trial</span>
-                                    </div>
-                                </label>
-                            <?php endforeach; ?>
+                        <div class="form-field">
+                            <label><i class="fas fa-user-tie"></i> Owner Name <span class="required">*</span></label>
+                            <input type="text" name="owner_name" class="form-input" required
+                                   placeholder="e.g., John Doe"
+                                   value="<?= e($old['owner_name']) ?>">
                         </div>
-                        <span class="form-help" style="margin-top:0.65rem;">
-                            <i class="fas fa-info-circle"></i>
-                            Chagua package — trial itaanza mara moja. Baada ya trial kuisha, utahitaji kulipia.
-                        </span>
+                        <div class="form-field">
+                            <label><i class="fas fa-envelope"></i> Email <span class="required">*</span></label>
+                            <input type="email" name="email" class="form-input" required
+                                   placeholder="owner@pharmacy.co.tz"
+                                   value="<?= e($old['email']) ?>">
+                        </div>
+                        <div class="form-field">
+                            <label><i class="fas fa-phone"></i> Phone <span class="required">*</span></label>
+                            <input type="tel" name="phone" class="form-input" required
+                                   placeholder="+255712345678"
+                                   value="<?= e($old['phone']) ?>">
+                        </div>
+                        <div class="form-field">
+                            <label><i class="fas fa-map"></i> Region <span class="required">*</span></label>
+                            <input type="text" name="region" class="form-input" required
+                                   placeholder="e.g., Dar es Salaam"
+                                   value="<?= e($old['region']) ?>">
+                        </div>
+                        <div class="form-field">
+                            <label><i class="fas fa-location-dot"></i> District <span class="required">*</span></label>
+                            <input type="text" name="district" class="form-input" required
+                                   placeholder="e.g., Kinondoni"
+                                   value="<?= e($old['district']) ?>">
+                        </div>
+                        <div class="form-field full">
+                            <label><i class="fas fa-map-pin"></i> Physical Address</label>
+                            <textarea name="address" class="form-textarea"
+                                      placeholder="e.g., Mikocheni, Dar es Salaam"><?= e($old['address']) ?></textarea>
+                        </div>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-register-submit">
-                    <i class="fas fa-check-circle"></i> Register Pharmacy
+                <!-- SECTION 2: OWNER ACCOUNT -->
+                <div class="form-section" data-section="2">
+                    <div class="section-header">
+                        <div class="section-icon"><i class="fas fa-key"></i></div>
+                        <div>
+                            <h3 class="section-title">Owner Account</h3>
+                            <p class="section-sub">Login credentials for your admin account.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label><i class="fas fa-user"></i> Username <span class="required">*</span></label>
+                            <input type="text" name="username" class="form-input" required
+                                   pattern="[a-zA-Z0-9_]+"
+                                   placeholder="e.g., john_doe"
+                                   value="<?= e($old['username']) ?>">
+                            <span class="form-help"><i class="fas fa-info-circle"></i> Letters, numbers, underscores. Min 3 characters.</span>
+                        </div>
+                        <div class="form-field">
+                            <label><i class="fas fa-lock"></i> Password <span class="required">*</span></label>
+                            <div class="password-wrap">
+                                <input type="password" name="password" id="regPassword" class="form-input" required
+                                       minlength="6" placeholder="Enter password">
+                                <button type="button" class="password-toggle" onclick="toggleRegPwd('regPassword', 'regIcon1')">
+                                    <i class="fas fa-eye" id="regIcon1"></i>
+                                </button>
+                            </div>
+                            <span class="form-help"><i class="fas fa-info-circle"></i> Minimum 6 characters.</span>
+                        </div>
+                        <div class="form-field">
+                            <label><i class="fas fa-lock"></i> Confirm Password <span class="required">*</span></label>
+                            <div class="password-wrap">
+                                <input type="password" name="password_confirm" id="regPasswordConfirm" class="form-input" required
+                                       minlength="6" placeholder="Re-enter password">
+                                <button type="button" class="password-toggle" onclick="toggleRegPwd('regPasswordConfirm', 'regIcon2')">
+                                    <i class="fas fa-eye" id="regIcon2"></i>
+                                </button>
+                            </div>
+                            <span class="form-help"><i class="fas fa-info-circle"></i> Must match the password above.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: PACKAGE -->
+                <div class="form-section" data-section="3">
+                    <div class="section-header">
+                        <div class="section-icon"><i class="fas fa-box-open"></i></div>
+                        <div>
+                            <h3 class="section-title">Subscription Package</h3>
+                            <p class="section-sub">Chagua package — trial ya siku 14 itaanza mara moja.</p>
+                        </div>
+                    </div>
+                    <div class="plan-grid">
+                        <?php foreach ($plans as $plan):
+                            $is_selected = ($old['plan_id'] == $plan['id']) || (empty($old['plan_id']) && $default_plan_id == $plan['id']);
+                            $cycle_label = $cycle_labels[$plan['billing_cycle']] ?? ucfirst($plan['billing_cycle']);
+                            $trial_days  = $TRIAL_DAYS; // ✅ FORCED 14
+                            $is_popular  = ($plan['plan_code'] === 'BUSINESS-M' || $plan['plan_code'] === 'STARTER-M');
+                        ?>
+                            <label class="plan-card <?= $is_selected ? 'selected' : '' ?>">
+                                <input type="radio" name="plan_id" value="<?= (int)$plan['id'] ?>"
+                                       <?= $is_selected ? 'checked' : '' ?> required>
+
+                                <?php if ($is_popular): ?>
+                                    <span class="plan-card-popular">POPULAR</span>
+                                <?php endif; ?>
+
+                                <span class="plan-card-check">
+                                    <i class="fas fa-check"></i>
+                                </span>
+
+                                <div class="plan-card-name"><?= e($plan['plan_name']) ?></div>
+                                <div class="plan-card-cycle"><?= e($cycle_label) ?></div>
+                                <div class="plan-card-divider"></div>
+                                <div class="plan-card-trial">
+                                    <span class="plan-card-trial-badge">
+                                        <i class="fas fa-gift"></i>
+                                        <?= $trial_days ?> days free
+                                    </span>
+                                </div>
+                                <div class="plan-card-price">
+                                    <span class="plan-card-price-value">TSh <?= number_format($plan['price']) ?></span>
+                                    <span class="plan-card-price-sub">baada ya trial</span>
+                                </div>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <span class="form-help" style="margin-top:0.75rem;">
+                        <i class="fas fa-info-circle"></i>
+                        Chagua package — trial ya siku <strong>14</strong> itaanza mara moja. Baada ya trial kuisha, utahitaji kulipia.
+                    </span>
+                </div>
+
+                <!-- SUBMIT -->
+                <button type="submit" class="btn-register-submit" id="submitBtn">
+                    <i class="fas fa-check-circle btn-icon"></i>
+                    <span class="btn-text">Register Pharmacy</span>
                 </button>
             </form>
         </div>
     </div>
 
     <script>
+        // ============================================================
+        // DARK MODE TOGGLE
+        // ============================================================
+        (function() {
+            const toggle = document.getElementById('darkModeToggle');
+            if (!toggle) return;
+
+            // Load saved preference
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+
+            toggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+            });
+        })();
+
         function toggleRegPwd(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
@@ -927,6 +1458,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 card.classList.add('selected');
             });
         });
+
+        // Submit loading state
+        document.getElementById('registerForm').addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.querySelector('.btn-text').textContent = 'Registering...';
+            btn.querySelector('.btn-icon').className = 'fas fa-spinner btn-icon';
+        });
+
+        // Step indicator — update on scroll/focus
+        (function() {
+            const steps = document.querySelectorAll('.step');
+            const sections = document.querySelectorAll('.form-section');
+            const lines = document.querySelectorAll('.step-line');
+
+            function updateSteps(activeStep) {
+                steps.forEach((s, i) => {
+                    s.classList.remove('active', 'completed');
+                    if (i + 1 < activeStep) s.classList.add('completed');
+                    if (i + 1 === activeStep) s.classList.add('active');
+                });
+                lines.forEach((l, i) => {
+                    l.classList.toggle('completed', i + 1 < activeStep);
+                });
+            }
+
+            sections.forEach((section, idx) => {
+                const inputs = section.querySelectorAll('input, textarea');
+                inputs.forEach(input => {
+                    input.addEventListener('focus', () => updateSteps(idx + 1));
+                });
+            });
+        })();
     </script>
 
 </body>

@@ -4,6 +4,9 @@
 // Admin Header — GREEN THEME (#05472A) + Search Nyembamba + Avatar Tu
 // ✅ Search bar nyembamba (280px)
 // ✅ Avatar tu (bila jina) — duara
+// ✅ DARK MODE SUPPORT — sawa na super-admin-header
+// ✅ Dark mode toggle (moon ↔ sun)
+// ✅ localStorage persistence
 // ================================================================
 
 if (!isset($profile_pic)) {
@@ -26,6 +29,80 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         --pp-green-50: #ECFDF5;
         --pp-green-100: #D1FAE5;
         --pp-red: #EF4444;
+
+        /* Dark mode vars (light default) */
+        --header-bg: rgba(255, 255, 255, 0.92);
+        --header-border: #E2E8F0;
+        --header-text: #1E293B;
+        --header-text-muted: #64748B;
+        --header-btn-bg: #F1F5F9;
+        --header-btn-border: #E2E8F0;
+        --header-btn-color: #475569;
+        --search-bg: #05472A;
+        --search-bg-hover: #043D24;
+        --search-text: #fff;
+        --search-placeholder: rgba(255, 255, 255, 0.9);
+        --search-border: rgba(255, 255, 255, 0.15);
+        --search-icon-bg: rgba(255, 255, 255, 0.22);
+        --search-icon-border: rgba(255, 255, 255, 0.25);
+        --search-icon-hover-bg: rgba(255, 255, 255, 0.35);
+        --panel-bg: #fff;
+        --panel-border: #E2E8F0;
+        --panel-hover: #ECFDF5;
+        --panel-text: #334155;
+        --panel-text-muted: #64748B;
+        --panel-input-bg: #fff;
+        --panel-input-text: #1E293B;
+        --panel-input-border: #10B981;
+        --clock-bg-1: #ECFDF5;
+        --clock-bg-2: #F0FDF4;
+        --clock-border: #D1FAE5;
+        --clock-text: #05472A;
+        --clock-date: #64748B;
+        --avatar-border: #fff;
+        --avatar-shadow: rgba(5, 71, 42, 0.4);
+        --divider: #E2E8F0;
+        --kbd-bg: #F1F5F9;
+        --kbd-border: #E2E8F0;
+        --empty-icon: #CBD5E1;
+    }
+
+    /* DARK MODE */
+    body.dark-mode {
+        --header-bg: rgba(15, 23, 42, 0.92);
+        --header-border: #1E293B;
+        --header-text: #F1F5F9;
+        --header-text-muted: #94A3B8;
+        --header-btn-bg: #1E293B;
+        --header-btn-border: #334155;
+        --header-btn-color: #CBD5E1;
+        --search-bg: #10B981;
+        --search-bg-hover: #059669;
+        --search-text: #fff;
+        --search-placeholder: rgba(255, 255, 255, 0.95);
+        --search-border: rgba(255, 255, 255, 0.25);
+        --search-icon-bg: rgba(255, 255, 255, 0.25);
+        --search-icon-border: rgba(255, 255, 255, 0.35);
+        --search-icon-hover-bg: rgba(255, 255, 255, 0.4);
+        --panel-bg: #1E293B;
+        --panel-border: #334155;
+        --panel-hover: rgba(16, 185, 129, 0.15);
+        --panel-text: #E2E8F0;
+        --panel-text-muted: #94A3B8;
+        --panel-input-bg: #0F172A;
+        --panel-input-text: #F1F5F9;
+        --panel-input-border: #10B981;
+        --clock-bg-1: rgba(16, 185, 129, 0.15);
+        --clock-bg-2: rgba(16, 185, 129, 0.05);
+        --clock-border: rgba(16, 185, 129, 0.3);
+        --clock-text: #6EE7B7;
+        --clock-date: #94A3B8;
+        --avatar-border: #1E293B;
+        --avatar-shadow: rgba(16, 185, 129, 0.5);
+        --divider: #334155;
+        --kbd-bg: #334155;
+        --kbd-border: #475569;
+        --empty-icon: #475569;
     }
 
     .sa-header {
@@ -34,7 +111,7 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         left: 280px;
         right: 0;
         height: 70px;
-        background: rgba(255, 255, 255, 0.92);
+        background: var(--header-bg);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         display: flex;
@@ -42,9 +119,11 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         justify-content: space-between;
         padding: 0 1.5rem;
         z-index: 999;
-        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                    background 0.3s ease,
+                    border-color 0.3s ease;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 20px rgba(15, 23, 42, 0.04);
-        border-bottom: 1px solid #E2E8F0;
+        border-bottom: 1px solid var(--header-border);
     }
 
     body.sidebar-collapsed .sa-header { left: 76px; }
@@ -58,17 +137,17 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
     }
 
     .sa-toggle-btn {
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
         width: 40px; height: 40px;
         border-radius: 11px;
-        color: #334155;
+        color: var(--header-btn-color);
         font-size: 1.05rem;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s ease;
+        transition: all 0.2s ease, background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         flex-shrink: 0;
     }
     .sa-toggle-btn:hover {
@@ -76,22 +155,29 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         color: var(--pp-green);
         border-color: var(--pp-green-light);
     }
+    body.dark-mode .sa-toggle-btn:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+        border-color: rgba(16, 185, 129, 0.3);
+    }
 
     .sa-page-title {
         font-size: 1.12rem;
         font-weight: 700;
-        color: #1E293B;
+        color: var(--header-text);
         margin: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        transition: color 0.3s ease;
     }
     .sa-page-title small {
         display: block;
         font-size: 0.74rem;
-        color: #64748B;
+        color: var(--header-text-muted);
         margin-top: 2px;
         font-weight: 500;
+        transition: color 0.3s ease;
     }
 
     /* ============================================================
@@ -99,7 +185,7 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
        ============================================================ */
     .sa-global-search {
         position: relative;
-        flex: 0 1 280px;        /* ✅ Nyembamba (280px max) */
+        flex: 0 1 280px;
         max-width: 280px;
         min-width: 180px;
         margin: 0 1rem;
@@ -112,21 +198,23 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         width: 100%;
         height: 40px;
         padding: 0 5px 0 12px;
-        background: #05472A;
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: var(--search-bg);
+        border: 1px solid var(--search-border);
         border-radius: 11px;
-        color: #fff;
+        color: var(--search-text);
         font-size: 0.82rem;
         font-family: inherit;
         cursor: pointer;
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                    background 0.3s ease,
+                    border-color 0.3s ease;
         text-align: left;
         box-shadow:
             0 4px 12px -2px rgba(5, 71, 42, 0.4),
             inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     .sa-search-trigger:hover {
-        background: #043D24;
+        background: var(--search-bg-hover);
         transform: translateY(-1px);
         box-shadow:
             0 6px 18px -2px rgba(5, 71, 42, 0.55),
@@ -139,28 +227,29 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
 
     .sa-search-trigger .placeholder {
         flex: 1;
-        color: rgba(255, 255, 255, 0.9);
+        color: var(--search-placeholder);
         font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         font-size: 0.82rem;
+        transition: color 0.3s ease;
     }
 
     .sa-search-trigger .search-btn-icon {
         width: 30px;
         height: 30px;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.22);
+        background: var(--search-icon-bg);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        transition: all 0.2s ease;
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        transition: all 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+        border: 1px solid var(--search-icon-border);
     }
     .sa-search-trigger:hover .search-btn-icon {
-        background: rgba(255, 255, 255, 0.35);
+        background: var(--search-icon-hover-bg);
         transform: scale(1.05);
     }
     .sa-search-trigger .search-btn-icon i {
@@ -174,15 +263,16 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         top: calc(100% + 8px);
         left: 0;
         right: 0;
-        background: #fff;
+        background: var(--panel-bg);
         border-radius: 14px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid var(--panel-border);
         box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.03);
         max-height: 500px;
         overflow: hidden;
         display: none;
         z-index: 2000;
         animation: searchPanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: background 0.3s ease, border-color 0.3s ease;
     }
     .sa-search-panel.active { display: block; }
 
@@ -194,7 +284,8 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
     .sa-search-input-wrap {
         position: relative;
         padding: 0.85rem;
-        border-bottom: 1px solid #F1F5F9;
+        border-bottom: 1px solid var(--header-border);
+        transition: border-color 0.3s ease;
     }
 
     .sa-search-input {
@@ -202,32 +293,34 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         height: 44px;
         padding: 0 44px 0 40px;
         border-radius: 11px;
-        border: 2px solid var(--pp-green-bright);
-        background: #fff;
-        color: #1E293B;
+        border: 2px solid var(--panel-input-border);
+        background: var(--panel-input-bg);
+        color: var(--panel-input-text);
         font-size: 0.9rem;
         font-family: inherit;
         outline: none;
         box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
     }
-    .sa-search-input::placeholder { color: #94A3B8; }
+    .sa-search-input::placeholder { color: var(--panel-text-muted); }
 
     .sa-search-input-icon {
         position: absolute;
         left: 1.6rem;
         top: 50%;
         transform: translateY(-50%);
-        color: var(--pp-green);
+        color: var(--pp-green-bright);
         font-size: 0.95rem;
         pointer-events: none;
     }
+    body.dark-mode .sa-search-input-icon { color: #6EE7B7; }
 
     .sa-search-spinner {
         position: absolute;
         right: 1.6rem;
         top: 50%;
         transform: translateY(-50%);
-        color: var(--pp-green);
+        color: var(--pp-green-bright);
         font-size: 0.85rem;
         display: none;
     }
@@ -239,7 +332,10 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         padding: 0.5rem;
     }
     .sa-search-results::-webkit-scrollbar { width: 6px; }
-    .sa-search-results::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 3px; }
+    .sa-search-results::-webkit-scrollbar-thumb {
+        background: var(--header-border);
+        border-radius: 3px;
+    }
 
     .sa-search-section { margin-bottom: 0.5rem; }
 
@@ -248,13 +344,15 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #64748B;
+        color: var(--panel-text-muted);
         padding: 0.5rem 0.75rem 0.35rem;
         display: flex;
         align-items: center;
         gap: 0.4rem;
+        transition: color 0.3s ease;
     }
-    .sa-search-section-title i { color: var(--pp-green); font-size: 0.72rem; }
+    .sa-search-section-title i { color: var(--pp-green-bright); font-size: 0.72rem; }
+    body.dark-mode .sa-search-section-title i { color: #6EE7B7; }
 
     .sa-search-result {
         display: flex;
@@ -263,12 +361,12 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         padding: 0.65rem 0.75rem;
         border-radius: 9px;
         text-decoration: none;
-        color: #334155;
-        transition: all 0.15s ease;
+        color: var(--panel-text);
+        transition: all 0.15s ease, background 0.3s ease, color 0.3s ease;
         cursor: pointer;
     }
     .sa-search-result:hover, .sa-search-result.active {
-        background: var(--pp-green-50);
+        background: var(--panel-hover);
     }
 
     .sa-search-result-icon {
@@ -288,22 +386,53 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
     .sa-search-result-icon.branch    { background: rgba(5, 71, 42, 0.1); color: var(--pp-green); }
     .sa-search-result-icon.page      { background: #F1F5F9; color: #475569; }
 
+    body.dark-mode .sa-search-result-icon.product {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+    }
+    body.dark-mode .sa-search-result-icon.customer {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+    }
+    body.dark-mode .sa-search-result-icon.sale {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+    }
+    body.dark-mode .sa-search-result-icon.branch {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+    }
+    body.dark-mode .sa-search-result-icon.supplier {
+        background: rgba(245, 158, 11, 0.15);
+        color: #FBBF24;
+    }
+    body.dark-mode .sa-search-result-icon.employee {
+        background: rgba(124, 58, 237, 0.15);
+        color: #A78BFA;
+    }
+    body.dark-mode .sa-search-result-icon.page {
+        background: #334155;
+        color: #CBD5E1;
+    }
+
     .sa-search-result-body { flex: 1; min-width: 0; }
     .sa-search-result-title {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #1E293B;
+        color: var(--panel-text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        transition: color 0.3s ease;
     }
     .sa-search-result-subtitle {
         font-size: 0.72rem;
-        color: #64748B;
+        color: var(--panel-text-muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         margin-top: 1px;
+        transition: color 0.3s ease;
     }
 
     mark.search-highlight {
@@ -313,38 +442,45 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         border-radius: 3px;
         font-weight: 700;
     }
+    body.dark-mode mark.search-highlight {
+        background: rgba(254, 240, 138, 0.3);
+        color: #FEF08A;
+    }
 
     .sa-search-empty {
         padding: 2rem 1rem;
         text-align: center;
-        color: #64748B;
+        color: var(--panel-text-muted);
     }
     .sa-search-empty i {
         font-size: 2rem;
-        color: #CBD5E1;
+        color: var(--empty-icon);
         display: block;
         margin-bottom: 0.5rem;
+        transition: color 0.3s ease;
     }
     .sa-search-empty p { font-size: 0.85rem; margin: 0; }
 
     .sa-search-hint {
         padding: 0.5rem 0.75rem;
-        border-top: 1px solid #F1F5F9;
+        border-top: 1px solid var(--header-border);
         font-size: 0.7rem;
-        color: #94A3B8;
+        color: var(--panel-text-muted);
         display: flex;
         align-items: center;
         justify-content: space-between;
+        transition: border-color 0.3s ease, color 0.3s ease;
     }
     .sa-search-hint kbd {
         display: inline-block;
         padding: 1px 5px;
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
+        background: var(--kbd-bg);
+        border: 1px solid var(--kbd-border);
         border-radius: 4px;
         font-size: 0.65rem;
         font-family: monospace;
         margin: 0 1px;
+        transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     /* ============================================================
@@ -355,11 +491,12 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         align-items: center;
         gap: 0.65rem;
         padding: 0.45rem 0.9rem;
-        background: linear-gradient(135deg, var(--pp-green-50), #F0FDF4);
-        border: 1px solid var(--pp-green-100);
+        background: linear-gradient(135deg, var(--clock-bg-1), var(--clock-bg-2));
+        border: 1px solid var(--clock-border);
         border-radius: 12px;
         flex-shrink: 0;
         box-shadow: 0 2px 8px rgba(5, 71, 42, 0.08);
+        transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .sa-clock-icon {
@@ -385,17 +522,19 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
     .sa-clock-time {
         font-size: 0.88rem;
         font-weight: 800;
-        color: var(--pp-green);
+        color: var(--clock-text);
         letter-spacing: 0.02em;
         font-variant-numeric: tabular-nums;
+        transition: color 0.3s ease;
     }
 
     .sa-clock-date {
         font-size: 0.66rem;
         font-weight: 600;
-        color: #64748B;
+        color: var(--clock-date);
         text-transform: uppercase;
         letter-spacing: 0.04em;
+        transition: color 0.3s ease;
     }
 
     /* ---- Header right ---- */
@@ -410,21 +549,26 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         position: relative;
         width: 42px; height: 42px;
         border-radius: 12px;
-        background: #F1F5F9;
-        border: 1px solid #E2E8F0;
-        color: #475569;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
+        color: var(--header-btn-color);
         font-size: 0.95rem;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: all 0.2s ease, background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
     .sa-header-btn:hover {
         background: var(--pp-green-50);
         color: var(--pp-green);
         border-color: var(--pp-green-light);
+    }
+    body.dark-mode .sa-header-btn:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+        border-color: rgba(16, 185, 129, 0.3);
     }
 
     .sa-header-btn .sa-dot {
@@ -433,7 +577,7 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         width: 8px; height: 8px;
         background: var(--pp-red);
         border-radius: 50%;
-        border: 2px solid #fff;
+        border: 2px solid var(--header-bg);
         animation: pulseDot 2s infinite;
     }
     @keyframes pulseDot {
@@ -444,7 +588,66 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
     .sa-header-divider {
         width: 1px;
         height: 28px;
-        background: #E2E8F0;
+        background: var(--divider);
+        transition: background 0.3s ease;
+    }
+
+    /* ============================================================
+       DARK MODE TOGGLE — MOON / SUN
+       ============================================================ */
+    .sa-dark-toggle {
+        position: relative;
+        width: 42px; height: 42px;
+        border-radius: 12px;
+        background: var(--header-btn-bg);
+        border: 1px solid var(--header-btn-border);
+        color: var(--header-btn-color);
+        font-size: 0.95rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    .sa-dark-toggle:hover {
+        background: var(--pp-green-50);
+        color: var(--pp-green);
+        border-color: var(--pp-green-light);
+        transform: rotate(15deg);
+    }
+    body.dark-mode .sa-dark-toggle:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6EE7B7;
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .sa-dark-toggle .icon-sun,
+    .sa-dark-toggle .icon-moon {
+        position: absolute;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Light mode: moon inaonekana */
+    .sa-dark-toggle .icon-moon {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+    .sa-dark-toggle .icon-sun {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.5);
+    }
+
+    /* Dark mode: sun inaonekana */
+    body.dark-mode .sa-dark-toggle .icon-moon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+    }
+    body.dark-mode .sa-dark-toggle .icon-sun {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+        color: #FBBF24;
     }
 
     /* ============================================================
@@ -477,11 +680,11 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         justify-content: center;
         font-weight: 700;
         font-size: 0.85rem;
-        box-shadow: 0 2px 8px rgba(5, 71, 42, 0.4);
+        box-shadow: 0 2px 8px var(--avatar-shadow);
         overflow: hidden;
         flex-shrink: 0;
-        border: 2.5px solid #fff;
-        transition: box-shadow 0.2s ease;
+        border: 2.5px solid var(--avatar-border);
+        transition: box-shadow 0.2s ease, border-color 0.3s ease;
     }
     .sa-header-user:hover .sa-user-avatar {
         box-shadow: 0 0 0 2px var(--pp-green-bright),
@@ -504,9 +707,10 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         width: 11px;
         height: 11px;
         background: var(--pp-green-bright);
-        border: 2px solid #fff;
+        border: 2px solid var(--avatar-border);
         border-radius: 50%;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        transition: border-color 0.3s ease;
     }
 
     /* Mobile */
@@ -527,6 +731,7 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
         .sa-header { padding: 0 0.85rem; }
         .sa-header-right { gap: 0.35rem; }
         .sa-header-btn { width: 38px; height: 38px; font-size: 0.85rem; }
+        .sa-dark-toggle { width: 38px; height: 38px; font-size: 0.85rem; }
         .sa-header-divider { display: none; }
         .sa-page-title { font-size: 1rem; }
         .sa-clock { display: none; }
@@ -588,6 +793,12 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
             </div>
         </div>
 
+        <!-- DARK MODE TOGGLE -->
+        <button class="sa-dark-toggle" id="darkModeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <i class="fas fa-moon icon-moon"></i>
+            <i class="fas fa-sun icon-sun"></i>
+        </button>
+
         <button class="sa-header-btn" title="Notifications">
             <i class="fas fa-bell"></i>
             <span class="sa-dot"></span>
@@ -612,6 +823,25 @@ $user_initial = strtoupper(substr($full_name, 0, 1));
 </header>
 
 <script>
+// ============================================================
+// DARK MODE TOGGLE
+// ============================================================
+(function() {
+    const toggle = document.getElementById('darkModeToggle');
+    if (!toggle) return;
+
+    // Load saved preference
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark-mode');
+    }
+
+    toggle.addEventListener('click', function() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+    });
+})();
+
 // ============================================================
 // LIVE CLOCK & DATE
 // ============================================================

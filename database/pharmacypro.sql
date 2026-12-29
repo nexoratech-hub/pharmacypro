@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 25, 2026 at 10:23 PM
+-- Generation Time: Dec 28, 2026 at 12:27 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -94,7 +94,27 @@ CREATE TABLE `branches` (
 
 INSERT INTO `branches` (`id`, `pharmacy_id`, `branch_code`, `branch_name`, `phone`, `alt_phone`, `whatsapp`, `email`, `region`, `district`, `address`, `logo`, `is_headquarters`, `manager_name`, `status`, `created_at`, `updated_at`) VALUES
 (2, 2, 'HQ', 'mkombozi - HQ', '0717672982', NULL, NULL, 'johnmitoming@gmail.com', 'Rukwa', 'Sumbawanga Mjini', 'Rukwa\r\nMtakumbuka', NULL, 1, 'JOHN MITOMING', 'active', '2026-12-16 12:22:17', '2026-12-16 12:22:17'),
-(3, 5, 'HQ', 'myula - HQ', '+255623693303', NULL, NULL, 'jacksonmyula773@gmail.com', 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 1, 'JACKSON MYULA', 'active', '2026-12-25 14:03:00', '2026-12-25 14:03:00');
+(3, 5, 'HQ', 'myula - HQ', '+255623693303', NULL, NULL, 'jacksonmyula773@gmail.com', 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 1, 'JACKSON MYULA', 'active', '2026-12-25 14:03:00', '2026-12-25 14:03:00'),
+(4, 6, 'HQ', 'smart - HQ', '+255623693303', NULL, NULL, 'johndoe@gmail.com', 'Rukwa', 'Dodoma', 'Rukwa\r\nMtakumbuka', NULL, 1, 'JOHN DOE', 'active', '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(5, 7, 'HQ', 'KEKO PHARMACY - HQ', '+255746526243', NULL, NULL, 'kelvinkeko@gmail.com', 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 1, 'KELVIN SIPHA', 'active', '2026-12-26 09:45:24', '2026-12-26 09:45:24');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `debt_payments`
+--
+
+CREATE TABLE `debt_payments` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `pharmacy_id` int(10) UNSIGNED NOT NULL,
+  `sale_id` int(10) UNSIGNED NOT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `payment_method` enum('cash','mobile_money','card','bank') NOT NULL DEFAULT 'cash',
+  `reference` varchar(150) DEFAULT NULL,
+  `received_by` int(10) UNSIGNED NOT NULL,
+  `notes` text DEFAULT NULL,
+  `paid_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -282,7 +302,9 @@ CREATE TABLE `pharmacies` (
 
 INSERT INTO `pharmacies` (`id`, `pharmacy_code`, `pharmacy_name`, `owner_name`, `email`, `phone`, `alt_phone`, `whatsapp`, `website`, `region`, `district`, `address`, `logo`, `status`, `trial_ends_at`, `subscription_plan_id`, `subscription_starts_at`, `subscription_ends_at`, `last_payment_at`, `total_paid`, `is_verified`, `created_at`, `updated_at`) VALUES
 (2, 'PHARM-002', 'mkombozi', 'JOHN MITOMING', 'johnmitoming@gmail.com', '0717672982', NULL, NULL, NULL, 'Rukwa', 'Sumbawanga Mjini', 'Rukwa\r\nMtakumbuka', 'storage/uploads/logos/logo_2_1797427264.png', 'trial', '2026-12-30 15:22:17', 1, NULL, NULL, NULL, 0.00, 0, '2026-12-16 12:22:17', '2026-12-25 20:23:12'),
-(5, 'PHARM-003', 'myula', 'JACKSON MYULA', 'jacksonmyula773@gmail.com', '+255623693303', NULL, NULL, NULL, 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 'trial', '2027-01-08 17:03:00', 5, NULL, NULL, NULL, 0.00, 0, '2026-12-25 14:03:00', '2026-12-25 20:48:57');
+(5, 'PHARM-003', 'myula', 'JACKSON MYULA', 'jacksonmyula773@gmail.com', '+255623693303', NULL, NULL, NULL, 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 'trial', '2027-01-08 17:03:00', 5, NULL, NULL, NULL, 0.00, 0, '2026-12-25 14:03:00', '2026-12-25 20:48:57'),
+(6, 'PHARM-004', 'smart', 'JOHN DOE', 'johndoe@gmail.com', '+255623693303', NULL, NULL, NULL, 'Rukwa', 'Dodoma', 'Rukwa\r\nMtakumbuka', NULL, 'trial', '2027-01-09 09:50:37', 3, '2026-12-26 09:50:37', '2027-01-25 09:50:37', NULL, 0.00, 0, '2026-12-26 06:50:37', '2026-12-26 06:50:37'),
+(7, 'PHARM-005', 'KEKO PHARMACY', 'KELVIN SIPHA', 'kelvinkeko@gmail.com', '+255746526243', NULL, NULL, NULL, 'Dodoma', 'Dodoma', 'TANZANIA', NULL, 'trial', '2027-01-09 12:45:23', 3, '2026-12-26 12:45:23', '2027-01-25 12:45:23', NULL, 0.00, 0, '2026-12-26 09:45:23', '2026-12-26 09:45:23');
 
 -- --------------------------------------------------------
 
@@ -336,7 +358,41 @@ INSERT INTO `pharmacy_modules` (`id`, `pharmacy_id`, `module_id`, `is_enabled`, 
 (42, 5, 11, 1, '2026-12-25 17:03:00', '2027-01-08 23:42:05', NULL, 1, NULL, '2026-12-25 14:03:00', '2026-12-25 20:42:05'),
 (43, 5, 14, 1, '2026-12-25 17:03:00', '2027-01-08 23:42:05', NULL, 1, NULL, '2026-12-25 14:03:00', '2026-12-25 20:42:05'),
 (44, 5, 15, 1, '2026-12-25 17:03:00', '2027-01-08 23:42:05', NULL, 1, NULL, '2026-12-25 14:03:00', '2026-12-25 20:42:05'),
-(45, 5, 18, 1, '2026-12-25 17:03:00', '2027-01-08 23:42:05', NULL, 1, NULL, '2026-12-25 14:03:00', '2026-12-25 20:42:05');
+(45, 5, 18, 1, '2026-12-25 17:03:00', '2027-01-08 23:42:05', NULL, 1, NULL, '2026-12-25 14:03:00', '2026-12-25 20:42:05'),
+(46, 6, 1, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(47, 6, 2, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(48, 6, 3, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(49, 6, 4, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(50, 6, 5, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(51, 6, 6, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(52, 6, 7, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(53, 6, 8, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(54, 6, 9, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(55, 6, 10, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(56, 6, 11, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(57, 6, 12, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(58, 6, 13, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(59, 6, 14, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(60, 6, 15, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(61, 6, 16, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(62, 6, 18, 1, '2026-12-26 09:50:38', '2027-01-09 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(63, 7, 1, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(64, 7, 2, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(65, 7, 3, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(66, 7, 4, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(67, 7, 5, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(68, 7, 6, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(69, 7, 7, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(70, 7, 8, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(71, 7, 9, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(72, 7, 10, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(73, 7, 11, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(74, 7, 12, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(75, 7, 13, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(76, 7, 14, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(77, 7, 15, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(78, 7, 16, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24'),
+(79, 7, 18, 1, '2026-12-26 12:45:24', '2027-01-09 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24');
 
 -- --------------------------------------------------------
 
@@ -497,8 +553,10 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `pharmacy_id`, `name`, `category`, `unit`, `quantity`, `reorder_level`, `buying_price`, `selling_price`, `supplier`, `expiry_date`, `batch_number`, `created_at`, `updated_at`, `requires_prescription`) VALUES
-(1, 2, 'Paracetamol 500ml', 'Medicines', 'pcs', 30, 10, 100.00, 300.00, 'Wakati Pharmacy', '2027-10-16', 'PHARM-20261216-0001', '2026-12-16 14:40:59', '2026-12-16 16:10:18', 0),
-(2, 2, 'Amara kubwa', 'Cosmetics', 'bottle', 28, 10, 5000.00, 8000.00, 'WAKATI', NULL, 'PHARM-20261216-0002', '2026-12-16 15:51:20', '2026-12-16 16:10:18', 0);
+(1, 2, 'Paracetamol 500ml', 'Medicines', 'pcs', 40, 20, 100.00, 300.00, 'Wakati Pharmacy', '2027-10-16', 'PHARM-20261216-0001', '2026-12-16 14:40:59', '2026-12-26 12:52:05', 0),
+(2, 2, 'Amara kubwa', 'Cosmetics', 'bottle', 30, 10, 5000.00, 8000.00, 'WAKATI', NULL, 'PHARM-20261216-0002', '2026-12-16 15:51:20', '2026-12-26 12:07:13', 0),
+(3, 2, 'Panadol', 'Medicines', 'pcs', 450, 10, 200.00, 400.00, 'JAMES', '2027-10-26', 'PHARM-20261226-0001', '2026-12-26 12:30:24', '2026-12-26 12:30:24', 0),
+(4, 2, 'Paracetamol 500ml', 'Medicines', 'pcs', 70, 20, 100.00, 300.00, 'Wakati Pharmacy', '2030-01-26', 'PHARM-20261226-0002', '2026-12-26 12:32:17', '2026-12-26 12:52:05', 0);
 
 -- --------------------------------------------------------
 
@@ -810,7 +868,9 @@ CREATE TABLE `subscriptions` (
 --
 
 INSERT INTO `subscriptions` (`id`, `pharmacy_id`, `plan_id`, `invoice_number`, `billing_cycle`, `amount`, `status`, `payment_method`, `payment_reference`, `period_start`, `period_end`, `paid_at`, `verified_by`, `notes`, `created_at`, `updated_at`) VALUES
-(1, 5, 5, 'INV-20261226-0005', 'monthly', 120000.00, 'pending', NULL, NULL, '2026-12-26 00:06:46', '2027-01-25 00:06:46', NULL, NULL, NULL, '2026-12-25 21:06:46', '2026-12-25 21:06:46');
+(1, 5, 5, 'INV-20261226-0005', 'monthly', 120000.00, 'pending', NULL, NULL, '2026-12-26 00:06:46', '2027-01-25 00:06:46', NULL, NULL, NULL, '2026-12-25 21:06:46', '2026-12-25 21:06:46'),
+(2, 6, 3, 'INV-20261226-0006', 'monthly', 45000.00, 'pending', NULL, NULL, '2026-12-26 09:50:37', '2027-01-25 09:50:37', NULL, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(3, 7, 3, 'INV-20261226-0007', 'monthly', 45000.00, 'pending', NULL, NULL, '2026-12-26 12:45:23', '2027-01-25 12:45:23', NULL, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:45:24');
 
 -- --------------------------------------------------------
 
@@ -937,9 +997,11 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `pharmacy_id`, `branch_id`, `role_id`, `full_name`, `username`, `email`, `phone`, `password_hash`, `profile_pic`, `status`, `must_change_password`, `is_online`, `last_online`, `last_login_at`, `last_login_ip`, `failed_attempts`, `locked_until`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, NULL, NULL, 1, 'BismartTech Admin', 'BismartTech Admin', 'admin@bismarttech.co.tz', '+255700000000', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 0, 1, '2026-12-25 23:22:32', '2026-12-25 23:22:32', '192.168.1.102', 0, NULL, NULL, '2026-11-11 14:41:10', '2026-12-25 20:22:32'),
-(3, 2, 2, 2, 'JOHN MITOMING', 'Mkombozi', 'johnmitoming@gmail.com', '0717672982', '$2y$10$eUmdWW8N/81cl53Fcs3yJuxKzJIn4LZnH0KyUxnKzSU9HNAqcWtAi', 'storage/uploads/avatars/avatar_3_1797427766.png', 'active', 0, 0, '2026-12-25 11:48:34', '2026-12-25 11:48:34', '192.168.1.102', 0, NULL, 1, '2026-12-16 12:22:17', '2026-12-25 08:50:57'),
-(4, 5, 3, 2, 'JACKSON MYULA', 'myula', 'jacksonmyula773@gmail.com', '+255623693303', '$2y$10$Rryuii8ck7WCcAGGwTTaQOMZbfV.BTdrvle.W/E7pxhgLdkP37jvG', NULL, 'active', 0, 0, NULL, NULL, NULL, 0, NULL, 1, '2026-12-25 14:03:00', '2026-12-25 14:03:00');
+(1, NULL, NULL, 1, 'BismartTech Admin', 'BismartTech Admin', 'admin@bismarttech.co.tz', '+255700000000', '$2y$10$9iyiJZ/UZQW5OiOH2t.QJuw3H3i4WHxaaS7e70gaczX1950E9/HJK', NULL, 'active', 0, 0, '2026-12-28 13:57:22', '2026-12-28 13:57:22', '192.168.1.102', 0, NULL, NULL, '2026-11-11 14:41:10', '2026-12-28 10:59:08'),
+(3, 2, 2, 2, 'JOHN MITOMING', 'Mkombozi', 'johnmitoming@gmail.com', '0717672982', '$2y$10$eUmdWW8N/81cl53Fcs3yJuxKzJIn4LZnH0KyUxnKzSU9HNAqcWtAi', 'storage/uploads/avatars/avatar_3_1797427766.png', 'active', 0, 1, '2026-12-28 13:59:13', '2026-12-28 13:59:13', '192.168.1.102', 0, NULL, 1, '2026-12-16 12:22:17', '2026-12-28 10:59:13'),
+(4, 5, 3, 2, 'JACKSON MYULA', 'myula', 'jacksonmyula773@gmail.com', '+255623693303', '$2y$10$Rryuii8ck7WCcAGGwTTaQOMZbfV.BTdrvle.W/E7pxhgLdkP37jvG', NULL, 'active', 0, 0, '2026-12-28 13:56:55', '2026-12-28 13:56:55', '192.168.1.102', 0, NULL, 1, '2026-12-25 14:03:00', '2026-12-28 10:57:18'),
+(5, 6, 4, 2, 'JOHN DOE', 'smart', 'johndoe@gmail.com', '+255623693303', '$2y$10$dJ2aETvpT0A5Xlkt1SyrH.5Si2ytAXhLtV.aFxUXG3/PEi.iqCvWS', NULL, 'active', 0, 0, NULL, NULL, NULL, 0, NULL, NULL, '2026-12-26 06:50:38', '2026-12-26 06:50:38'),
+(6, 7, 5, 2, 'KELVIN SIPHA', 'keko', 'kelvinkeko@gmail.com', '+255746526243', '$2y$10$ccQBDP31.bifNJKQYE21AuErQjzvY1/26U3wHja672JxLMD6nSZHe', NULL, 'active', 0, 0, '2026-12-26 12:55:31', '2026-12-26 12:55:31', '192.168.1.101', 0, NULL, NULL, '2026-12-26 09:45:24', '2026-12-26 09:57:46');
 
 --
 -- Indexes for dumped tables
@@ -972,6 +1034,16 @@ ALTER TABLE `branches`
   ADD KEY `idx_pharmacy` (`pharmacy_id`),
   ADD KEY `idx_status` (`status`),
   ADD KEY `idx_hq` (`is_headquarters`);
+
+--
+-- Indexes for table `debt_payments`
+--
+ALTER TABLE `debt_payments`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_pharmacy` (`pharmacy_id`),
+  ADD KEY `idx_sale` (`sale_id`),
+  ADD KEY `idx_paid_at` (`paid_at`),
+  ADD KEY `fk_dp_user` (`received_by`);
 
 --
 -- Indexes for table `modules`
@@ -1164,7 +1236,13 @@ ALTER TABLE `audit_logs`
 -- AUTO_INCREMENT for table `branches`
 --
 ALTER TABLE `branches`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `debt_payments`
+--
+ALTER TABLE `debt_payments`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `modules`
@@ -1194,13 +1272,13 @@ ALTER TABLE `permissions`
 -- AUTO_INCREMENT for table `pharmacies`
 --
 ALTER TABLE `pharmacies`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_modules`
 --
 ALTER TABLE `pharmacy_modules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=80;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_settings`
@@ -1218,7 +1296,7 @@ ALTER TABLE `prescriptions`
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -1242,7 +1320,7 @@ ALTER TABLE `sale_items`
 -- AUTO_INCREMENT for table `subscriptions`
 --
 ALTER TABLE `subscriptions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `subscription_plans`
@@ -1266,7 +1344,7 @@ ALTER TABLE `system_settings`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Constraints for dumped tables
@@ -1277,6 +1355,14 @@ ALTER TABLE `users`
 --
 ALTER TABLE `branches`
   ADD CONSTRAINT `fk_branch_pharmacy` FOREIGN KEY (`pharmacy_id`) REFERENCES `pharmacies` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `debt_payments`
+--
+ALTER TABLE `debt_payments`
+  ADD CONSTRAINT `fk_dp_pharmacy` FOREIGN KEY (`pharmacy_id`) REFERENCES `pharmacies` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_dp_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_dp_user` FOREIGN KEY (`received_by`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `module_settings`

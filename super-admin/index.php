@@ -1,11 +1,11 @@
 <?php
 // ================================================================
 // FILE: super-admin/index.php
-// Dashboard — Green theme + Dark mode + Classic cards
-// ✅ Green #05472A (sawa na sidebar)
+// Dashboard — Angular Material style + Green theme + Dark mode
+// ✅ Design system (CSS variables, 8px grid)
+// ✅ Angular Material style cards
+// ✅ Green theme (#05472A)
 // ✅ Dark mode support
-// ✅ Classic summary cards (small icons)
-// ✅ Green quick action buttons
 // ================================================================
 
 require_once __DIR__ . '/../core/guard.php';
@@ -50,7 +50,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($page_title) ?> — PharmacyPro SaaS</title>
 
-    <!-- FAVICON -->
     <link rel="icon" type="image/png" href="<?= APP_URL ?>/assets/img/logo.png">
     <link rel="apple-touch-icon" href="<?= APP_URL ?>/assets/img/logo.png">
 
@@ -60,293 +59,298 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <style>
         /* ============================================================
-           SELF-CONTAINED CSS — Super Admin Dashboard (GREEN THEME)
+           DESIGN SYSTEM — Angular Material Style
            ============================================================ */
         :root {
-            /* GREEN THEME — sawa na sidebar */
-            --primary:    #05472A;
-            --primary-dk: #043D24;
-            --primary-lt: #10B981;
-            --primary-bright: #10B981;
+            /* ── Colors ──────────────────────────────────────── */
+            --color-primary:        #05472A;
+            --color-primary-hover:  #043D24;
+            --color-primary-light:  #10B981;
+            --color-primary-50:     #ECFDF5;
+            --color-primary-100:    #D1FAE5;
+            --color-primary-200:    #A7F3D0;
 
-            --green-50:   #ECFDF5;
-            --green-100:  #D1FAE5;
-            --green-200:  #A7F3D0;
-            --green-300:  #6EE7B7;
-            --green-500:  #10B981;
-            --green-600:  #059669;
-            --green-700:  #047857;
-            --green-800:  #065F46;
-            --green-900:  #064E3B;
+            --color-success:        #10B981;
+            --color-success-50:     #ECFDF5;
+            --color-warning:        #F59E0B;
+            --color-warning-50:     #FFFBEB;
+            --color-danger:         #EF4444;
+            --color-danger-50:      #FEF2F2;
+            --color-info:           #3B82F6;
+            --color-info-50:        #EFF6FF;
 
-            --red-50:     #FEF2F2;
-            --red-200:    #FECACA;
-            --red-500:    #EF4444;
-            --red-600:    #DC2626;
+            /* ── Neutrals ────────────────────────────────────── */
+            --color-bg:             #F8FAFC;
+            --color-surface:        #FFFFFF;
+            --color-surface-hover:  #F1F5F9;
+            --color-border:         #E2E8F0;
+            --color-border-hover:   #CBD5E1;
+            --color-text:           #1E293B;
+            --color-text-secondary: #64748B;
+            --color-text-muted:     #94A3B8;
 
-            --amber-50:   #FFFBEB;
-            --amber-500:  #F59E0B;
-            --amber-600:  #D97706;
+            /* ── Spacing (8px grid) ──────────────────────────── */
+            --space-1:  4px;
+            --space-2:  8px;
+            --space-3:  12px;
+            --space-4:  16px;
+            --space-5:  20px;
+            --space-6:  24px;
+            --space-8:  32px;
+            --space-10: 40px;
+            --space-12: 48px;
+            --space-16: 64px;
 
-            --slate-50:   #F8FAFC;
-            --slate-100:  #F1F5F9;
-            --slate-200:  #E2E8F0;
-            --slate-300:  #CBD5E1;
-            --slate-400:  #94A3B8;
-            --slate-500:  #64748B;
-            --slate-600:  #475569;
-            --slate-700:  #334155;
-            --slate-800:  #1E293B;
-            --slate-900:  #0F172A;
+            /* ── Typography ──────────────────────────────────── */
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Courier New', monospace;
 
-            /* Dark mode vars (light default) */
-            --bg-body: #F8FAFC;
-            --bg-card: #ffffff;
-            --bg-card-hover: #ffffff;
-            --text-primary: #1E293B;
-            --text-secondary: #64748B;
-            --text-muted: #94A3B8;
-            --border-color: #E2E8F0;
-            --border-hover: #A7F3D0;
+            --text-xs:   0.75rem;
+            --text-sm:   0.875rem;
+            --text-base: 1rem;
+            --text-lg:   1.125rem;
+            --text-xl:   1.25rem;
+            --text-2xl:  1.5rem;
+            --text-3xl:  1.875rem;
+
+            --font-normal:   400;
+            --font-medium:   500;
+            --font-semibold: 600;
+            --font-bold:     700;
+            --font-extrabold:800;
+
+            /* ── Border radius ───────────────────────────────── */
+            --radius-sm:  6px;
+            --radius-md:  8px;
+            --radius-lg:  12px;
+            --radius-xl:  16px;
+            --radius-2xl: 20px;
+            --radius-full: 9999px;
+
+            /* ── Shadows (elevation) ─────────────────────────── */
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.12);
+            --shadow-lg: 0 8px 24px -4px rgba(15, 23, 42, 0.16);
+            --shadow-xl: 0 16px 40px -8px rgba(15, 23, 42, 0.2);
+
+            /* ── Transitions ─────────────────────────────────── */
+            --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow:   300ms cubic-bezier(0.16, 1, 0.3, 1);
 
             --sidebar-w: 280px;
             --header-h:  70px;
         }
 
-        /* DARK MODE */
+        /* ── Dark mode ─────────────────────────────────────── */
         body.dark-mode {
-            --bg-body: #0F172A;
-            --bg-card: #1E293B;
-            --bg-card-hover: #253548;
-            --text-primary: #F1F5F9;
-            --text-secondary: #94A3B8;
-            --text-muted: #64748B;
-            --border-color: #334155;
-            --border-hover: rgba(16, 185, 129, 0.4);
+            --color-bg:             #0F172A;
+            --color-surface:        #1E293B;
+            --color-surface-hover:  #334155;
+            --color-border:         #334155;
+            --color-border-hover:   #475569;
+            --color-text:           #F1F5F9;
+            --color-text-secondary: #94A3B8;
+            --color-text-muted:     #64748B;
 
-            --slate-50: #0F172A;
-            --slate-100: #1E293B;
-            --slate-200: #334155;
-            --slate-300: #475569;
-            --slate-400: #94A3B8;
-            --slate-500: #CBD5E1;
-            --slate-600: #E2E8F0;
-            --slate-700: #F1F5F9;
-            --slate-800: #F8FAFC;
-            --slate-900: #ffffff;
-
-            --green-50: rgba(16, 185, 129, 0.15);
-            --green-100: rgba(16, 185, 129, 0.2);
-            --green-200: rgba(16, 185, 129, 0.3);
-            --red-50: rgba(239, 68, 68, 0.15);
-            --red-200: rgba(239, 68, 68, 0.3);
-            --amber-50: rgba(245, 158, 11, 0.15);
+            --color-primary-50:  rgba(16, 185, 129, 0.15);
+            --color-primary-100: rgba(16, 185, 129, 0.2);
+            --color-primary-200: rgba(16, 185, 129, 0.3);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-body);
+            font-family: var(--font-sans);
+            background: var(--color-bg);
             background-image:
                 radial-gradient(at 0% 0%, rgba(5, 71, 42, 0.06) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             background-attachment: fixed;
-            color: var(--text-primary);
+            color: var(--color-text);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
             transition: background 0.3s ease, color 0.3s ease;
         }
+
+        a { text-decoration: none; }
+        button { font-family: inherit; }
 
         /* ---- MAIN ---- */
         .sa-main {
             margin-left: var(--sidebar-w);
             padding-top: var(--header-h);
             min-height: 100vh;
-            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: margin-left var(--transition-slow);
         }
-
         body.sidebar-collapsed .sa-main { margin-left: 76px; }
-
         @media (max-width: 991.98px) {
             .sa-main { margin-left: 0; }
         }
 
         .sa-content {
-            padding: 1.5rem;
+            padding: var(--space-6);
             max-width: 1600px;
             margin: 0 auto;
+            width: 100%;
         }
 
         /* ---- PAGE HEADER ---- */
         .sa-page-header {
-            margin-bottom: 1.25rem;
+            margin-bottom: var(--space-6);
         }
         .sa-page-header h1 {
-            font-size: 1.25rem;       /* ✅ Punguza size */
-            font-weight: 800;
-            color: var(--text-primary);
+            font-size: var(--text-xl);
+            font-weight: var(--font-extrabold);
+            color: var(--color-text);
             letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.25rem;
+            gap: var(--space-2);
+            margin-bottom: var(--space-1);
         }
         .sa-page-header h1 i {
-            color: var(--primary);
-            font-size: 1rem;
+            color: var(--color-primary);
+            font-size: var(--text-base);
         }
-        body.dark-mode .sa-page-header h1 i { color: var(--primary-bright); }
-
+        body.dark-mode .sa-page-header h1 i { color: var(--color-primary-light); }
         .sa-page-header p {
-            color: var(--text-secondary);
-            font-size: 0.82rem;
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
             margin: 0;
         }
 
         /* ---- ALERTS ---- */
         .sa-alert {
-            padding: 0.85rem 1rem;
-            border-radius: 12px;
-            margin-bottom: 1.15rem;
-            font-size: 0.85rem;
-            font-weight: 500;
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-5);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: var(--space-3);
             line-height: 1.5;
         }
         .sa-alert.success {
-            background: var(--green-50);
-            color: var(--green-700);
-            border-left: 4px solid var(--green-500);
+            background: var(--color-success-50);
+            color: var(--color-success);
+            border-left: 4px solid var(--color-success);
         }
         .sa-alert.error {
-            background: var(--red-50);
-            color: var(--red-600);
-            border-left: 4px solid var(--red-500);
+            background: var(--color-danger-50);
+            color: var(--color-danger);
+            border-left: 4px solid var(--color-danger);
         }
+        .sa-alert i { flex-shrink: 0; }
         body.dark-mode .sa-alert.success { color: #6EE7B7; }
         body.dark-mode .sa-alert.error { color: #FCA5A5; }
-        .sa-alert i { flex-shrink: 0; }
 
         /* ============================================================
-           SUMMARY CARDS — Classic, small icons, maandishi yanaonekana
+           SUMMARY CARDS — Angular Material Style
+           ── Icon juu, label, value chini
+           ── Kama mat-card ya Angular Material
            ============================================================ */
-        .sa-stats-mini {
+        .sa-stats-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
         }
 
-        .sa-mini-card {
+        .sa-stat-card {
             position: relative;
-            background: var(--bg-card);
-            border-radius: 14px;
-            border: 1px solid var(--border-color);
-            padding: 1.1rem 1.25rem;
+            background: var(--color-surface);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--color-border);
+            padding: var(--space-5);
             display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            transition: all 0.25s ease;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-3);
+            transition: all var(--transition-slow);
+            box-shadow: var(--shadow-xs);
             overflow: hidden;
         }
-        .sa-mini-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            width: 4px;
-            height: 100%;
-            background: var(--primary);
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-        .sa-mini-card:hover {
+        .sa-stat-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px -6px rgba(5, 71, 42, 0.15);
-            border-color: var(--border-hover);
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-primary-200);
         }
-        .sa-mini-card:hover::before {
-            opacity: 1;
-        }
-        body.dark-mode .sa-mini-card:hover {
-            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+        body.dark-mode .sa-stat-card:hover {
+            box-shadow: var(--shadow-lg);
         }
 
-        /* Small icon */
-        .sa-mini-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+        /* Icon — kama mat-icon */
+        .sa-stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: var(--text-lg);
             flex-shrink: 0;
+            background: var(--color-primary-50);
+            color: var(--color-primary);
         }
-        .sa-mini-icon.blue   { background: var(--green-50); color: var(--primary); }
-        .sa-mini-icon.green  { background: var(--green-50); color: var(--green-600); }
-        .sa-mini-icon.amber  { background: var(--amber-50); color: var(--amber-600); }
-        .sa-mini-icon.red    { background: var(--red-50);   color: var(--red-600); }
+        body.dark-mode .sa-stat-icon { color: var(--color-primary-light); }
 
-        body.dark-mode .sa-mini-icon.blue   { color: var(--primary-bright); }
-        body.dark-mode .sa-mini-icon.green  { color: #6EE7B7; }
-        body.dark-mode .sa-mini-icon.amber  { color: #FBBF24; }
-        body.dark-mode .sa-mini-icon.red    { color: #FCA5A5; }
+        .sa-stat-icon.green   { background: var(--color-success-50);  color: var(--color-success); }
+        .sa-stat-icon.amber   { background: var(--color-warning-50);  color: var(--color-warning); }
+        .sa-stat-icon.red     { background: var(--color-danger-50);   color: var(--color-danger); }
 
-        .sa-mini-content {
-            min-width: 0;
-            flex: 1;
+        body.dark-mode .sa-stat-icon.green { color: #6EE7B7; }
+        body.dark-mode .sa-stat-icon.amber { color: #FBBF24; }
+        body.dark-mode .sa-stat-icon.red   { color: #FCA5A5; }
+
+        .sa-stat-label {
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            line-height: 1.3;
         }
-        .sa-mini-value {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--text-primary);
+        .sa-stat-value {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-extrabold);
+            color: var(--color-text);
             letter-spacing: -0.02em;
-            line-height: 1.15;
+            line-height: 1.1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             font-variant-numeric: tabular-nums;
         }
-        .sa-mini-label {
-            font-size: 0.72rem;
-            color: var(--text-secondary);
-            font-weight: 600;
-            margin-top: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
 
         /* ============================================================
-           QUICK ACTIONS — GREEN BUTTONS
+           QUICK ACTIONS — mat-button style
            ============================================================ */
         .sa-quick-actions {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.85rem;
-            margin-bottom: 1.5rem;
+            gap: var(--space-3);
+            margin-bottom: var(--space-6);
         }
         .sa-quick-action {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.6rem;
-            padding: 0.85rem 1rem;
-            border-radius: 11px;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--radius-md);
             color: #fff;
             text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.22s ease;
-            box-shadow: 0 4px 12px -2px rgba(5, 71, 42, 0.3);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-sm);
             position: relative;
             overflow: hidden;
+            height: 48px;
         }
         .sa-quick-action::before {
             content: '';
@@ -354,134 +358,121 @@ $current_page = basename($_SERVER['PHP_SELF']);
             inset: 0;
             background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
             opacity: 0;
-            transition: opacity 0.2s ease;
+            transition: opacity var(--transition-normal);
         }
-        .sa-quick-action:hover::before {
-            opacity: 1;
-        }
+        .sa-quick-action:hover::before { opacity: 1; }
         .sa-quick-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px -4px rgba(5, 71, 42, 0.45);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
             color: #fff;
         }
         .sa-quick-action i {
-            font-size: 0.95rem;
+            font-size: var(--text-sm);
             flex-shrink: 0;
         }
 
-        /* Colors — green variations */
-        .sa-quick-action.blue {
-            background: linear-gradient(135deg, #10B981, #059669);
-        }
-        .sa-quick-action.green {
-            background: linear-gradient(135deg, #059669, #047857);
-        }
-        .sa-quick-action.amber {
-            background: linear-gradient(135deg, #0D9488, #0F766E);
-        }
-        .sa-quick-action.red {
-            background: linear-gradient(135deg, #064E3B, #05472A);
-        }
+        /* Colors */
+        .sa-quick-action.blue  { background: linear-gradient(135deg, #10B981, #059669); }
+        .sa-quick-action.green { background: linear-gradient(135deg, #059669, #047857); }
+        .sa-quick-action.amber { background: linear-gradient(135deg, #0D9488, #0F766E); }
+        .sa-quick-action.red   { background: linear-gradient(135deg, #064E3B, #05472A); }
 
         /* ============================================================
-           CHARTS GRID
+           CHARTS — mat-card style
            ============================================================ */
         .sa-charts-grid {
             display: grid;
             grid-template-columns: 2fr 1fr;
-            gap: 1.25rem;
-            margin-bottom: 1.5rem;
+            gap: var(--space-5);
+            margin-bottom: var(--space-6);
         }
-
         .sa-chart-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            background: var(--color-surface);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-xs);
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: background 0.3s ease, border-color 0.3s ease;
+            transition: all var(--transition-slow);
         }
-
+        .sa-chart-card:hover {
+            box-shadow: var(--shadow-md);
+        }
         .sa-chart-header {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border-color);
+            padding: var(--space-4) var(--space-5);
+            border-bottom: 1px solid var(--color-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
+            gap: var(--space-3);
         }
         .sa-chart-header h3 {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-primary);
+            font-size: var(--text-sm);
+            font-weight: var(--font-bold);
+            color: var(--color-text);
             margin: 0;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: var(--space-2);
         }
         .sa-chart-header h3 i {
-            color: var(--primary);
-            font-size: 0.85rem;
+            color: var(--color-primary);
+            font-size: var(--text-sm);
         }
-        body.dark-mode .sa-chart-header h3 i { color: var(--primary-bright); }
+        body.dark-mode .sa-chart-header h3 i { color: var(--color-primary-light); }
 
         .sa-chart-badge {
-            font-size: 0.68rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            background: var(--slate-100);
-            padding: 4px 10px;
-            border-radius: 7px;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-secondary);
+            background: var(--color-surface-hover);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-sm);
             white-space: nowrap;
         }
-
         .sa-chart-body {
-            padding: 1.15rem;
+            padding: var(--space-5);
             height: 270px;
             position: relative;
         }
-        .sa-chart-body canvas {
-            max-height: 100%;
-        }
+        .sa-chart-body canvas { max-height: 100%; }
 
         /* ---- FOOTER ---- */
         .sa-footer {
-            margin-top: 2rem;
-            padding: 1.15rem 1.5rem;
-            border-top: 1px solid var(--border-color);
+            margin-top: var(--space-8);
+            padding: var(--space-4) var(--space-6);
+            border-top: 1px solid var(--color-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 0.75rem;
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            background: var(--bg-card);
-            border-radius: 18px;
+            gap: var(--space-3);
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            background: var(--color-surface);
+            border-radius: var(--radius-xl);
         }
         .sa-footer-brand {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-weight: 600;
-            color: var(--text-primary);
+            gap: var(--space-2);
+            font-weight: var(--font-semibold);
+            color: var(--color-text);
         }
-        .sa-footer-brand i { color: var(--primary); }
-        body.dark-mode .sa-footer-brand i { color: var(--primary-bright); }
+        .sa-footer-brand i { color: var(--color-primary); }
+        body.dark-mode .sa-footer-brand i { color: var(--color-primary-light); }
 
         /* ---- RESPONSIVE ---- */
         @media (max-width: 1199.98px) {
-            .sa-stats-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sa-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sa-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sa-charts-grid { grid-template-columns: 1fr; }
         }
-
         @media (max-width: 767.98px) {
-            .sa-content { padding: 1rem; }
-            .sa-page-header h1 { font-size: 1.1rem; }
-            .sa-stats-mini { grid-template-columns: 1fr; }
+            .sa-content { padding: var(--space-4); }
+            .sa-page-header h1 { font-size: var(--text-lg); }
+            .sa-stats-grid { grid-template-columns: 1fr; }
             .sa-quick-actions { grid-template-columns: 1fr; }
             .sa-chart-body { height: 240px; }
         }
@@ -489,13 +480,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
 </head>
 <body>
 
-    <!-- SHARED SIDEBAR -->
     <?php require __DIR__ . '/../includes/super-admin-sidebar.php'; ?>
-
-    <!-- SHARED HEADER -->
     <?php require __DIR__ . '/../includes/super-admin-header.php'; ?>
 
-    <!-- MAIN CONTENT -->
     <main class="sa-main">
         <div class="sa-content">
 
@@ -522,39 +509,42 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <?php unset($_SESSION['flash_error']); ?>
             <?php endif; ?>
 
-            <!-- Stats -->
-            <div class="sa-stats-mini">
-                <div class="sa-mini-card">
-                    <div class="sa-mini-icon blue"><i class="fas fa-hospital"></i></div>
-                    <div class="sa-mini-content">
-                        <div class="sa-mini-value"><?= number_format($total_pharmacies) ?></div>
-                        <div class="sa-mini-label">Total Pharmacies</div>
+            <!-- Summary Cards — Angular Material Style -->
+            <div class="sa-stats-grid">
+                <div class="sa-stat-card">
+                    <div class="sa-stat-icon">
+                        <i class="fas fa-hospital"></i>
                     </div>
+                    <div class="sa-stat-label">Total Pharmacies</div>
+                    <div class="sa-stat-value"><?= number_format($total_pharmacies) ?></div>
                 </div>
-                <div class="sa-mini-card">
-                    <div class="sa-mini-icon green"><i class="fas fa-circle-check"></i></div>
-                    <div class="sa-mini-content">
-                        <div class="sa-mini-value"><?= number_format($active_subs) ?></div>
-                        <div class="sa-mini-label">Active Subscriptions</div>
+
+                <div class="sa-stat-card">
+                    <div class="sa-stat-icon green">
+                        <i class="fas fa-circle-check"></i>
                     </div>
+                    <div class="sa-stat-label">Active Subscriptions</div>
+                    <div class="sa-stat-value"><?= number_format($active_subs) ?></div>
                 </div>
-                <div class="sa-mini-card">
-                    <div class="sa-mini-icon amber"><i class="fas fa-clock"></i></div>
-                    <div class="sa-mini-content">
-                        <div class="sa-mini-value"><?= number_format($trial_count) ?></div>
-                        <div class="sa-mini-label">Trial Accounts</div>
+
+                <div class="sa-stat-card">
+                    <div class="sa-stat-icon amber">
+                        <i class="fas fa-clock"></i>
                     </div>
+                    <div class="sa-stat-label">Trial Accounts</div>
+                    <div class="sa-stat-value"><?= number_format($trial_count) ?></div>
                 </div>
-                <div class="sa-mini-card">
-                    <div class="sa-mini-icon red"><i class="fas fa-money-bill-trend-up"></i></div>
-                    <div class="sa-mini-content">
-                        <div class="sa-mini-value">TSh <?= number_format($monthly_revenue) ?></div>
-                        <div class="sa-mini-label">Monthly Revenue</div>
+
+                <div class="sa-stat-card">
+                    <div class="sa-stat-icon red">
+                        <i class="fas fa-money-bill-trend-up"></i>
                     </div>
+                    <div class="sa-stat-label">Monthly Revenue</div>
+                    <div class="sa-stat-value">TSh <?= number_format($monthly_revenue) ?></div>
                 </div>
             </div>
 
-            <!-- Quick Actions — GREEN BUTTONS -->
+            <!-- Quick Actions -->
             <div class="sa-quick-actions">
                 <a href="<?= APP_URL ?>/super-admin/pharmacy-add.php" class="sa-quick-action blue">
                     <i class="fas fa-plus"></i>
@@ -597,7 +587,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </div>
             </div>
 
-            <!-- SHARED FOOTER -->
             <?php require __DIR__ . '/../includes/super-admin-footer.php'; ?>
 
         </div>
@@ -607,7 +596,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <script>
-        // Sidebar toggle
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 document.body.classList.toggle('sidebar-open');
@@ -617,20 +605,17 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
             }
         }
-
         (function() {
             if (localStorage.getItem('sa_sidebar_collapsed') === '1' && window.innerWidth >= 992) {
                 document.body.classList.add('sidebar-collapsed');
             }
         })();
-
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 992) {
                 document.body.classList.remove('sidebar-open');
             }
         });
 
-        // Charts
         (function () {
             if (typeof Chart === 'undefined') return;
 
